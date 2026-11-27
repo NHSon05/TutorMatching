@@ -89,8 +89,7 @@ export function LearnerScheduleClient() {
           Thời khóa biểu học tập
         </h1>
         <p className="mt-1 text-base text-content-secondary">
-          Lịch học hằng tuần với các gia sư đang dạy kèm cho bạn (giờ Việt
-          Nam).
+          Lịch học hằng tuần với các gia sư đang dạy kèm cho bạn (giờ Việt Nam).
         </p>
       </div>
 

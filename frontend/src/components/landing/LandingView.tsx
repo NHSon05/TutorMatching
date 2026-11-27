@@ -67,7 +67,7 @@ export default function LandingView() {
           {/* Center Editorial Display Stack + Workday AI Concierge Input */}
           <div className="relative z-10 max-w-4xl mx-auto w-full text-center space-y-6 sm:space-y-8 my-auto">
             <h1 className="text-4xl sm:text-6xl lg:text-[68px] lg:leading-18 font-bold tracking-tight text-white">
-              AI kết nối gia sư chuẩn xác.
+              Kết nối gia sư chuẩn xác.
             </h1>
 
             <p className="text-base sm:text-lg leading-relaxed text-white/90 max-w-2xl mx-auto font-medium">
