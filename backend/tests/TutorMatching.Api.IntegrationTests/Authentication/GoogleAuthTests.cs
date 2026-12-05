@@ -108,14 +108,14 @@ public sealed class GoogleAuthTests(PostgreSqlFixture fixture)
         Assert.Equal(HttpStatusCode.OK, signIn.StatusCode);
         var body = await signIn.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("Session User", body.GetProperty("fullName").GetString());
-        Assert.Equal(JsonValueKind.Null, body.GetProperty("avatarUrl").ValueKind);
+        Assert.Equal(Picture, body.GetProperty("avatarUrl").GetString()); // empty avatar is filled from Google
         using var password = await SessionEndpointTests.Post(client, "login", new { email = "session@example.com", password = "password" });
         Assert.Equal(HttpStatusCode.OK, password.StatusCode);
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var user = await db.Users.SingleAsync();
         Assert.Equal(AccountRole.LEARNER, user.Role);
-        Assert.Null(user.AvatarUrl);
+        Assert.Equal(Picture, user.AvatarUrl);
         Assert.True(await db.AuditEvents.AnyAsync(a => a.Action == "ExternalLoginLinked"));
     }
 
