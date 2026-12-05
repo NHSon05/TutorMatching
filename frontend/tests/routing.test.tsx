@@ -65,8 +65,8 @@ describe("TutorMatching Routing & Role Architecture", () => {
     });
     const page = await HomePage();
     render(page);
-    expect(await screen.findByRole("heading", {name:"Danh sách gia sư"})).toBeInTheDocument();
-    expect(screen.getByLabelText("Tên gia sư")).toBeInTheDocument();
+    expect(await screen.findByLabelText("Nhập nhu cầu tìm kiếm gia sư")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Tên gia sư")).not.toBeInTheDocument();
   });
 
   it("renders Public Tutors list page", async () => {

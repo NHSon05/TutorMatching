@@ -120,6 +120,13 @@ export function LearnerNavigationRail() {
           selected={pathname === "/"}
         />
         <NavItem
+          id="tutors"
+          label="Danh sách gia sư"
+          href="/tutors"
+          icon={<TutorsIcon />}
+          selected={pathname.startsWith("/tutors")}
+        />
+        <NavItem
           id="hire-requests"
           label="Yêu cầu thuê"
           href="/learner/requests"
