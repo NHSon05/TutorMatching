@@ -1,0 +1,38 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #333333
+skinparam usecaseBackgroundColor #EAF2FB
+skinparam usecaseBorderColor #2F5597
+skinparam actorStyle awesome
+left to right direction
+actor "Người học / Gia sư" as U
+actor "Quản trị viên" as A
+rectangle "Quản lý tài khoản" {
+ usecase "Xem thông tin tài khoản" as P1
+ usecase "Cập nhật hồ sơ cá nhân" as P2
+ usecase "Cập nhật ảnh đại diện" as P3
+ usecase "Đổi / đặt lại mật khẩu" as P4
+ usecase "Thiết lập tài khoản" as P5
+ usecase "Xem danh sách người dùng" as A1
+ usecase "Tìm kiếm, lọc người dùng" as A2
+ usecase "Khóa tài khoản" as A3
+ usecase "Mở khóa tài khoản" as A4
+ usecase "Ghi nhật ký kiểm toán" as AU
+ usecase "Nhập lý do" as RS
+}
+U --> P1
+U --> P2
+U --> P5
+P2 <.. P3 : <<extend>>
+P5 <.. P4 : <<extend>>
+A --> A1
+A1 <.. A2 : <<extend>>
+A --> A3
+A --> A4
+A3 ..> RS : <<include>>
+A3 ..> AU : <<include>>
+A4 ..> AU : <<include>>
+@enduml

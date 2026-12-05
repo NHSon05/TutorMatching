@@ -1,0 +1,34 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF2FB
+skinparam ActivityBorderColor #2F5597
+|Người dùng|
+start
+:Mở trang đăng nhập;
+:Nhập email và mật khẩu;
+|Hệ thống|
+:Lấy CSRF token, kiểm tra dữ liệu;
+if (Tài khoản tồn tại và mật khẩu đúng?) then (Có)
+  if (Tài khoản ACTIVE?) then (Có)
+    :Tạo token_session;
+    :Cấp cookie JWT (5 phút) + refresh token;
+    :Điều hướng theo vai trò;
+    |Người dùng|
+    :Vào trang chủ theo vai trò;
+    stop
+  else (LOCKED)
+    |Hệ thống|
+    :Từ chối truy cập;
+  endif
+else (Không)
+  :Tăng số lần sai;
+  if (Sai >= 5 lần trong 15 phút?) then (Có)
+    :Khóa tạm đăng nhập;
+  endif
+  :Thông báo lỗi chung\n(không lộ email tồn tại);
+endif
+|Người dùng|
+:Nhận thông báo lỗi;
+stop
+@enduml

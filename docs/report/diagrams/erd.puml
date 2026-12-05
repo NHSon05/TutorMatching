@@ -1,0 +1,158 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+hide circle
+skinparam linetype ortho
+skinparam classBackgroundColor #F7FAFD
+skinparam classBorderColor #2F5597
+entity user_accounts {
+  *id : uuid <<PK>>
+  --
+  email
+  full_name
+  role
+  status
+  password_hash
+  security_stamp
+}
+entity token_sessions {
+  *id : uuid <<PK>>
+  --
+  user_id <<FK>>
+  role
+  revoked_at
+}
+entity tutor_profiles {
+  *id : uuid <<PK>>
+  --
+  user_id <<FK>>
+  status
+  session_rate_vnd
+  teaching_modes
+  province_code
+  average_rating
+}
+entity subjects {
+  *id : uuid <<PK>>
+  --
+  name
+  is_active
+}
+entity tutor_subjects {
+  tutor_profile_id
+  subject_id
+}
+entity availability_slots {
+  *id <<PK>>
+  --
+  tutor_profile_id
+  day_of_week
+  start_time
+  end_time
+}
+entity courses {
+  *id <<PK>>
+  --
+  tutor_profile_id
+  subject_id
+  name
+  session_count
+}
+entity tutor_profile_reviews {
+  *id <<PK>>
+  --
+  tutor_profile_id
+  reviewer_user_id
+  action
+  note
+}
+entity hire_requests {
+  *id <<PK>>
+  --
+  requester_user_id
+  tutor_profile_id
+  course_id
+  status_code
+  version
+  payment_status_code
+}
+entity request_schedules {
+  hire_request_id
+  day_of_week
+}
+entity negotiations {
+  *id <<PK>>
+  --
+  hire_request_id
+  sender_user_id
+  sequence
+  terms
+}
+entity request_status_history {
+  hire_request_id
+  sequence
+  to_status_code
+}
+entity hire_payments {
+  *id <<PK>>
+  --
+  hire_request_id
+  amount_vnd
+  status_code
+}
+entity hire_reviews {
+  *id <<PK>>
+  --
+  hire_request_id
+  rating
+  comment
+}
+entity conversations {
+  *id <<PK>>
+  --
+  hire_request_id
+}
+entity messages {
+  *id <<PK>>
+  --
+  conversation_id
+  sender_user_id
+  content
+  read_at
+}
+entity notifications {
+  *id <<PK>>
+  --
+  user_id
+  type_code
+  is_read
+}
+entity provinces {
+  *province_code <<PK>>
+  --
+}
+entity districts {
+  *district_code <<PK>>
+  --
+  province_code
+}
+user_accounts ||--o{ token_sessions
+user_accounts ||--o| tutor_profiles
+user_accounts ||--o{ hire_requests
+user_accounts ||--o{ notifications
+tutor_profiles ||--o{ tutor_subjects
+subjects ||--o{ tutor_subjects
+tutor_profiles ||--o{ availability_slots
+tutor_profiles ||--o{ courses
+tutor_profiles ||--o{ tutor_profile_reviews
+tutor_profiles ||--o{ hire_requests
+hire_requests ||--o{ request_schedules
+hire_requests ||--o{ negotiations
+hire_requests ||--o{ request_status_history
+hire_requests ||--o{ hire_payments
+hire_requests ||--o| hire_reviews
+hire_requests ||--|| conversations
+conversations ||--o{ messages
+provinces ||--o{ districts
+@enduml
