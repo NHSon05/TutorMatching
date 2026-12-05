@@ -50,7 +50,7 @@ describe("TutorMatching Routing & Role Architecture", () => {
     const page = await HomePage();
     render(page);
     expect(
-      screen.getByText(/Kiến tạo tương lai|AI kết nối gia sư chuẩn xác/i)
+      screen.getByRole("heading", { name: "Kết nối gia sư chuẩn xác." })
     ).toBeInTheDocument();
     expect(screen.getByText("Đăng ký ngay")).toBeInTheDocument();
   });

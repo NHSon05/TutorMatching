@@ -3,8 +3,8 @@ import { test, expect, type APIRequestContext, type Page } from "@playwright/tes
 /**
  * T056 — End-to-end journey for feature 006 (public demand matching + realtime SSE):
  *   1. An APPROVED tutor logs in, configures a matching profile and opens the dashboard live feed (SSE).
- *   2. An anonymous visitor submits a natural-language request on the public /tutors page.
- *   3. The visitor sees extracted criteria + matched tutors; the tutor receives the post via SSE (< 2 s target).
+ *   2. A freshly registered learner submits a natural-language request from the home prompt (/).
+ *   3. The learner sees extracted criteria + matched tutors; the tutor receives the post via SSE (< 2 s target).
  *
  * Runs only against an isolated backend fixture. Required env:
  *   PLAYWRIGHT_API_BASE_URL       e.g. http://localhost:5014/api/v1
@@ -75,19 +75,30 @@ test("public natural-language demand → matched tutors → tutor receives realt
     ).toBeVisible();
     await expect(tutorPage.getByText("Đang nhận thông báo trực tuyến")).toBeVisible({ timeout: 15_000 });
 
-    // 2. Visitor: submit a unique natural-language request on the public discovery page.
+    // 2. Learner: the natural-language prompt lives on the signed-in learner home page.
     const marker = `E2E-${Date.now()}`;
     const queryText = `Cần tìm gia sư dạy Toán lớp 9 ôn thi vào 10 tại Quận Cầu Giấy Hà Nội, học phí 500k/buổi tuần 2 buổi ${marker}`;
 
+    const learnerEmail = `e2e-learner-${Date.now()}@example.test`;
+    const learnerPassword = "E2e-Password-123";
+    await mutate(publicContext.request, "/auth/register", {
+      fullName: "E2E Learner",
+      email: learnerEmail,
+      phoneNumber: null,
+      password: learnerPassword,
+      passwordConfirmation: learnerPassword,
+      role: "LEARNER",
+    });
     const publicPage = await publicContext.newPage();
-    await publicPage.goto("/tutors");
-    await publicPage.getByLabel("Nhập nhu cầu tìm gia sư bằng câu tự nhiên").fill(queryText);
+    await login(publicPage, learnerEmail, learnerPassword);
+    await publicPage.goto("/");
+    await publicPage.getByLabel("Nhập nhu cầu tìm kiếm gia sư").fill(queryText);
 
     const matchResponse = publicPage.waitForResponse(
       (res) => res.url().includes("/public/tutor-demands/match") && res.request().method() === "POST",
     );
     const submittedAt = Date.now();
-    await publicPage.getByRole("button", { name: "Tìm & Khớp nối gia sư" }).click();
+    await publicPage.getByLabel("Nhập nhu cầu tìm kiếm gia sư").press("Enter");
 
     // 3a. Public response: < 2.5 s, extracted criteria rendered, no private tutor data exposed.
     const response = await matchResponse;
