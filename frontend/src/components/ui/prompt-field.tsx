@@ -6,6 +6,8 @@ export interface PromptFieldProps {
   onChange?: (value: string) => void;
   onSubmit?: (value: string) => void;
   placeholder?: string;
+  /** Accessible name for the textarea when no visible label is rendered. */
+  ariaLabel?: string;
   isLoading?: boolean;
   disabled?: boolean;
   onAttach?: () => void;
@@ -25,6 +27,7 @@ export const PromptField = React.forwardRef<
       defaultValue = "",
       onChange,
       onSubmit,
+      ariaLabel,
       placeholder = "Mô tả yêu cầu tìm gia sư bằng ngôn ngữ tự nhiên...",
       isLoading = false,
       disabled = false,
@@ -86,6 +89,7 @@ export const PromptField = React.forwardRef<
           value={resolvedValue}
           disabled={disabled}
           placeholder={placeholder}
+          aria-label={ariaLabel}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
           className="w-full resize-none bg-transparent px-2 pt-1 text-base text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-neutral-700 focus:outline-none"

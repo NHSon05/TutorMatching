@@ -49,7 +49,7 @@ test("learner creates two requests, tutor reviews list, accepts first and reject
   await dialog1.getByText(/Thứ 2: 18:00/).click();
   await expect(dialog1.getByLabel(/Thứ 2: 18:00/)).toBeChecked();
   await dialog1
-    .getByRole("button", { name: "Gửi yêu cầu thuê gia sư →" })
+    .getByRole("button", { name: "Gửi yêu cầu" })
     .click();
   await expect(dialog1.getByText("Đã gửi yêu cầu thuê gia sư!")).toBeVisible();
   await dialog1.getByRole("button", { name: "Đóng", exact: true }).click();
@@ -65,7 +65,7 @@ test("learner creates two requests, tutor reviews list, accepts first and reject
   await dialog2.getByText(/Thứ 4: 18:00/).click();
   await expect(dialog2.getByLabel(/Thứ 4: 18:00/)).toBeChecked();
   await dialog2
-    .getByRole("button", { name: "Gửi yêu cầu thuê gia sư →" })
+    .getByRole("button", { name: "Gửi yêu cầu" })
     .click();
   await expect(dialog2.getByText("Đã gửi yêu cầu thuê gia sư!")).toBeVisible();
   await dialog2.getByRole("button", { name: "Đóng", exact: true }).click();

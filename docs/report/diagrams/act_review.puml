@@ -1,0 +1,32 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF2FB
+skinparam ActivityBorderColor #2F5597
+|Gia sư|
+start
+:Hoàn thiện hồ sơ qua wizard onboarding;
+:Gửi duyệt;
+|Hệ thống|
+:Chuyển PENDING_REVIEW, đưa vào hàng đợi;
+|Quản trị viên|
+:Mở hàng đợi và xem chi tiết hồ sơ;
+if (Quyết định) then (Phê duyệt)
+  |Hệ thống|
+  :APPROVED, hồ sơ được công khai;
+else (Yêu cầu sửa / Từ chối)
+  |Quản trị viên|
+  :Nhập ghi chú bắt buộc;
+  |Hệ thống|
+  :CHANGES_REQUESTED / REJECTED;
+endif
+|Hệ thống|
+if (expectedVersion khớp?) then (Có)
+  :Ghi lịch sử duyệt + audit + notification\n(một giao dịch);
+else (Không)
+  :Báo xung đột, tải lại trạng thái;
+endif
+|Gia sư|
+:Nhận thông báo kết quả;
+stop
+@enduml

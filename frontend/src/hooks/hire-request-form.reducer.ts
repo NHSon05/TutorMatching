@@ -1,6 +1,6 @@
 import type { PublicTutorDetail } from "@/lib/api/tutors";
 import type { HireCreated, HireSchedule } from "@/lib/api/hire-requests";
-import { freeGaps } from "@/lib/hiring/busy-windows";
+import { sessionKey, sessionOptions } from "@/lib/hiring/session-slots";
 
 export interface HireFormValues {
   subject: string;
@@ -15,6 +15,7 @@ export interface HireFormValues {
   windows: Record<string, HireSchedule>;
   price: string;
   note: string;
+  paymentMethod: string;
 }
 export type Submission =
   | { status: "idle" }
@@ -41,13 +42,7 @@ export type HireFormAction =
     }
   | { type: "subjectChanged"; subjectId: string }
   | { type: "provinceChanged"; provinceCode: string }
-  | { type: "scheduleToggled"; slotId: string; checked: boolean }
-  | {
-      type: "scheduleTimeChanged";
-      slotId: string;
-      field: "startTime" | "endTime";
-      value: string;
-    }
+  | { type: "scheduleToggled"; window: HireSchedule; checked: boolean }
   | { type: "submissionChanged"; submission: Submission }
   | { type: "refreshStarted" }
   | { type: "refreshFailed" }
@@ -69,6 +64,7 @@ export function createHireFormState(offer: PublicTutorDetail): HireFormState {
       windows: {},
       price: "",
       note: "",
+      paymentMethod: "BANK_TRANSFER",
     },
     submission: { status: "idle" },
     refreshing: false,
@@ -81,11 +77,16 @@ export function hireFormReducer(
   action: HireFormAction
 ): HireFormState {
   switch (action.type) {
-    case "fieldChanged":
-      return {
-        ...state,
-        values: { ...state.values, [action.field]: action.value },
-      };
+    case "fieldChanged": {
+      const values = { ...state.values, [action.field]: action.value };
+      // Sessions are sized by duration, so a new duration invalidates every pick.
+      if (action.field === "duration") values.windows = {};
+      if (action.field === "frequency")
+        values.windows = Object.fromEntries(
+          Object.entries(values.windows).slice(0, Number(action.value) || 0)
+        );
+      return { ...state, values };
+    }
     case "subjectChanged":
       return {
         ...state,
@@ -102,33 +103,15 @@ export function hireFormReducer(
       };
     case "scheduleToggled": {
       const windows = { ...state.values.windows };
-      const slot = state.offer.availability.find(
-        (item) => item.id === action.slotId
-      );
-      // Start from the first free part of the slot; a fully booked slot cannot be chosen.
-      const gap = slot ? freeGaps(slot, state.offer.busyWindows ?? [])[0] : undefined;
-      if (action.checked && slot && gap) {
-        windows[slot.id] = {
-          dayOfWeek: slot.dayOfWeek,
-          startTime: gap.startTime,
-          endTime: gap.endTime,
+      const key = sessionKey(action.window);
+      if (!action.checked) delete windows[key];
+      else if (Object.keys(windows).length < Number(state.values.frequency))
+        windows[key] = {
+          dayOfWeek: action.window.dayOfWeek,
+          startTime: action.window.startTime,
+          endTime: action.window.endTime,
         };
-      } else delete windows[action.slotId];
       return { ...state, values: { ...state.values, windows } };
-    }
-    case "scheduleTimeChanged": {
-      const slot = state.values.windows[action.slotId];
-      if (!slot) return state;
-      return {
-        ...state,
-        values: {
-          ...state.values,
-          windows: {
-            ...state.values.windows,
-            [action.slotId]: { ...slot, [action.field]: action.value },
-          },
-        },
-      };
     }
     case "submissionChanged":
       return { ...state, submission: action.submission };
@@ -153,16 +136,16 @@ export function hireFormReducer(
       )
         values.course = "";
       if (!offer.teachingModes.includes(values.mode)) values.mode = "";
+      const stillOffered = new Set(
+        sessionOptions(
+          offer.availability,
+          offer.busyWindows ?? [],
+          Number(values.duration)
+        ).map((option) => `${sessionKey(option)}-${option.endTime}`)
+      );
       values.windows = Object.fromEntries(
-        Object.entries(values.windows).filter(([id, selected]) =>
-          offer.availability.some(
-            (slot) =>
-              slot.id === id &&
-              slot.dayOfWeek === selected.dayOfWeek &&
-              selected.startTime >= slot.startTime &&
-              selected.endTime <= slot.endTime &&
-              selected.startTime < selected.endTime
-          )
+        Object.entries(values.windows).filter(([key, selected]) =>
+          stillOffered.has(`${key}-${selected.endTime}`)
         )
       );
       const removed =

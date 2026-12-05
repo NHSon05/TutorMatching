@@ -14,6 +14,7 @@ import {
   getHireRequestPayments,
   initiateHirePayment,
   confirmHirePayment,
+  confirmHireCashPayment,
   submitHireReview,
   replyHireReview,
   type AcceptHireRequest,
@@ -174,7 +175,11 @@ export function useConfirmHirePayment(id: string) {
   const accountId = account?.id;
 
   return useMutation({
-    mutationFn: (paymentId: string) => confirmHirePayment(id, paymentId),
+    // null = tutor confirming a cash payment received in person.
+    mutationFn: (paymentId: string | null) =>
+      paymentId
+        ? confirmHirePayment(id, paymentId)
+        : confirmHireCashPayment(id),
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({

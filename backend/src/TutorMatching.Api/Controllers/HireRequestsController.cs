@@ -72,6 +72,11 @@ public sealed class HireRequestsController(
     public Task<IActionResult> ConfirmPayment(Guid id, Guid paymentId, CancellationToken ct) =>
         Run(() => pay.ConfirmAsync(id, paymentId, ct));
 
+    [HttpPost("{id:guid}/payments/cash-confirmation"), Authorize(Roles = "TUTOR")]
+    [ProducesResponseType(typeof(HirePaymentDto), 200, "application/json")]
+    public Task<IActionResult> ConfirmCashPayment(Guid id, CancellationToken ct) =>
+        Run(() => pay.ConfirmCashAsync(id, ct));
+
     [HttpPost("{id:guid}/review"), Authorize(Roles = "LEARNER")]
     [Consumes("application/json")]
     [ProducesResponseType(typeof(HireReviewDto), 201, "application/json")]

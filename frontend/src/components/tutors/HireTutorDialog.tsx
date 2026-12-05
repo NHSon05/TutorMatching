@@ -11,7 +11,8 @@ import { Dropdown } from "@/components/ui/dropdown";
 import { TextField } from "@/components/ui/text-field";
 import { TextArea } from "@/components/ui/text-area";
 import { Spinner } from "@/components/ui/spinner";
-import { busyInSlot, freeGaps, overlapsBusy } from "@/lib/hiring/busy-windows";
+import { overlaps } from "@/lib/hiring/busy-windows";
+import { sessionKey, sessionOptions } from "@/lib/hiring/session-slots";
 import {
   type PublicTutorDetail,
   type TutorListItemResponse,
@@ -128,10 +129,17 @@ function HireForm({
     windows,
     price,
     note,
+    paymentMethod,
   } = values;
   const [isCustomDuration, setIsCustomDuration] = useState(
     !DURATION_PRESETS.includes(duration)
   );
+  const options = sessionOptions(
+    tutor.availability,
+    tutor.busyWindows ?? [],
+    Number(duration)
+  );
+  const selectedCount = Object.keys(windows).length;
   const result =
     submission.status === "success" ? submission.result : undefined;
   const error = submission.status === "error" ? submission.message : "";
@@ -187,23 +195,29 @@ function HireForm({
             ))}
           </RadioGroup>
         </div>
-        <RadioGroup
-          variant="brand"
-          label="Khóa học"
-          value={course}
-          onChange={(value) => actions.changeField("course", value)}
-        >
-          <Radio value="" label={`Theo môn — ${money(tutor.sessionRateVnd)}`} />
-          {tutor.courses
-            .filter((c) => c.subjectId === subject)
-            .map((c) => (
-              <Radio
-                key={c.id}
-                value={c.id}
-                label={`${c.name} — ${money(c.pricePerSessionVnd)}`}
-              />
-            ))}
-        </RadioGroup>
+        {/* RadioGroup's fieldset is m-0, which cancels the form's space-y; the div keeps the gap. */}
+        <div>
+          <RadioGroup
+            variant="brand"
+            label="Khóa học"
+            value={course}
+            onChange={(value) => actions.changeField("course", value)}
+          >
+            <Radio
+              value=""
+              label={`Theo môn — ${money(tutor.sessionRateVnd)}`}
+            />
+            {tutor.courses
+              .filter((c) => c.subjectId === subject)
+              .map((c) => (
+                <Radio
+                  key={c.id}
+                  value={c.id}
+                  label={`${c.name} — ${money(c.pricePerSessionVnd)}`}
+                />
+              ))}
+          </RadioGroup>
+        </div>
         <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <TextField
             label="Ngày bắt đầu"
@@ -246,12 +260,12 @@ function HireForm({
                 required
                 min={30}
                 max={240}
-                step={1}
+                step={30}
                 value={duration}
                 onChange={(e) =>
                   actions.changeField("duration", e.target.value)
                 }
-                helperText="Từ 30 đến 240 phút."
+                helperText="Từ 30 đến 240 phút, bước 30 phút."
                 error={fieldError("durationMinutes")}
               />
             )}
@@ -316,91 +330,43 @@ function HireForm({
           </div>
         )}
         <fieldset className="space-y-3">
-          <legend className="font-semibold">
+          <legend className="mb-1 text-base font-semibold text-gray-900 dark:text-gray-100">
             Khung giờ học (giờ Việt Nam)
           </legend>
-          <p className="text-base text-content-secondary">
-            Chọn lịch rảnh và chỉnh khoảng giờ phù hợp. Tổng thời gian cần đủ số
-            buổi đã chọn.
+          <p className="text-sm text-content-secondary">
+            Chọn {frequency} buổi mỗi tuần, mỗi buổi {duration} phút. Đã chọn{" "}
+            {selectedCount}/{frequency}.
           </p>
-          {tutor.availability.length > 0 && (
-            <div className="grid gap-3 md:grid-cols-2">
-              {tutor.availability.map((slot) => {
-                const booked = busyInSlot(slot, tutor.busyWindows ?? []);
-                const fullyBooked =
-                  booked.length > 0 &&
-                  freeGaps(slot, tutor.busyWindows ?? []).length === 0;
-                const chosen = windows[slot.id];
-                const clashes =
-                  !!chosen && overlapsBusy(chosen, tutor.busyWindows ?? []);
+          {options.length > 0 && (
+            <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+              {options.map((option) => {
+                const key = sessionKey(option);
+                const chosen = windows[key]?.endTime === option.endTime;
+                const blocked =
+                  !chosen &&
+                  (selectedCount >= Number(frequency) ||
+                    Object.values(windows).some((w) => overlaps(w, option)));
                 return (
                   <div
-                    key={slot.id}
-                    className={`space-y-3 rounded-xl border p-3 ${
-                      fullyBooked
-                        ? "border-border-default bg-gray-50 dark:bg-gray-900"
-                        : clashes
-                          ? "border-status-error"
-                          : "border-border-default"
-                    }`}
+                    key={`${key}-${option.endTime}`}
+                    className="rounded-xl border border-border-default p-3"
                   >
                     <Checkbox
                       variant="brand"
-                      label={`${slot.dayOfWeek === 7 ? "Chủ nhật" : `Thứ ${slot.dayOfWeek + 1}`}: ${slot.startTime} – ${slot.endTime}${fullyBooked ? " · Đã kín lịch" : ""}`}
-                      checked={!!chosen}
-                      disabled={fullyBooked && !chosen}
-                      helperText={
-                        booked.length > 0
-                          ? `Đã có lịch: ${booked.map((item) => `${item.startTime}–${item.endTime}`).join(", ")}`
-                          : undefined
-                      }
-                      error={
-                        clashes
-                          ? "Khoảng giờ đã chọn trùng lịch đã có."
-                          : undefined
-                      }
+                      label={`${option.dayOfWeek === 7 ? "Chủ nhật" : `Thứ ${option.dayOfWeek + 1}`}: ${option.startTime} – ${option.endTime}`}
+                      checked={chosen}
+                      disabled={blocked}
                       onChange={(checked) =>
-                        actions.toggleSchedule(slot.id, checked)
+                        actions.toggleSchedule(option, checked)
                       }
                     />
-                    {windows[slot.id] && (
-                      <div className="grid grid-cols-2 gap-3">
-                        <TextField
-                          label={`Bắt đầu ${slot.dayOfWeek}`}
-                          type="time"
-                          required
-                          min={slot.startTime}
-                          max={slot.endTime}
-                          value={windows[slot.id].startTime}
-                          onChange={(e) =>
-                            actions.changeScheduleTime(
-                              slot.id,
-                              "startTime",
-                              e.target.value
-                            )
-                          }
-                        />
-                        <TextField
-                          label={`Kết thúc ${slot.dayOfWeek}`}
-                          type="time"
-                          required
-                          min={slot.startTime}
-                          max={slot.endTime}
-                          value={windows[slot.id].endTime}
-                          onChange={(e) =>
-                            actions.changeScheduleTime(
-                              slot.id,
-                              "endTime",
-                              e.target.value
-                            )
-                          }
-                        />
-                      </div>
-                    )}
                   </div>
                 );
               })}
             </div>
+          )}
+          {tutor.availability.length > 0 && !options.length && (
+            <p>Không còn khung giờ trống đủ {duration} phút.</p>
           )}
           {!tutor.availability.length && (
             <p>Gia sư chưa có lịch rảnh để nhận yêu cầu.</p>
@@ -411,6 +377,24 @@ function HireForm({
             </p>
           )}
         </fieldset>
+        <div>
+          <RadioGroup
+            variant="brand"
+            orientation="horizontal"
+            label="Phương thức thanh toán"
+            value={paymentMethod}
+            onChange={(value) => actions.changeField("paymentMethod", value)}
+            error={fieldError("paymentMethod")}
+            helperText={
+              paymentMethod === "CASH"
+                ? "Trả tiền mặt trực tiếp cho gia sư sau khi gia sư nhận lớp; gia sư xác nhận đã nhận tiền trên hệ thống."
+                : "Sau khi gia sư nhận lớp, quét mã VietQR và chuyển khoản đúng nội dung để thanh toán."
+            }
+          >
+            <Radio value="BANK_TRANSFER" label="Chuyển khoản (VietQR)" />
+            <Radio value="CASH" label="Tiền mặt" />
+          </RadioGroup>
+        </div>
         <TextArea
           label="Ghi chú"
           maxLength={2000}
@@ -449,7 +433,7 @@ function HireForm({
           variant="brand"
           disabled={busy || !tutor.availability.length}
         >
-          {busy ? "Đang gửi…" : "Gửi yêu cầu thuê gia sư →"}
+          {busy ? "Đang gửi…" : "Gửi yêu cầu"}
         </Button>
       </div>
     </form>

@@ -18,7 +18,6 @@ import {
   LoginRequiredDialog,
   useIsViewerAuthenticated,
 } from "./LoginRequiredDialog";
-import { PublicSmartDemandSearch } from "./PublicSmartDemandSearch";
 import { useDebounce } from "@/hooks/use-debounce";
 export type * from "./types";
 export default function TutorsListClient() {
@@ -295,7 +294,6 @@ export function TutorSearchView({
             Tìm kiếm và kết nối với gia sư phù hợp với nhu cầu học tập của bạn.
           </p>
         </header>
-        <PublicSmartDemandSearch onHireClick={handleHireTutorClick} />
         <Card
           padding="large"
           className="relative z-10 rounded-3xl border-border-default shadow-sm"

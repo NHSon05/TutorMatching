@@ -4,11 +4,6 @@ import {
   freeGaps,
   overlapsBusy,
 } from "@/lib/hiring/busy-windows";
-import {
-  createHireFormState,
-  hireFormReducer,
-} from "@/hooks/hire-request-form.reducer";
-import type { PublicTutorDetail } from "@/lib/api/tutors";
 
 const slot = { dayOfWeek: 1, startTime: "18:00", endTime: "21:00" };
 
@@ -37,26 +32,5 @@ describe("busy windows", () => {
       { dayOfWeek: 1, startTime: "19:00", endTime: "21:00" },
     ];
     expect(freeGaps(slot, busy)).toEqual([]);
-  });
-
-  it("selects the first free part of a slot and refuses a fully booked slot", () => {
-    const offer = {
-      subjects: [{ subjectId: "math" }],
-      teachingModes: ["ONLINE"],
-      courses: [],
-      availability: [
-        { id: "a", ...slot },
-        { id: "b", dayOfWeek: 3, startTime: "18:00", endTime: "19:00" },
-      ],
-      busyWindows: [
-        { dayOfWeek: 1, startTime: "18:00", endTime: "19:00" },
-        { dayOfWeek: 3, startTime: "18:00", endTime: "19:00" },
-      ],
-    } as unknown as PublicTutorDetail;
-    let state = createHireFormState(offer);
-    state = hireFormReducer(state, { type: "scheduleToggled", slotId: "a", checked: true });
-    expect(state.values.windows.a).toEqual({ dayOfWeek: 1, startTime: "19:00", endTime: "21:00" });
-    state = hireFormReducer(state, { type: "scheduleToggled", slotId: "b", checked: true });
-    expect(state.values.windows.b).toBeUndefined();
   });
 });

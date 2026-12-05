@@ -1,0 +1,29 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceParticipantBackgroundColor #EAF2FB
+skinparam sequenceParticipantBorderColor #2F5597
+autonumber
+actor "Người gửi" as A
+participant "Frontend" as FE
+participant "ConversationsController" as API
+participant "MessagingService" as S
+database "PostgreSQL" as DB
+participant "SignalR Hub" as HUB
+actor "Người nhận" as B
+A -> FE : Mở cuộc trò chuyện
+FE -> API : GET /conversations/{id}/messages?cursor=
+API -> S : Kiểm tra là thành viên
+S -> DB : SELECT messages (phân trang cursor)
+API --> FE : Danh sách tin nhắn
+A -> FE : Nhập và gửi tin
+FE -> API : POST /conversations/{id}/messages (clientMessageId)
+API -> S : SendAsync
+S -> S : Kiểm tra nội dung rỗng / quá dài
+S -> DB : INSERT messages + message_notification_outboxes
+S -> HUB : Đẩy "message.created"
+HUB --> B : Tin nhắn mới (realtime)
+API --> FE : 201 Created
+B -> API : POST /conversations/{id}/read
+API -> DB : UPDATE read_at
+@enduml

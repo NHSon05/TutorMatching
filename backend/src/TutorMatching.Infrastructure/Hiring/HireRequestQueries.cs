@@ -105,6 +105,7 @@ public sealed class HireRequestQueries(ApplicationDbContext db, ICurrentUser use
         if (request.CanCancel(actor.Id, profile.UserId)) actions.Add("cancel");
         if (request.CanComplete(actor.Id, profile.UserId) && !request.RequiresPaymentBeforeComplete) actions.Add("complete");
         if (request.CanPay(actor.Id)) actions.Add("pay");
+        if (request.CanConfirmCash(actor.Id, profile.UserId)) actions.Add("confirmCash");
         var reviewState = await db.HireReviews.AsNoTracking()
             .Where(r => r.HireRequestId == id)
             .Select(r => new { r.IsVisible, HasReply = r.TutorReply != null })
@@ -159,6 +160,7 @@ public sealed class HireRequestQueries(ApplicationDbContext db, ICurrentUser use
                 Terms = Terms(p.Terms), Note = p.Note, CreatedAt = p.CreatedAt }).ToArray(),
             History = history, ConversationId = conversation, AllowedActions = actions.ToArray(),
             PaymentStatus = request.PaymentStatusCode,
+            PaymentMethod = request.PaymentMethodCode,
             PaidAt = request.PaidAt,
             LatestPayment = latestPayment,
             Review = review

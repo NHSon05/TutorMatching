@@ -792,6 +792,14 @@ namespace TutorMatching.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("paid_at");
 
+                    b.Property<string>("PaymentMethodCode")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)")
+                        .HasDefaultValue("BANK_TRANSFER")
+                        .HasColumnName("payment_method_code");
+
                     b.Property<string>("PaymentStatusCode")
                         .IsRequired()
                         .ValueGeneratedOnAdd()

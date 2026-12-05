@@ -1,0 +1,63 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #333333
+skinparam usecaseBackgroundColor #EAF2FB
+skinparam usecaseBorderColor #2F5597
+skinparam actorStyle awesome
+left to right direction
+actor "Khách" as G
+actor "Người học\n(LEARNER)" as L
+actor "Gia sư\n(TUTOR)" as T
+actor "Quản trị viên\n(ADMIN)" as A
+rectangle "Hệ thống Edora / TutorMatching" {
+ usecase "Đăng ký / Đăng nhập\n(Email hoặc Google)" as U1
+ usecase "Tìm kiếm, lọc gia sư" as U2
+ usecase "Tìm gia sư bằng\nngôn ngữ tự nhiên" as U3
+ usecase "Xem chi tiết gia sư" as U4
+ usecase "Quản lý hồ sơ cá nhân" as U5
+ usecase "Gửi yêu cầu thuê" as U6
+ usecase "Thương lượng giá / lịch" as U7
+ usecase "Hủy / hoàn thành yêu cầu" as U8
+ usecase "Thanh toán VietQR (sandbox)" as U9
+ usecase "Đánh giá gia sư" as U10
+ usecase "Lưu gia sư yêu thích" as U11
+ usecase "Nhắn tin theo yêu cầu" as U12
+ usecase "Xem thông báo" as U13
+ usecase "Quản lý hồ sơ gia sư\n(onboarding)" as U14
+ usecase "Quản lý lịch rảnh, khóa học" as U15
+ usecase "Chấp nhận / từ chối yêu cầu" as U16
+ usecase "Nhận bài đăng phù hợp (SSE)" as U17
+ usecase "Duyệt hồ sơ gia sư" as U18
+ usecase "Quản lý người dùng" as U19
+ usecase "Quản lý danh mục môn học" as U20
+ usecase "Xem dashboard thống kê" as U21
+}
+G -- U1
+G -- U2
+G -- U3
+G -- U4
+L -- U5
+L -- U6
+L -- U7
+L -- U8
+L -- U9
+L -- U10
+L -- U11
+L -- U12
+L -- U13
+U5 -- T
+U14 -- T
+U15 -- T
+U16 -- T
+U7 -- T
+U12 -- T
+U13 -- T
+U17 -- T
+U18 -- A
+U19 -- A
+U20 -- A
+U21 -- A
+@enduml

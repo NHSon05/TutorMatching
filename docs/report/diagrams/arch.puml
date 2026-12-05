@@ -1,0 +1,30 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam componentStyle rectangle
+node "Trình duyệt" {
+ [Next.js 16 / React 19\nTanStack Query, Axios] as FE
+}
+node "Vercel" {
+ [Frontend SSR + API proxy] as V
+}
+node "Render (Docker)" {
+ [Api: Controllers, SignalR, SSE, CSRF] as API
+ [Application: Use case, Ports] as APP
+ [Domain: Entity, State machine] as DOM
+ [Infrastructure: EF Core, Identity, MailKit, Redis] as INF
+}
+database "PostgreSQL 17" as DB
+database "Redis 7" as R
+[SMTP / Mailpit] as M
+FE --> V : HTTPS
+V --> API : REST JSON /api/v1
+FE <..> API : WebSocket (SignalR)
+API --> APP
+APP --> DOM
+INF ..> APP : implements ports
+INF --> DB
+INF --> R
+INF --> M
+@enduml

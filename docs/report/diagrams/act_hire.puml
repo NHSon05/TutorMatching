@@ -1,0 +1,60 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF2FB
+skinparam ActivityBorderColor #2F5597
+|Người học|
+start
+:Chọn gia sư, mở form thuê;
+:Nhập môn/khóa học, lịch, số buổi/tuần,\nthời lượng, hình thức, địa điểm, giá;
+:Chọn phương thức thanh toán\n(Chuyển khoản / Tiền mặt);
+|Hệ thống|
+if (Dữ liệu hợp lệ theo BR-04..BR-06, BR-14?) then (Có)
+  :Tạo hire_request (idempotent)\n+ conversation + notification\ntrong một giao dịch;
+else (Không)
+  |Người học|
+  :Sửa lỗi tại trường;
+  stop
+endif
+|Gia sư|
+:Nhận thông báo yêu cầu mới;
+repeat
+  if (Quyết định?) then (Đề xuất lại)
+    :Gửi đề xuất giá/lịch mới;
+    |Hệ thống|
+    :Lưu negotiation (sequence, version);\nchuyển NEGOTIATING;
+    |Người học|
+    :Xem đề xuất;
+  else (Chấp nhận / Từ chối)
+  endif
+repeat while (Còn thương lượng?) is (Có)
+->Không;
+|Hệ thống|
+if (Kết quả) then (Chấp nhận)
+  :Chốt final_agreement, ACCEPTED;
+  if (Phương thức thanh toán?) then (Chuyển khoản)
+    |Người học|
+    :Mở "Thanh toán học phí";
+    |Hệ thống|
+    :Tạo hire_payment PENDING\n+ mã VietQR, nội dung "TM xxxxxxxx";
+    |Người học|
+    :Quét QR, chuyển khoản\nvà xác nhận đã thanh toán;
+  else (Tiền mặt)
+    |Người học|
+    :Trả tiền mặt trực tiếp cho gia sư\n(thường ở buổi học đầu);
+    |Gia sư|
+    :Xác nhận "Đã nhận tiền mặt";
+    |Hệ thống|
+    :Ghi phiếu thu CASH (BR-17);
+  endif
+  |Hệ thống|
+  :payment_status = PAID\n+ thông báo bên còn lại;
+  :Cho phép COMPLETED;
+  |Người học|
+  :Đánh giá gia sư (1-5 sao);
+else (Từ chối)
+  |Hệ thống|
+  :REJECTED (kèm lý do);
+endif
+stop
+@enduml

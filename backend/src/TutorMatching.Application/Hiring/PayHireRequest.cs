@@ -102,6 +102,43 @@ public sealed class PayHireRequest(IHireRequestStore store, ICurrentUser user, I
         return Map(result!, updatedRequest?.Version);
     }
 
+    public async Task<HirePaymentDto> ConfirmCashAsync(Guid requestId, CancellationToken ct)
+    {
+        if (user.UserId is not { } actor) throw new HireStoreException("unauthorized");
+        if (user.Role is not AccountRole.TUTOR) throw new HireStoreException("forbidden");
+
+        HirePayment? result = null;
+        HireRequest? updatedRequest = null;
+        await store.ExecuteAsync(
+            new(actor, Guid.Empty, Guid.Empty, RequestId: requestId, RequireOffering: false, RequireExpectedVersion: false),
+            (session, _) =>
+            {
+                var request = session.Request ?? throw new HireStoreException("not_found");
+                var now = clock.UtcNow;
+                try
+                {
+                    var (payment, history) = request.ConfirmCashPayment(
+                        actor, session.Offering.TutorUserId, now, session.Offering.CourseSessionCount);
+                    session.AddPayment(payment);
+                    session.AddStatusEvent(history);
+                    session.NotifyOtherParticipant(
+                        "HIRE_PAYMENT_COMPLETED",
+                        "Gia sư đã xác nhận nhận học phí tiền mặt.",
+                        now);
+                    result = payment;
+                    updatedRequest = request;
+                }
+                catch (HireRuleException e)
+                {
+                    throw new HireStoreException(e.Code);
+                }
+                return Task.CompletedTask;
+            },
+            ct);
+
+        return Map(result!, updatedRequest?.Version);
+    }
+
     internal static HirePaymentDto Map(HirePayment payment, Guid? requestVersion = null) => new()
     {
         Id = payment.Id,

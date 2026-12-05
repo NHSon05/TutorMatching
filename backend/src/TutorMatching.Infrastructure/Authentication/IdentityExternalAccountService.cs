@@ -32,7 +32,7 @@ public sealed class IdentityExternalAccountService(
         if (linked is not null)
         {
             return await IsEligibleAsync(linked)
-                ? await CompleteSignInAsync(linked, cancellationToken)
+                ? await CompleteSignInAsync(linked, identity.PictureUrl, cancellationToken)
                 : await RefuseAsync(linked.Id, cancellationToken);
         }
 
@@ -170,7 +170,7 @@ public sealed class IdentityExternalAccountService(
             await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
             try
             {
-                // Linking never changes the existing name, avatar, role or password (FR-009).
+                // Linking never changes the existing name, role or password; an empty avatar is filled at sign-in.
                 var link = await userManager.AddLoginAsync(user,
                     new UserLoginInfo(GoogleProvider, identity.Subject, GoogleProvider));
                 if (!link.Succeeded)
@@ -198,20 +198,22 @@ public sealed class IdentityExternalAccountService(
 
         if (linked)
         {
-            return await CompleteSignInAsync(user, cancellationToken);
+            return await CompleteSignInAsync(user, identity.PictureUrl, cancellationToken);
         }
 
         // A concurrent request linked first: only the same Google identity may proceed.
         dbContext.ChangeTracker.Clear();
         var winner = await userManager.FindByLoginAsync(GoogleProvider, identity.Subject);
         return winner is not null && winner.Id == user.Id && await IsEligibleAsync(winner)
-            ? await CompleteSignInAsync(winner, cancellationToken)
+            ? await CompleteSignInAsync(winner, identity.PictureUrl, cancellationToken)
             : await RefuseAsync(user.Id, cancellationToken);
     }
 
-    private async Task<AccountOperationResult> CompleteSignInAsync(ApplicationUser user,
+    private async Task<AccountOperationResult> CompleteSignInAsync(ApplicationUser user, string? pictureUrl,
         CancellationToken cancellationToken)
     {
+        // Only fill a missing avatar; never replace one the user chose.
+        if (string.IsNullOrWhiteSpace(user.AvatarUrl)) user.AvatarUrl = pictureUrl;
         user.LastLoginAt = clock.UtcNow;
         await dbContext.SaveChangesAsync(cancellationToken);
         await auditWriter.WriteAsync(

@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { PromptField } from "@/components/ui/prompt-field";
 import { MatchedTutorsDialog } from "./MatchedTutorsDialog";
 import {
   submitPublicTutorDemand,
@@ -12,10 +13,13 @@ import { ApiError } from "@/lib/api/http";
 
 export interface PublicSmartDemandSearchProps {
   onHireClick?: (tutorId: string) => void;
+  /** Single-line prompt with no label or description (learner home). */
+  compact?: boolean;
 }
 
 export function PublicSmartDemandSearch({
   onHireClick,
+  compact = false,
 }: PublicSmartDemandSearchProps = {}) {
   const [queryText, setQueryText] = useState("");
   const [lastSubmittedQuery, setLastSubmittedQuery] = useState("");
@@ -24,9 +28,13 @@ export function PublicSmartDemandSearch({
   const [result, setResult] = useState<SubmitTutorDemandResponse | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const trimmed = queryText.trim();
+    void submit(queryText);
+  }
+
+  async function submit(text: string) {
+    const trimmed = text.trim();
     if (trimmed.length < 10) {
       setErrorMessage("Vui lòng nhập mô tả nhu cầu ít nhất 10 ký tự.");
       return;
@@ -50,6 +58,57 @@ export function PublicSmartDemandSearch({
       setIsLoading(false);
     }
   }
+
+  const errorAlert = errorMessage && (
+    <div
+      role="alert"
+      className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700"
+    >
+      {errorMessage}
+    </div>
+  );
+  const dialog = (
+    <MatchedTutorsDialog
+      isOpen={isDialogOpen}
+      onClose={() => setIsDialogOpen(false)}
+      queryText={lastSubmittedQuery}
+      result={result}
+      onHireClick={onHireClick}
+    />
+  );
+
+  if (compact)
+    return (
+      <section className="flex min-h-[70vh] flex-col items-center justify-center px-4">
+        <div className="w-full max-w-3xl space-y-6">
+          <h1 className="text-center text-3xl font-bold tracking-tight text-content-primary">
+            Bạn đang cần tìm gia sư như thế nào?
+          </h1>
+          <PromptField
+            ariaLabel="Nhập nhu cầu tìm kiếm gia sư"
+            placeholder="Nhập nhu cầu tìm kiếm gia sư"
+            minRows={1}
+            value={queryText}
+            onChange={setQueryText}
+            onSubmit={(text) => void submit(text)}
+            isLoading={isLoading}
+          />
+          {result && (
+            <div className="text-center">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setIsDialogOpen(true)}
+              >
+                {`Xem lại kết quả (${result.matchedTutors.length})`}
+              </Button>
+            </div>
+          )}
+          {errorAlert}
+        </div>
+        {dialog}
+      </section>
+    );
 
   return (
     <Card padding="medium" className="mb-6">
@@ -99,22 +158,8 @@ export function PublicSmartDemandSearch({
         </div>
       </form>
 
-      {errorMessage && (
-        <div
-          role="alert"
-          className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700"
-        >
-          {errorMessage}
-        </div>
-      )}
-
-      <MatchedTutorsDialog
-        isOpen={isDialogOpen}
-        onClose={() => setIsDialogOpen(false)}
-        queryText={lastSubmittedQuery}
-        result={result}
-        onHireClick={onHireClick}
-      />
+      {errorAlert}
+      {dialog}
     </Card>
   );
 }

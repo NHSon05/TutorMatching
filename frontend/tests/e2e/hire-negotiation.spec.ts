@@ -49,7 +49,7 @@ test("tutor and learner negotiate price and schedule; recipient accepts latest",
       response.url().endsWith("/hire-requests")
   );
   await dialog
-    .getByRole("button", { name: "Gửi yêu cầu thuê gia sư →" })
+    .getByRole("button", { name: "Gửi yêu cầu" })
     .click();
   const { id } = await (await created).json();
   await expect(dialog.getByText("Đã gửi yêu cầu thuê gia sư!")).toBeVisible();

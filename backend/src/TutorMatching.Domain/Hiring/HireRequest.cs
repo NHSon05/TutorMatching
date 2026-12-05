@@ -31,6 +31,8 @@ public sealed class HireRequest
     public int? AgreedPriceVnd { get; set; }
     public string StatusCode { get; set; } = "PENDING";
     public string PaymentStatusCode { get; set; } = "UNPAID";
+    /// <summary>BANK_TRANSFER (learner pays via VietQR) or CASH (tutor confirms receipt in person).</summary>
+    public string PaymentMethodCode { get; set; } = "BANK_TRANSFER";
     public string? Note { get; set; }
     public string? CancelReason { get; set; }
     public DateTimeOffset? AcceptedAt { get; set; }
@@ -111,6 +113,7 @@ public sealed class HireRequest
 
     public bool CanPay(Guid actor) =>
         actor == RequesterUserId &&
+        PaymentMethodCode == "BANK_TRANSFER" &&
         StatusCode == "ACCEPTED" &&
         PaymentStatusCode is "UNPAID" or "PENDING";
 
@@ -140,7 +143,7 @@ public sealed class HireRequest
         int? explicitCourseSessionCount = null)
     {
         if (actor != RequesterUserId) throw new HireRuleException("forbidden");
-        if (StatusCode != "ACCEPTED") throw new HireRuleException("state_conflict");
+        if (StatusCode != "ACCEPTED" || PaymentMethodCode != "BANK_TRANSFER") throw new HireRuleException("state_conflict");
         if (PaymentStatusCode == "PAID") throw new HireRuleException("already_paid");
 
         var (unitPrice, billingSessions, amountVnd) = CalculatePackageBilling(explicitCourseSessionCount);
@@ -202,6 +205,51 @@ public sealed class HireRequest
             Reason = $"Đã thanh toán gói {payment.BillingSessions} buổi ({payment.AmountVnd:N0} VND)",
             CreatedAt = utcNow,
         };
+    }
+
+    public bool CanConfirmCash(Guid actor, Guid tutor) =>
+        actor == tutor && PaymentMethodCode == "CASH" && StatusCode == "ACCEPTED" && PaymentStatusCode != "PAID";
+
+    /// <summary>The tutor received the package fee in person: record a CASH receipt that is already paid.</summary>
+    public (HirePayment Payment, RequestStatusHistory History) ConfirmCashPayment(
+        Guid actor, Guid tutor, DateTimeOffset now, int? explicitCourseSessionCount = null)
+    {
+        if (actor != tutor) throw new HireRuleException("forbidden");
+        if (PaymentStatusCode == "PAID") throw new HireRuleException("already_paid");
+        if (!CanConfirmCash(actor, tutor)) throw new HireRuleException("state_conflict");
+
+        var (unitPrice, billingSessions, amountVnd) = CalculatePackageBilling(explicitCourseSessionCount);
+        var utcNow = now.ToUniversalTime();
+        var payment = new HirePayment
+        {
+            Id = Guid.NewGuid(),
+            HireRequestId = Id,
+            PayerUserId = RequesterUserId,
+            IdempotencyKey = Guid.NewGuid(),
+            UnitPriceVnd = unitPrice,
+            BillingSessions = billingSessions,
+            AmountVnd = amountVnd,
+            ProviderCode = "CASH",
+            TransferReference = $"TM {Id.ToString("N")[..8].ToUpperInvariant()}",
+            StatusCode = "PAID",
+            PaidAt = utcNow,
+            CreatedAt = utcNow,
+            UpdatedAt = utcNow,
+        };
+        PaymentStatusCode = "PAID";
+        PaidAt = utcNow;
+        UpdatedAt = utcNow;
+        Payments.Add(payment);
+        return (payment, new RequestStatusHistory
+        {
+            Id = Guid.NewGuid(),
+            HireRequestId = Id,
+            ActorUserId = actor,
+            FromStatusCode = StatusCode,
+            ToStatusCode = StatusCode,
+            Reason = $"Gia sư đã nhận tiền mặt gói {billingSessions} buổi ({amountVnd:N0} VND)",
+            CreatedAt = utcNow,
+        });
     }
 
     public bool CanCancel(Guid actor, Guid tutor) =>

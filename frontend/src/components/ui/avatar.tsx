@@ -78,6 +78,8 @@ export function Avatar({
           <img
             src={src}
             alt={alt}
+            // Google profile photos (lh3.googleusercontent.com) can 403 when a referrer is sent.
+            referrerPolicy="no-referrer"
             onError={() => setHasError(true)}
             className="w-full h-full object-cover"
           />

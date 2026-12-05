@@ -151,3 +151,12 @@ Search by ADR ID, subsystem, or keyword. Add only durable decisions; keep each A
 - Tutor UI shares the Learner `brand-*` palette; the amber `tutor-*` / `role-tutor` tokens were removed from `frontend/src/app/globals.css`.
 - UI primitives no longer expose a `"tutor"` variant (Button, IconButton, Badge, Tabs, WelcomeBanner, Spinner, Checkbox, Radio, Switch, Slider, FAB); use `"brand"`.
 - Amber stays reserved for warning/pending status (`status-warning`), not role identity.
+
+## ADR-016 - Hire payment method: bank transfer or cash
+
+- Date: 2026-12-05; requested by user.
+- `hire_requests.payment_method_code` = `BANK_TRANSFER` (default) | `CASH`, chosen by the learner when creating the request (`paymentMethod`, optional in API).
+- Bank transfer keeps the ADR-014 VietQR flow (learner initiates + confirms); `pay` action only for `BANK_TRANSFER`.
+- Cash: no QR. The tutor, who receives the money, calls `POST /hire-requests/{id}/payments/cash-confirmation` (`confirmCash` action) after ACCEPTED; this records a `CASH` `hire_payments` row already `PAID`. Learners cannot self-confirm cash.
+- `HireWriteSession.AddPayment` now requires payer == request learner (not actor), so a tutor can record the learner's cash payment.
+- Evidence: `HirePaymentEndpointTests.CashPayment_IsConfirmedByTutorOnly_AndUnlocksCompletion`.

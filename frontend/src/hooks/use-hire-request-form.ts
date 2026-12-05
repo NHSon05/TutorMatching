@@ -6,10 +6,13 @@ import type { PublicTutorDetail } from "@/lib/api/tutors";
 import {
   createHireRequest,
   type CreateHireRequest,
+  type HireSchedule,
+  type PaymentMethod,
 } from "@/lib/api/hire-requests";
 import { ApiError } from "@/lib/api/http";
 import { getVietnamDate, sortWeeklySchedules } from "@/lib/date-time";
 import { overlapsBusy } from "@/lib/hiring/busy-windows";
+import { SESSION_STEP_MINUTES } from "@/lib/hiring/session-slots";
 import {
   createHireFormState,
   hireFormReducer,
@@ -47,6 +50,7 @@ export function useHireRequestForm({
     windows,
     price,
     note,
+    paymentMethod,
   } = state.values;
   const identity = useRef<{ payload: string; key: string } | null>(null);
   const inFlight = useRef(false);
@@ -87,6 +91,16 @@ export function useHireRequestForm({
       );
       return;
     }
+    if (Number(duration) % SESSION_STEP_MINUTES) {
+      setError(
+        `Thời lượng buổi học phải là bội số của ${SESSION_STEP_MINUTES} phút.`
+      );
+      return;
+    }
+    if (schedules.length !== Number(frequency)) {
+      setError(`Chọn đúng ${frequency} buổi học mỗi tuần.`);
+      return;
+    }
     const busy = tutor.busyWindows ?? [];
     if (schedules.some((window) => overlapsBusy(window, busy))) {
       setError(
@@ -117,6 +131,7 @@ export function useHireRequestForm({
           }
         : {}),
       ...(note.trim() ? { note: note.trim() } : {}),
+      paymentMethod: paymentMethod as PaymentMethod,
     };
     const payload = JSON.stringify(body);
     if (identity.current?.payload !== payload)
@@ -179,13 +194,8 @@ export function useHireRequestForm({
       dispatch({ type: "subjectChanged", subjectId }),
     changeProvince: (provinceCode: string) =>
       dispatch({ type: "provinceChanged", provinceCode }),
-    toggleSchedule: (slotId: string, checked: boolean) =>
-      dispatch({ type: "scheduleToggled", slotId, checked }),
-    changeScheduleTime: (
-      slotId: string,
-      field: "startTime" | "endTime",
-      value: string
-    ) => dispatch({ type: "scheduleTimeChanged", slotId, field, value }),
+    toggleSchedule: (window: HireSchedule, checked: boolean) =>
+      dispatch({ type: "scheduleToggled", window, checked }),
     refreshOffer,
   };
   return {

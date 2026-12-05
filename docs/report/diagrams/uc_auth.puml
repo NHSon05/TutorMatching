@@ -1,0 +1,39 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #333333
+skinparam usecaseBackgroundColor #EAF2FB
+skinparam usecaseBorderColor #2F5597
+skinparam actorStyle awesome
+left to right direction
+actor "Khách" as G
+actor "Người dùng\nđã đăng nhập" as U
+actor "Google Identity" as GG
+rectangle "Xác thực" {
+ usecase "Đăng ký tài khoản" as R
+ usecase "Chọn vai trò\nLEARNER / TUTOR" as R1
+ usecase "Đăng nhập" as Li
+ usecase "Đăng nhập bằng Google" as LG
+ usecase "Đăng ký bằng Google" as RG
+ usecase "Kiểm tra dữ liệu,\nemail duy nhất" as V
+ usecase "Giới hạn đăng nhập sai\n(5 lần / 15 phút)" as LK
+ usecase "Làm mới phiên\n(refresh token)" as RF
+ usecase "Đăng xuất" as LO
+ usecase "Thu hồi toàn bộ phiên" as RV
+}
+G --> R
+G --> Li
+G --> LG
+G --> RG
+R ..> R1 : <<include>>
+R ..> V : <<include>>
+RG ..> R1 : <<include>>
+Li ..> LK : <<include>>
+LG --> GG
+RG --> GG
+U --> RF
+U --> LO
+LO ..> RV : <<include>>
+@enduml

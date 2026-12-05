@@ -139,11 +139,13 @@ export interface HireDetail {
     | "cancel"
     | "complete"
     | "pay"
+    | "confirmCash"
     | "review"
     | "replyReview"
     | string
   >;
   paymentStatus?: "UNPAID" | "PENDING" | "PAID" | string;
+  paymentMethod?: PaymentMethod;
   paidAt?: string | null;
   latestPayment?: HirePaymentDto | null;
   review?: HireReviewDto | null;
@@ -175,7 +177,10 @@ export interface CreateHireRequest {
   locationDetail?: string;
   schedules: HireSchedule[];
   note?: string;
+  paymentMethod?: PaymentMethod;
 }
+
+export type PaymentMethod = "BANK_TRANSFER" | "CASH";
 
 export interface HireCreated {
   id: string;
@@ -269,7 +274,8 @@ export async function cancelHireRequest(
   id: string,
   body: CloseHireRequest
 ): Promise<HireResult> {
-  return (await http.post<HireResult>(`/hire-requests/${id}/cancel`, body)).data;
+  return (await http.post<HireResult>(`/hire-requests/${id}/cancel`, body))
+    .data;
 }
 
 export async function completeHireRequest(
@@ -313,6 +319,18 @@ export async function confirmHirePayment(
   return (
     await http.post<HirePaymentDto>(
       `/hire-requests/${id}/payments/${paymentId}/confirm`,
+      {}
+    )
+  ).data;
+}
+
+/** Tutor confirms the learner paid the package in cash. */
+export async function confirmHireCashPayment(
+  id: string
+): Promise<HirePaymentDto> {
+  return (
+    await http.post<HirePaymentDto>(
+      `/hire-requests/${id}/payments/cash-confirmation`,
       {}
     )
   ).data;

@@ -1,0 +1,34 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceParticipantBackgroundColor #EAF2FB
+skinparam sequenceParticipantBorderColor #2F5597
+autonumber
+actor "Người dùng" as U
+participant "Frontend\n(Next.js)" as FE
+participant "AuthController" as API
+participant "AccountService" as S
+participant "Identity /\nTokenSessionService" as TS
+database "PostgreSQL" as DB
+U -> FE : Nhập email, mật khẩu
+FE -> API : GET /api/v1/auth/csrf
+API --> FE : requestToken + cookie CSRF
+FE -> API : POST /api/v1/auth/login (X-CSRF-TOKEN)
+API -> S : LoginAsync(email, password)
+S -> DB : Tìm user_accounts theo normalized_email
+DB --> S : Tài khoản
+S -> S : Kiểm tra mật khẩu băm, trạng thái, lockout
+alt Hợp lệ
+  S -> TS : Tạo phiên
+  TS -> DB : INSERT token_sessions, session_refresh_tokens
+  TS --> API : access JWT + refresh token
+  API --> FE : 200 + Set-Cookie HttpOnly (access, refresh)
+  FE -> API : GET /api/v1/users/me
+  API --> FE : Thông tin người dùng + role
+  FE --> U : Điều hướng theo vai trò
+else Sai thông tin / bị khóa
+  S -> DB : Tăng access_failed_count
+  API --> FE : 401 / 403 ProblemDetails
+  FE --> U : Thông báo lỗi chung
+end
+@enduml

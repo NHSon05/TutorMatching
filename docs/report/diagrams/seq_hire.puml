@@ -1,0 +1,61 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceParticipantBackgroundColor #EAF2FB
+skinparam sequenceParticipantBorderColor #2F5597
+autonumber
+actor "Người học" as L
+participant "Frontend" as FE
+participant "HireRequestsController" as API
+participant "HireRequestService" as S
+participant "HireRequestStore" as ST
+database "PostgreSQL" as DB
+participant "SignalR Hub" as HUB
+actor "Gia sư" as T
+L -> FE : Điền form thuê gia sư\n(chọn paymentMethod: BANK_TRANSFER | CASH)
+FE -> API : POST /hire-requests (Idempotency-Key)
+API -> S : CreateAsync(command)
+S -> S : Kiểm tra quy tắc BR-03..BR-06, BR-14
+S -> ST : Lưu yêu cầu
+ST -> DB : BEGIN
+ST -> DB : Kiểm tra hire_create_operations (chống trùng)
+ST -> DB : INSERT hire_requests, request_schedules,\nrequest_status_history, conversations, notifications
+ST -> DB : COMMIT
+ST --> S : HireRequest (PENDING, version)
+S -> HUB : Phát sự kiện "hire.created"
+HUB --> T : Thông báo thời gian thực
+API --> FE : 201 Created
+FE --> L : Hiển thị chi tiết yêu cầu
+T -> API : POST /hire-requests/{id}/proposals (version)
+API -> S : Propose(expectedVersion)
+alt version khớp
+  S -> DB : INSERT negotiations; UPDATE status = NEGOTIATING
+  S -> HUB : "hire.proposal"
+  HUB --> L : Thông báo đề xuất mới
+else version lệch
+  API --> T : 409 Conflict - tải lại
+end
+== Thanh toán sau khi yêu cầu ACCEPTED ==
+alt paymentMethod = BANK_TRANSFER
+  L -> FE : Chọn "Thanh toán học phí"
+  FE -> API : POST /hire-requests/{id}/payments (Idempotency-Key)
+  API -> S : PayHireRequest.CreateAsync
+  S -> DB : INSERT hire_payments (PENDING, VietQR, "TM xxxxxxxx")
+  API --> FE : 201 + mã VietQR
+  L -> L : Quét QR, chuyển khoản đúng nội dung
+  FE -> API : POST /hire-requests/{id}/payments/{paymentId}/confirm
+  API -> S : PayHireRequest.ConfirmAsync
+  S -> DB : UPDATE hire_payments, hire_requests\nSET status = PAID
+  S -> HUB : "HIRE_PAYMENT_COMPLETED"
+  HUB --> T : Học viên đã thanh toán
+else paymentMethod = CASH
+  L -> T : Trả tiền mặt trực tiếp
+  T -> API : POST /hire-requests/{id}/payments/cash-confirmation
+  API -> S : PayHireRequest.ConfirmCashAsync
+  S -> S : Chỉ gia sư của yêu cầu (BR-17)
+  S -> DB : INSERT hire_payments (CASH, PAID);\nUPDATE hire_requests SET payment_status = PAID
+  S -> HUB : "HIRE_PAYMENT_COMPLETED"
+  HUB --> L : Gia sư đã xác nhận nhận tiền mặt
+end
+note over L, T : Chỉ khi payment_status = PAID mới được COMPLETED (BR-16)
+@enduml

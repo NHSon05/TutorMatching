@@ -153,7 +153,7 @@ function HireRequestPageContent({
     }
   };
 
-  const handleConfirmPayment = async (paymentId: string) => {
+  const handleConfirmPayment = async (paymentId: string | null) => {
     if (!detail || isConflict) return;
     setIsConflict(false);
     setErrorMessage(null);
@@ -241,6 +241,7 @@ function HireRequestPageContent({
         onComplete={handleComplete}
         onInitiatePayment={handleInitiatePayment}
         onConfirmPayment={handleConfirmPayment}
+        onConfirmCash={() => handleConfirmPayment(null)}
         onSubmitReview={handleSubmitReview}
         onReplyReview={handleReplyReview}
         onRefresh={handleRefresh}
