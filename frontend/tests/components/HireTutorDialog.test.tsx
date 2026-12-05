@@ -99,7 +99,7 @@ async function fill() {
 }
 const submit = () =>
   fireEvent.click(
-    screen.getByRole("button", { name: "Gửi yêu cầu thuê gia sư →" })
+    screen.getByRole("button", { name: "Gửi yêu cầu" })
   );
 describe("HireTutorDialog", () => {
   beforeEach(() => {
@@ -127,7 +127,7 @@ describe("HireTutorDialog", () => {
         priceVnd: 250000,
         expectedListedPriceVnd: 250000,
         startDate: "2099-01-01",
-        schedules: [{ dayOfWeek: 1, startTime: "18:00", endTime: "20:00" }],
+        schedules: [{ dayOfWeek: 1, startTime: "18:00", endTime: "19:00" }],
       }),
       expect.any(String)
     );
@@ -276,6 +276,8 @@ describe("hire form refresh and reducer transitions", () => {
     );
     renderDialog({ isOpen: true, onClose: vi.fn(), tutorId: "profile-100" });
     await fill();
+    fireEvent.click(screen.getByRole("button", { name: "Số buổi mỗi tuần" }));
+    fireEvent.click(screen.getByRole("option", { name: "2 buổi" }));
     fireEvent.click(screen.getByLabelText(/Thứ 4: 19:00/));
     fireEvent.change(screen.getByLabelText("Ghi chú"), {
       target: { value: "Giữ ghi chú" },
@@ -293,13 +295,15 @@ describe("hire form refresh and reducer transitions", () => {
     await screen.findByText(/Khung giờ không còn hợp lệ đã được bỏ chọn/);
     expect(screen.getByLabelText("Ghi chú")).toHaveValue("Giữ ghi chú");
     expect(screen.queryByLabelText(/Thứ 2: 18:00/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Số buổi mỗi tuần" }));
+    fireEvent.click(screen.getByRole("option", { name: "1 buổi" }));
     vi.mocked(createHireRequest).mockResolvedValue(outcome);
     submit();
     await screen.findByText("Đã gửi yêu cầu thuê gia sư!");
     expect(vi.mocked(createHireRequest).mock.calls[1][0]).toMatchObject({
       note: "Giữ ghi chú",
       expectedListedPriceVnd: 300000,
-      schedules: [{ dayOfWeek: 3, startTime: "19:00", endTime: "21:00" }],
+      schedules: [{ dayOfWeek: 3, startTime: "19:00", endTime: "20:00" }],
     });
   });
 

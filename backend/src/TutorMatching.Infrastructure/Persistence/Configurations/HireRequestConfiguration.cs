@@ -61,6 +61,11 @@ public sealed class HireRequestConfiguration : IEntityTypeConfiguration<HireRequ
             .HasDefaultValue("UNPAID")
             .IsRequired();
 
+        builder.Property(x => x.PaymentMethodCode)
+            .HasMaxLength(24)
+            .HasDefaultValue("BANK_TRANSFER")
+            .IsRequired();
+
         builder.Property(x => x.Note)
             .HasMaxLength(2000);
 

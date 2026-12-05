@@ -28,6 +28,7 @@ export interface HireRequestDetailProps {
   onComplete?: (reason?: string) => void | Promise<void>;
   onInitiatePayment?: () => Promise<HirePaymentDto | undefined>;
   onConfirmPayment?: (paymentId: string) => void | Promise<void>;
+  onConfirmCash?: () => void | Promise<void>;
   onSubmitReview?: (payload: {
     rating: number;
     comment?: string;
@@ -76,6 +77,7 @@ export function HireRequestDetail({
   onComplete,
   onInitiatePayment,
   onConfirmPayment,
+  onConfirmCash,
   onSubmitReview,
   onReplyReview,
   onRefresh,
@@ -136,6 +138,8 @@ export function HireRequestDetail({
   const canReplyReview = Boolean(
     detail.review && detail.allowedActions.includes("replyReview")
   );
+  const isCash = detail.paymentMethod === "CASH";
+  const canConfirmCash = detail.allowedActions.includes("confirmCash");
   // The backend withholds "complete" while a non-legacy request is unpaid.
   const requiresPaymentBeforeComplete =
     detail.status === "ACCEPTED" &&
@@ -273,6 +277,7 @@ export function HireRequestDetail({
                       }
                       shape="pill"
                     >
+                      {isCash ? "Tiền mặt · " : "Chuyển khoản · "}
                       {detail.paymentStatus === "PAID"
                         ? "Đã thanh toán học phí"
                         : detail.paymentStatus === "PENDING"
@@ -310,7 +315,11 @@ export function HireRequestDetail({
           </div>
 
           {/* Action buttons (pay/review/cancel/complete) when permitted */}
-          {(canPay || canReview || canCancel || canComplete) && (
+          {(canPay ||
+            canConfirmCash ||
+            canReview ||
+            canCancel ||
+            canComplete) && (
             <div className="space-y-2 mt-4">
               <div className="flex justify-end gap-2">
                 {canPay && (
@@ -322,6 +331,17 @@ export function HireRequestDetail({
                     disabled={isInitiatingPayment || isConfirmingPayment}
                   >
                     Thanh toán học phí
+                  </Button>
+                )}
+                {canConfirmCash && (
+                  <Button
+                    variant="brand"
+                    size="medium"
+                    onClick={() => void onConfirmCash?.()}
+                    isLoading={isConfirmingPayment}
+                    disabled={isConfirmingPayment}
+                  >
+                    Xác nhận đã nhận tiền mặt
                   </Button>
                 )}
                 {canReview && (
@@ -371,7 +391,11 @@ export function HireRequestDetail({
               </div>
               {requiresPaymentBeforeComplete && (
                 <p className="text-sm text-status-warning font-medium text-end">
-                  Cần thanh toán học phí trước khi xác nhận hoàn tất việc học.
+                  {isCash
+                    ? canConfirmCash
+                      ? "Xác nhận đã nhận tiền mặt từ học viên trước khi hoàn tất."
+                      : "Thanh toán tiền mặt trực tiếp cho gia sư; gia sư sẽ xác nhận đã nhận."
+                    : "Cần thanh toán học phí trước khi xác nhận hoàn tất việc học."}
                 </p>
               )}
             </div>

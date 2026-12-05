@@ -49,31 +49,50 @@ describe("hire form rules", () => {
     expect(state.values.course).toBe("old-course");
   });
 
-  it("edits one schedule without mutating or removing the others", () => {
-    let state = createHireFormState(offer);
-    for (const slotId of ["a", "b"])
+  it("caps picks at sessions per week and resets them when duration changes", () => {
+    let state = hireFormReducer(createHireFormState(offer), {
+      type: "fieldChanged",
+      field: "frequency",
+      value: "2",
+    });
+    for (const window of [
+      { dayOfWeek: 1, startTime: "18:00", endTime: "19:00" },
+      { dayOfWeek: 2, startTime: "18:00", endTime: "19:00" },
+      { dayOfWeek: 2, startTime: "19:00", endTime: "20:00" },
+    ])
       state = hireFormReducer(state, {
         type: "scheduleToggled",
-        slotId,
+        window,
         checked: true,
       });
-    const changed = hireFormReducer(state, {
-      type: "scheduleTimeChanged",
-      slotId: "a",
-      field: "startTime",
-      value: "19:00",
+    expect(Object.keys(state.values.windows)).toEqual(["1-18:00", "2-18:00"]);
+    const fewer = hireFormReducer(state, {
+      type: "fieldChanged",
+      field: "frequency",
+      value: "1",
     });
-    expect(changed.values.windows.a.startTime).toBe("19:00");
-    expect(changed.values.windows.b).toEqual(state.values.windows.b);
-    expect(state.values.windows.a.startTime).toBe("18:00");
+    expect(Object.keys(fewer.values.windows)).toEqual(["1-18:00"]);
+    const longer = hireFormReducer(state, {
+      type: "fieldChanged",
+      field: "duration",
+      value: "90",
+    });
+    expect(longer.values.windows).toEqual({});
   });
 
   it("requires reselection when a refreshed slot changes day or becomes too narrow", () => {
-    let state = createHireFormState(offer);
-    for (const slotId of ["a", "b"])
+    let state = hireFormReducer(createHireFormState(offer), {
+      type: "fieldChanged",
+      field: "frequency",
+      value: "2",
+    });
+    for (const window of [
+      { dayOfWeek: 1, startTime: "18:00", endTime: "19:00" },
+      { dayOfWeek: 2, startTime: "18:00", endTime: "19:00" },
+    ])
       state = hireFormReducer(state, {
         type: "scheduleToggled",
-        slotId,
+        window,
         checked: true,
       });
     const changed = hireFormReducer(state, {

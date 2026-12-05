@@ -199,8 +199,9 @@ public sealed class HireRequestStore(ApplicationDbContext db, IEventPublisher? e
             db.HireReviews.SingleOrDefaultAsync(x => x.HireRequestId == requestId, ct);
         public void AddPayment(HirePayment value)
         {
-            if (value.HireRequestId != RequiredRequest.Id || value.PayerUserId != target.ActorId)
-                throw new InvalidOperationException("Payment does not match the request actor.");
+            // The learner always pays; a tutor may record it (cash received in person).
+            if (value.HireRequestId != RequiredRequest.Id || value.PayerUserId != RequiredRequest.RequesterUserId)
+                throw new InvalidOperationException("Payment does not match the request learner.");
             db.HirePayments.Add(value);
         }
         public void AddReview(HireReview value)

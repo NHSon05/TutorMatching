@@ -56,14 +56,14 @@ test("learner submits and recovers a lost response without duplicate creation", 
   await dialog.getByText(/Thứ 2: 18:00/).click();
   await expect(dialog.getByLabel(/Thứ 2: 18:00/)).toBeChecked();
   await dialog
-    .getByRole("button", { name: "Gửi yêu cầu thuê gia sư →" })
+    .getByRole("button", { name: "Gửi yêu cầu" })
     .click();
   await expect(dialog.getByRole("alert")).toContainText(
     "Chưa nhận được xác nhận"
   );
   await expect(dialog.getByText("Đã gửi yêu cầu thuê gia sư!")).toHaveCount(0);
   await dialog
-    .getByRole("button", { name: "Gửi yêu cầu thuê gia sư →" })
+    .getByRole("button", { name: "Gửi yêu cầu" })
     .click();
   await expect(dialog.getByText("Đã gửi yêu cầu thuê gia sư!")).toBeVisible();
   expect(keys).toHaveLength(2);

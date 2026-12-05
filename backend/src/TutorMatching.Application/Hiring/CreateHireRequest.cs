@@ -39,7 +39,8 @@ public sealed class CreateHireRequest(IHireRequestStore store, ICurrentUser user
             command.CourseId,
             command.ExpectedListedPriceVnd,
             terms,
-            note
+            note,
+            paymentMethod = command.PaymentMethod ?? "BANK_TRANSFER"
         }))).ToLowerInvariant();
         return await store.CreateAsync(new(actor, command.TutorProfileId, command.SubjectId, command.CourseId,
             ProvinceCode: terms.ProvinceCode, DistrictCode: terms.DistrictCode), key, fingerprint, (session, _) =>
@@ -72,6 +73,7 @@ public sealed class CreateHireRequest(IHireRequestStore store, ICurrentUser user
                 LocationDetail = terms.LocationDetail,
                 ProposedPriceVnd = terms.PriceVnd,
                 Note = note,
+                PaymentMethodCode = command.PaymentMethod ?? "BANK_TRANSFER",
                 StatusCode = terms.PriceVnd == session.Offering.ListedPriceVnd ? "PENDING" : "NEGOTIATING",
                 CreatedAt = now,
                 UpdatedAt = now

@@ -139,6 +139,9 @@ public sealed class CreateHireRequestCommand
     public int ExpectedListedPriceVnd { get; init; }
     [JsonPropertyName("note"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull), StringLength(2000), JsonConverter(typeof(NonNullIfPresentConverter<string>))]
     public string? Note { get; init; }
+    // Optional for older clients; omitted means bank transfer.
+    [JsonPropertyName("paymentMethod"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull), RegularExpression(@"^(BANK_TRANSFER|CASH)$"), JsonConverter(typeof(NonNullIfPresentConverter<string>))]
+    public string? PaymentMethod { get; init; }
 }
 
 
@@ -282,6 +285,8 @@ public sealed class HireDetail
     public string[] AllowedActions { get; init; } = null!;
     [JsonPropertyName("paymentStatus"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? PaymentStatus { get; init; }
+    [JsonPropertyName("paymentMethod"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? PaymentMethod { get; init; }
     [JsonPropertyName("paidAt"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DateTimeOffset? PaidAt { get; init; }
     [JsonPropertyName("latestPayment"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

@@ -43,7 +43,7 @@ test("learner pays via VietQR sandbox, completes lesson, submits review, tutor r
   await hireDialog.getByLabel("Ngày bắt đầu").fill(futureDate);
   await hireDialog.getByText(/Thứ 2: 18:00/).click();
   await hireDialog
-    .getByRole("button", { name: "Gửi yêu cầu thuê gia sư →" })
+    .getByRole("button", { name: "Gửi yêu cầu" })
     .click();
   await expect(
     hireDialog.getByText("Đã gửi yêu cầu thuê gia sư!")
