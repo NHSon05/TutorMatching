@@ -1,3 +1,4 @@
+' Bản cũ, trước ADR-017. Hình hiện hành: uc_all.svg
 @startuml
 !pragma layout smetana
 skinparam defaultFontName Arial

@@ -136,12 +136,13 @@ public sealed class HireRequestStore(ApplicationDbContext db, IEventPublisher? e
                 if (target.RequireExpectedVersion && (target.ExpectedVersion is null || target.ExpectedVersion == Guid.Empty || request.Version != target.ExpectedVersion))
                     throw new HireStoreException("version_conflict");
                 await db.Entry(request).Collection(r => r.Negotiations).LoadAsync(cancellationToken);
+                await db.Entry(request).Collection(r => r.Sessions).LoadAsync(cancellationToken);
             }
             // The tutor profile row is locked FOR UPDATE above, so two writers cannot both claim the same window.
             var busy = await TutorBusySchedule.LoadAsync(db, profile.Id, request?.Id, cancellationToken);
             var offering = new HireOffering(profile.UserId, price, profile.TeachingModes.ToImmutableArray(), windows.ToImmutableArray(),
                 (provinceCode is null && districtCode is null) || (province?.IsActive == true && district?.IsActive == true && district.ProvinceCode == provinceCode),
-                province?.ProvinceName, district?.DistrictName, course?.SessionCount, busy);
+                province?.ProvinceName, district?.DistrictName, course?.SessionCount, busy, profile.BankAccount);
             var session = new WriteSession(db, target with { TutorProfileId = profileId, SubjectId = subjectId, CourseId = courseId }, request, offering);
             await action(session, cancellationToken);
             await db.SaveChangesAsync(cancellationToken);

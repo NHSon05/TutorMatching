@@ -9,6 +9,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { BankAccountForm } from "@/components/profile/BankAccountForm";
 import { ProfileForm } from "@/components/profile/ProfileForm";
 import { TutorProfessionalForm } from "@/components/profile/TutorProfessionalForm";
 
@@ -119,7 +120,10 @@ export function ProfilePageClient() {
         <div className="min-w-0 space-y-6">
           <ProfileForm key={account.id} account={account} />
           {tutor ? (
-            <TutorProfessionalForm key={account.id} accountId={account.id} />
+            <>
+              <BankAccountForm key={`bank-${account.id}`} accountId={account.id} />
+              <TutorProfessionalForm key={account.id} accountId={account.id} />
+            </>
           ) : (
             <Card>
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">

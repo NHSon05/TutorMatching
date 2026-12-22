@@ -18,5 +18,7 @@ export function TutorReviewHistory({ accountId }: { accountId: string }) {
         </Button>
       </div>
     );
+  // The profile header already shows the status; an empty history would only contradict it.
+  if (query.data.length === 0) return null;
   return <ReviewHistoryList items={query.data} />;
 }

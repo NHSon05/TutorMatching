@@ -62,6 +62,7 @@ public sealed class VectorEmbeddingPersistenceTests(PostgreSqlFixture postgresFi
         await using var factory = await postgresFixture.CreateFactoryAsync(
             redisConnectionString: redisFixture.ConnectionString);
         using var client = factory.CreateApiClient();
+        await Authentication.SessionEndpointTests.RegisterAndLogin(client);
 
         using var response = await Demands.PublicTutorDemandMatchApiTests.PostWithCsrfAsync(
             client,

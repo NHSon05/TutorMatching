@@ -151,6 +151,10 @@ public sealed class NotificationService(
             return accessible ? new NotificationTargetDto(NotificationTargetKinds.HireRequest, requestId, requestId) : null;
         }
 
+        if (notification.TypeCode == NotificationTypes.DemandApplicationReceived)
+            return notification.TutorProfileId is { } applicantId
+                ? new NotificationTargetDto(NotificationTargetKinds.DemandApplication, applicantId, null) : null;
+
         if (notification.TutorProfileId is { } profileId)
         {
             var owns = await db.TutorProfiles.AsNoTracking().AnyAsync(p => p.Id == profileId && p.UserId == owner, ct);

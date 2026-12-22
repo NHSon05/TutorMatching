@@ -21,6 +21,7 @@ public sealed class HireRequestsController(
     CloseHireRequest close,
     PayHireRequest pay,
     ReviewHireRequest review,
+    TrackHireSessions sessions,
     IHireRequestQueries queries) : ControllerBase
 {
     [HttpGet, Authorize(Roles = "LEARNER,TUTOR")]
@@ -70,7 +71,28 @@ public sealed class HireRequestsController(
     [HttpPost("{id:guid}/payments/{paymentId:guid}/confirm"), Authorize(Roles = "LEARNER")]
     [ProducesResponseType(typeof(HirePaymentDto), 200, "application/json")]
     public Task<IActionResult> ConfirmPayment(Guid id, Guid paymentId, CancellationToken ct) =>
-        Run(() => pay.ConfirmAsync(id, paymentId, ct));
+        Run(() => pay.ReportTransferAsync(id, paymentId, ct));
+
+    [HttpPost("{id:guid}/payments/{paymentId:guid}/receipt"), Authorize(Roles = "TUTOR")]
+    [Consumes("application/json")]
+    [ProducesResponseType(typeof(HirePaymentDto), 200, "application/json")]
+    public Task<IActionResult> ResolveTransfer(Guid id, Guid paymentId, ResolveTransferCommand command, CancellationToken ct) =>
+        Run(() => pay.ResolveTransferAsync(id, paymentId, command.Received, ct));
+
+    [HttpPost("{id:guid}/refund-confirmation"), Authorize(Roles = "LEARNER")]
+    [ProducesResponseType(typeof(HireResult), 200, "application/json")]
+    public Task<IActionResult> ConfirmRefund(Guid id, CancellationToken ct) => Run(() => sessions.ConfirmRefundAsync(id, ct));
+
+    [HttpPost("{id:guid}/sessions/{sessionId:guid}/taught"), Authorize(Roles = "TUTOR")]
+    [ProducesResponseType(typeof(HireResult), 200, "application/json")]
+    public Task<IActionResult> MarkSessionTaught(Guid id, Guid sessionId, CancellationToken ct) =>
+        Run(() => sessions.MarkTaughtAsync(id, sessionId, ct));
+
+    [HttpPost("{id:guid}/sessions/{sessionId:guid}/confirmation"), Authorize(Roles = "LEARNER")]
+    [Consumes("application/json")]
+    [ProducesResponseType(typeof(HireResult), 200, "application/json")]
+    public Task<IActionResult> ConfirmSession(Guid id, Guid sessionId, ConfirmHireSessionCommand command, CancellationToken ct) =>
+        Run(() => sessions.ConfirmAsync(id, sessionId, command.Attended, ct));
 
     [HttpPost("{id:guid}/payments/cash-confirmation"), Authorize(Roles = "TUTOR")]
     [ProducesResponseType(typeof(HirePaymentDto), 200, "application/json")]
@@ -168,11 +190,18 @@ public sealed class HireRequestsController(
     }
     private IActionResult Failure(int status, string code, IReadOnlyDictionary<string, string[]>? errors = null)
     {
-        var problem = ApiProblems.Create(HttpContext, status, code == "schedule_busy"
-            ? "Gia sư đã có lịch dạy vào khung giờ này. Vui lòng chọn khung giờ khác."
-            : status == 409
-            ? "Yêu cầu, giá hoặc lịch đã thay đổi, hoặc mã gửi đã được dùng. Vui lòng tải lại và kiểm tra trước khi tiếp tục."
-            : "Không thể thực hiện thao tác. Vui lòng kiểm tra dữ liệu và quyền truy cập.");
+        var problem = ApiProblems.Create(HttpContext, status, code switch
+        {
+            "schedule_busy" => "Gia sư đã có lịch dạy vào khung giờ này. Vui lòng chọn khung giờ khác.",
+            "tutor_bank_missing" => "Gia sư chưa khai báo tài khoản ngân hàng nên chưa thể tạo mã chuyển khoản. Hãy nhắn gia sư cập nhật.",
+            "payment_unresolved" => "Khoản chuyển khoản đang chờ gia sư xác nhận. Vui lòng đợi gia sư xác nhận trước khi tiếp tục.",
+            "payment_required" => "Cần hoàn tất thanh toán học phí trước.",
+            "sessions_incomplete" => "Chưa thể hoàn tất: vẫn còn buổi học chưa diễn ra hoặc chưa được xác nhận.",
+            "session_unconfirmed" => "Còn buổi học gia sư đã điểm danh nhưng học viên chưa xác nhận. Hãy xử lý các buổi này trước khi hủy.",
+            "session_not_ended" => "Chỉ có thể điểm danh sau khi buổi học kết thúc.",
+            _ when status == 409 => "Yêu cầu, giá hoặc lịch đã thay đổi, hoặc mã gửi đã được dùng. Vui lòng tải lại và kiểm tra trước khi tiếp tục.",
+            _ => "Không thể thực hiện thao tác. Vui lòng kiểm tra dữ liệu và quyền truy cập.",
+        });
         problem.Extensions["code"] = code;
         if (errors is not null) problem.Extensions["errors"] = errors;
         return ApiProblems.ToResult(problem);

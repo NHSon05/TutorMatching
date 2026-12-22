@@ -92,6 +92,8 @@ public static class DependencyInjection
         services.AddScoped<Application.Tutors.IPublicTutorService, Tutors.PublicTutorService>();
         services.AddScoped<Application.Tutors.ITutorReviewService, Tutors.TutorReviewService>();
         services.AddScoped<Application.Tutors.ITutorOfferService, Tutors.TutorOfferService>();
+        services.AddScoped<Application.Tutors.ITutorWorkspaceService, Tutors.TutorWorkspaceService>();
+        services.AddScoped<Application.Tutors.IDemandApplicationService, Tutors.DemandApplicationService>();
         services.AddScoped<Application.Catalog.ICatalogService, Catalog.CatalogService>();
         services.AddScoped<Application.Hiring.IHireRequestStore, Hiring.HireRequestStore>();
         services.AddScoped<Application.Hiring.IHireRequestQueries, Hiring.HireRequestQueries>();

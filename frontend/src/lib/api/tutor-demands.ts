@@ -48,6 +48,8 @@ export interface MatchedTutorCardItem {
 export interface SubmitTutorDemandResponse {
   demandPostId: string;
   isDeduplicatedHit: boolean;
+  /** False for guests and tutors: they can search, but nothing is published. */
+  isPosted: boolean;
   extractedCriteria: ExtractedDemandCriteria;
   matchedTutors: MatchedTutorCardItem[];
 }
@@ -81,6 +83,7 @@ export interface MatchedPostNotificationItem {
   matchScore: number;
   createdAt: string;
   isRead: boolean;
+  hasApplied?: boolean;
 }
 
 export interface PaginatedMatchedPostsDto {

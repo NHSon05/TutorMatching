@@ -73,8 +73,8 @@ Stable, compact facts for agents. Search by heading or keyword and read only the
 
 ## Product boundaries
 
-- MVP excludes online payments, e-contracts, video calls, maps/distance, AI tutor recommendations, mobile apps, automatic credential verification, disputes, and refunds.
-- Payment and lesson delivery happen outside the system in the MVP.
+- MVP excludes payment gateways, e-contracts, video calls, maps/distance, mobile apps, automatic credential verification, dispute arbitration, and lesson rescheduling.
+- Money and lessons happen outside the system; it records both sides' confirmations (transfer receipt, lesson attendance, refund). Rules: ADR-017, `specs/011-paid-lessons-and-applications/`.
 - Search, tutor approval, hiring/negotiation, request-scoped messaging, notifications, and basic administration are in scope.
 
 ## Resolved specification issue

@@ -11,6 +11,8 @@ export interface CloseRequestDialogProps {
   onClose: () => void;
   action: "cancel" | "complete" | null;
   isAccepted: boolean;
+  /** Tuition for lessons not taught yet, owed back when a paid request is cancelled. */
+  refundVnd?: number;
   onConfirm: (payload: { confirmed: true; reason?: string }) => void | Promise<void>;
   isLoading?: boolean;
   externalError?: string | null;
@@ -21,6 +23,7 @@ export function CloseRequestDialog({
   onClose,
   action,
   isAccepted,
+  refundVnd = 0,
   onConfirm,
   isLoading = false,
   externalError = null,
@@ -34,6 +37,7 @@ export function CloseRequestDialog({
       onClose={onClose}
       action={action}
       isAccepted={isAccepted}
+      refundVnd={refundVnd}
       onConfirm={onConfirm}
       isLoading={isLoading}
       externalError={externalError}
@@ -46,6 +50,7 @@ function CloseRequestDialogContent({
   onClose,
   action,
   isAccepted,
+  refundVnd = 0,
   onConfirm,
   isLoading,
   externalError,
@@ -113,6 +118,13 @@ function CloseRequestDialogContent({
     >
       <form onSubmit={handleSubmit} className="space-y-4 pt-1">
         <p className="text-sm text-content-secondary">{description}</p>
+
+        {isCancel && refundVnd > 0 && (
+          <p className="rounded-xl border border-border-default bg-surface-card p-3 text-sm font-medium text-content-primary">
+            Gia sư sẽ cần hoàn {refundVnd.toLocaleString("vi-VN")} đ cho các buổi
+            chưa học. Hai bên tự chuyển khoản, hệ thống chỉ ghi nhận.
+          </p>
+        )}
 
         {(validationError || externalError) && (
           <div

@@ -77,6 +77,12 @@ public sealed class HireReviewEndpointTests(PostgreSqlFixture postgres)
             learner,
             $"/api/v1/hire-requests/{requestId}/payments/{payment["id"]!.GetValue<string>()}/confirm");
         Assert.Equal(HttpStatusCode.OK, confirmResp.StatusCode);
+        using var receiptResp = await PostJsonWithCsrfAsync(
+            tutor,
+            $"/api/v1/hire-requests/{requestId}/payments/{payment["id"]!.GetValue<string>()}/receipt",
+            new JsonObject { ["received"] = true });
+        Assert.Equal(HttpStatusCode.OK, receiptResp.StatusCode);
+        await f.SettleSessionsAsync();
 
         var detailAfterPay = await learner.GetFromJsonAsync<JsonObject>($"/api/v1/hire-requests/{requestId}");
         using var completeResp = await PostJsonWithCsrfAsync(

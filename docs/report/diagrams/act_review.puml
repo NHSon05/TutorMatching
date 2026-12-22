@@ -1,3 +1,4 @@
+' Bản cũ. Hình hiện hành: act_review.svg
 @startuml
 skinparam defaultFontName Arial
 skinparam shadowing false

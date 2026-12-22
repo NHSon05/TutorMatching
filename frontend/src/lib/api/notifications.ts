@@ -9,6 +9,9 @@ export type NotificationType =
   | "HIRE_REQUEST_CANCELLED"
   | "HIRE_REQUEST_COMPLETED"
   | "HIRE_PAYMENT_COMPLETED"
+  | "HIRE_PAYMENT_UPDATED"
+  | "HIRE_SESSION_UPDATED"
+  | "DEMAND_APPLICATION_RECEIVED"
   | "TUTOR_REVIEW_RECEIVED"
   | "TUTOR_REVIEW_REPLIED"
   | "MESSAGE_CREATED";
@@ -47,7 +50,8 @@ export interface ReadAllNotificationsResult {
 export type NotificationTargetKind =
   | "HIRE_REQUEST"
   | "TUTOR_PROFILE"
-  | "CONVERSATION";
+  | "CONVERSATION"
+  | "DEMAND_APPLICATION";
 
 export interface NotificationTarget {
   kind: NotificationTargetKind;

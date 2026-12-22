@@ -187,6 +187,13 @@ public sealed class SessionEndpointTests(PostgreSqlFixture fixture)
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
 
+    internal static async Task RegisterAndLogin(HttpClient client)
+    {
+        await Register(client);
+        using var login = await Post(client, "login", new { email = "session@example.com", password = "password" });
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+    }
+
     internal static async Task<HttpResponseMessage> Post(HttpClient client, string action, object? body)
     {
         var csrf = await client.GetFromJsonAsync<Csrf>("/api/v1/auth/csrf");

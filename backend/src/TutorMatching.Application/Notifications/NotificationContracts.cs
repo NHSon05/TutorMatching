@@ -40,11 +40,14 @@ public static class NotificationTargetKinds
     public const string HireRequest = "HIRE_REQUEST";
     public const string TutorProfile = "TUTOR_PROFILE";
     public const string Conversation = "CONVERSATION";
+    /// <summary>The learner's own demand posts; the target id is the applying tutor profile.</summary>
+    public const string DemandApplication = "DEMAND_APPLICATION";
 }
 
 public static class NotificationTypes
 {
     public const string MessageCreated = "MESSAGE_CREATED";
+    public const string DemandApplicationReceived = "DEMAND_APPLICATION_RECEIVED";
 
     // Rows written before the contract name was adopted by the message outbox worker.
     private const string LegacyMessageCreated = "NEW_MESSAGE";
@@ -59,6 +62,9 @@ public static class NotificationTypes
         "HIRE_REQUEST_CANCELLED",
         "HIRE_REQUEST_COMPLETED",
         "HIRE_PAYMENT_COMPLETED",
+        "HIRE_PAYMENT_UPDATED",
+        "HIRE_SESSION_UPDATED",
+        DemandApplicationReceived,
         "TUTOR_REVIEW_RECEIVED",
         "TUTOR_REVIEW_REPLIED",
         MessageCreated

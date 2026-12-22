@@ -10,14 +10,10 @@ import {
   CheckCircle2,
   Pause,
   Play,
-  Plus,
   TrendingUp,
   Video,
 } from "@/components/icons";
 import {
-  CUSTOMER_STORIES,
-  HOMEWORK_ITEMS,
-  HOMEWORK_TABS,
   PARTNER_SCHOOLS,
   PERSONA_TABS,
   PLATFORM_PORTRAITS,
@@ -29,9 +25,6 @@ import { AUTH_OPEN_TYPES } from "@/lib/navigation/transition-types";
 export default function LandingView() {
   const [marqueePaused, setMarqueePaused] = useState(false);
   const [activePersonaIndex, setActivePersonaIndex] = useState(0);
-  const [activeStoryIndex, setActiveStoryIndex] = useState(0);
-  const [activeHomeworkTab, setActiveHomeworkTab] =
-    useState<(typeof HOMEWORK_TABS)[number]>("Cần làm");
   const [selectedLearningMode, setSelectedLearningMode] = useState<
     "online" | "home" | "hybrid"
   >("hybrid");
@@ -71,9 +64,9 @@ export default function LandingView() {
             </h1>
 
             <p className="text-base sm:text-lg leading-relaxed text-white/90 max-w-2xl mx-auto font-medium">
-              Kết nối học sinh và gia sư 1-1 tài năng trên một nền tảng duy nhất
-              — tự động phân tích nhu cầu học tập, gợi ý lộ trình cá nhân hóa và
-              cam kết tiến bộ vượt trội.
+              Kết nối học sinh và gia sư 1-1 trên một nền tảng — mô tả nhu cầu
+              bằng lời, hệ thống gợi ý gia sư phù hợp rồi hai bên thương lượng
+              và theo dõi từng buổi học.
             </p>
 
             {/* Workday AI Concierge Pill Input + Suggestion Pills */}
@@ -310,7 +303,7 @@ export default function LandingView() {
                   <span className="font-bold uppercase tracking-wider text-blue-200">
                     Không gian Điều phối Học tập AI
                   </span>
-                  <span>Tự động cập nhật 24/7</span>
+                  <span>Minh họa</span>
                 </div>
 
                 {/* White Floating Card 1 */}
@@ -323,7 +316,7 @@ export default function LandingView() {
                       Đã tìm thấy 3 Gia sư Toán Lớp 9 tại Quận Cầu Giấy
                     </p>
                     <p className="text-xs text-content-secondary">
-                      Khớp 100% lịch học Tối Thứ 3 &amp; Thứ 6 · Học phí
+                      Trùng lịch rảnh Tối Thứ 3 &amp; Thứ 6 · Học phí
                       250k/buổi
                     </p>
                   </div>
@@ -377,114 +370,6 @@ export default function LandingView() {
       </section>
 
       {/* =====================================================================
-          SECTION 5: WORKDAY CUSTOMER ROI EXPANDABLE 3-CARD BENTO
-          ("Our customers are turning AI into ROI.")
-      ===================================================================== */}
-      <section
-        id="testimonials"
-        className="max-w-[1776px] mx-auto px-4 sm:px-8 py-20 lg:py-28"
-      >
-        {/* Split Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <h2 className="text-3xl sm:text-5xl lg:text-[56px] lg:leading-15 font-bold tracking-tight text-brand-950 max-w-2xl">
-            Học viên &amp; Phụ huynh biến mục tiêu thành kết quả bứt phá.
-          </h2>
-        </div>
-
-        {/* 3-Card Expandable Horizontal Bento */}
-        <div className="flex flex-col lg:flex-row gap-5 mt-12 lg:mt-16 lg:h-150">
-          {CUSTOMER_STORIES.map((story, idx) => {
-            const isExpanded = idx === activeStoryIndex;
-            return (
-              <div
-                key={story.id}
-                onClick={() => setActiveStoryIndex(idx)}
-                className={`relative rounded-[36px] overflow-hidden transition-all duration-500 flex flex-col justify-between p-4 sm:p-6 ${
-                  isExpanded
-                    ? "lg:flex-[3.2] min-h-125 bg-brand text-white shadow-xl"
-                    : "lg:flex-1 min-h-50 bg-brand text-white cursor-pointer hover:opacity-95 shadow-md"
-                }`}
-              >
-                <div className="absolute inset-0">
-                  <Image
-                    src={story.image}
-                    alt={story.badge}
-                    rounded="none"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div
-                  aria-hidden="true"
-                  className={`absolute inset-0 transition-opacity ${
-                    isExpanded
-                      ? "bg-linear-to-t from-brand-800/95 via-brand-800/65 to-brand-800/35"
-                      : "bg-brand-800/65 hover:bg-brand-800/55"
-                  }`}
-                />
-
-                {/* Top Pill Badge */}
-                <div className="relative z-2 flex items-center justify-between gap-2">
-                  {!isExpanded && (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setActiveStoryIndex(idx);
-                      }}
-                      aria-label={`Mở rộng câu chuyện ${story.badge}`}
-                      className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center hover:bg-white hover:text-brand-950 transition-colors cursor-pointer"
-                    >
-                      <Plus className="w-8 h-8" />
-                    </button>
-                  )}
-                </div>
-
-                {/* Expanded Quote + Dashed ROI Metric Row vs Collapsed Prompt */}
-                {isExpanded ? (
-                  <div className="relative z-10 space-y-8 mt-auto pt-12">
-                    <div className="space-y-4 max-w-2xl">
-                      <blockquote className="text-lg sm:text-2xl leading-snug font-semibold text-white">
-                        {story.quote}
-                      </blockquote>
-                      <div>
-                        <p className="text-xl font-bold text-white">
-                          {story.author}
-                        </p>
-                        <p className="text-base text-white/75">{story.role}</p>
-                      </div>
-                    </div>
-
-                    {/* Workday Dashed Top Border Metrics */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-5 border-t border-dashed border-white/35">
-                      {story.metrics.map((m) => (
-                        <div key={m.value} className="space-y-1">
-                          <p className="text-2xl sm:text-4xl sm:leading-9 font-semibold text-white tracking-tight">
-                            {m.value}
-                          </p>
-                          <p className="text-xs sm:text-base text-white/80">
-                            {m.label}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="relative z-10 mt-auto pt-8">
-                    <p className="text-base font-bold text-white line-clamp-2">
-                      {story.author}
-                    </p>
-                    <p className="text-xs text-white/75 mt-1 line-clamp-1">
-                      Nhấn để xem kết quả học tập
-                    </p>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* =====================================================================
           SECTION 6: WORKDAY STICKY-STACKED PLATFORM CARDS
           ("One platform. Limitless possibilities.")
       ===================================================================== */}
@@ -501,113 +386,20 @@ export default function LandingView() {
 
         <div className="space-y-10 lg:space-y-14">
           {/* -----------------------------------------------------------------
-              STACK CARD 1: 4-STEP WORKFLOW & INTERACTIVE HOMEWORK DASHBOARD
+              STACK CARD 1: 4-STEP WORKFLOW
           ----------------------------------------------------------------- */}
           <div
             id="workflow"
             className="lg:sticky lg:top-24 z-10 rounded-[36px] bg-surface-card border border-border-default p-6 sm:p-10 lg:p-14 shadow-lg"
           >
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-              {/* Left (7 cols): Interactive Homework & Progress Dashboard */}
-              <div className="lg:col-span-7 rounded-3xl bg-surface-subtle border border-border-default p-5 sm:p-7 space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    <span className="text-base font-bold uppercase tracking-wider text-brand">
-                      Bảng điều khiển Học tập 1-1
-                    </span>
-                    <h4 className="text-lg font-bold text-brand-950">
-                      Tiến độ tuần &amp; Quản lý Bài tập về nhà
-                    </h4>
-                  </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 text-emerald-700 px-3 py-1 text-xs font-bold self-start sm:self-center">
-                    <TrendingUp className="w-3.5 h-3.5" />
-                    +24% Giờ tự học
-                  </span>
-                </div>
-
-                {/* Mini Weekly Activity Bar Chart */}
-                <div className="grid grid-cols-7 gap-2 items-end h-24 pt-2 px-2 bg-surface-card rounded-2xl border border-border-default p-3">
-                  {[
-                    { day: "T2", h: "h-10", active: false },
-                    { day: "T3", h: "h-16", active: true },
-                    { day: "T4", h: "h-8", active: false },
-                    { day: "T5", h: "h-14", active: false },
-                    { day: "T6", h: "h-20", active: true },
-                    { day: "T7", h: "h-12", active: false },
-                    { day: "CN", h: "h-6", active: false },
-                  ].map((bar) => (
-                    <div
-                      key={bar.day}
-                      className="flex flex-col items-center gap-1.5"
-                    >
-                      <div
-                        className={`w-full max-w-7 rounded-t-lg transition-all ${bar.h} ${
-                          bar.active ? "bg-brand" : "bg-brand-100"
-                        }`}
-                      />
-                      <span className="text-xs font-bold text-content-secondary">
-                        {bar.day}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Interactive Homework Filter Tabs */}
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {HOMEWORK_TABS.map((tab) => {
-                    const active = tab === activeHomeworkTab;
-                    return (
-                      <button
-                        key={tab}
-                        type="button"
-                        onClick={() => setActiveHomeworkTab(tab)}
-                        className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
-                          active
-                            ? "bg-brand text-white"
-                            : "bg-surface-card text-content-secondary hover:text-brand-950 border border-border-default"
-                        }`}
-                      >
-                        {tab}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Homework Cards */}
-                <div className="space-y-2.5">
-                  {HOMEWORK_ITEMS[activeHomeworkTab].map((hw) => (
-                    <div
-                      key={hw.title}
-                      className="rounded-2xl bg-surface-card border border-border-default p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                    >
-                      <div className="space-y-1">
-                        <p className="text-sm font-bold text-brand-950">
-                          {hw.title}
-                        </p>
-                        <p className="text-xs text-content-secondary">
-                          {hw.subject}
-                        </p>
-                      </div>
-                      <div className="flex sm:flex-col items-center sm:items-end justify-between gap-1 shrink-0">
-                        <span className="rounded-full bg-brand-50 text-brand px-2.5 py-0.5 text-xs font-bold">
-                          {hw.due}
-                        </span>
-                        <span className="text-xs text-content-secondary">
-                          {hw.progress}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Right (5 cols): 4-Step Standardized Journey */}
-              <div className="lg:col-span-5 space-y-6">
+              {/* 4-Step Standardized Journey */}
+              <div className="lg:col-span-12 space-y-6">
                 <h3 className="text-2xl sm:text-4xl sm:leading-9 font-bold text-brand">
-                  Từ lúc gửi yêu cầu đến buổi học đầu tiên chỉ trong 24 giờ.
+                  Từ lúc gửi yêu cầu đến buổi học đầu tiên.
                 </h3>
 
-                <div className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {[
                     {
                       step: "01",
@@ -616,18 +408,18 @@ export default function LandingView() {
                     },
                     {
                       step: "02",
-                      title: "Nhận danh sách Gia sư khớp 99%",
-                      desc: "Xem ngay hồ sơ, bằng cấp đã xác thực và đánh giá thực tế từ phụ huynh trước.",
+                      title: "Nhận danh sách Gia sư phù hợp",
+                      desc: "Xem hồ sơ đã được duyệt, học phí và đánh giá của học viên trước.",
                     },
                     {
                       step: "03",
-                      title: "Học thử & Thống nhất lộ trình",
-                      desc: "Kiểm tra năng lực đầu vào miễn phí và nhận kế hoạch học tập theo từng tuần.",
+                      title: "Thương lượng & Chốt lịch học",
+                      desc: "Trao đổi giá và lịch với gia sư, chốt thỏa thuận rồi hệ thống xếp lịch từng buổi.",
                     },
                     {
                       step: "04",
-                      title: "Theo dõi bài tập & Báo cáo điểm số",
-                      desc: "Cập nhật tiến độ trực tiếp trên bảng điều khiển sau mỗi buổi học.",
+                      title: "Theo dõi buổi học & Đánh giá gia sư",
+                      desc: "Xác nhận từng buổi đã học, nhắn tin với gia sư và để lại đánh giá khi kết thúc lớp.",
                     },
                   ].map((s) => (
                     <div key={s.step} className="flex items-start gap-3.5">
@@ -771,32 +563,12 @@ export default function LandingView() {
                     {selectedLearningMode === "home" &&
                       "Gia sư đã xác thực lý lịch đến tận nhà hướng dẫn 1-1, rèn luyện tư thế ngồi học và phương pháp ghi chép khoa học."}
                     {selectedLearningMode === "online" &&
-                      "Kết nối với các Thủ khoa và Giáo viên giỏi trên toàn quốc không giới hạn khoảng cách địa lý, tiết kiệm 100% thời gian di chuyển."}
+                      "Học cùng gia sư ở bất kỳ đâu, không mất thời gian di chuyển."}
                     {selectedLearningMode === "hybrid" &&
                       "Học trực tiếp vào cuối tuần và bổ trợ giải đáp bài tập trực tuyến trong tuần trước các kỳ thi quan trọng."}
                   </p>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3 text-center">
-                  <div className="rounded-2xl bg-white/5 border border-white/10 p-3">
-                    <p className="text-xl font-bold text-white">150k+</p>
-                    <p className="text-[11px] text-white/70">
-                      Học phí khởi điểm/buổi
-                    </p>
-                  </div>
-                  <div className="rounded-2xl bg-white/5 border border-white/10 p-3">
-                    <p className="text-xl font-bold text-white">100%</p>
-                    <p className="text-[11px] text-white/70">
-                      Đổi gia sư miễn phí
-                    </p>
-                  </div>
-                  <div className="rounded-2xl bg-white/5 border border-white/10 p-3">
-                    <p className="text-xl font-bold text-white">24/7</p>
-                    <p className="text-[11px] text-white/70">
-                      Cố vấn học tập hỗ trợ
-                    </p>
-                  </div>
-                </div>
               </div>
 
               {/* Right (5 cols): Editorial Copy */}

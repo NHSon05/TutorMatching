@@ -80,9 +80,11 @@ public sealed class TutorMatchingProfileApiTests(PostgreSqlFixture postgresFixtu
             };
             Assert.True((await userManager.CreateAsync(tutorUser, password)).Succeeded);
 
+            var tutorProfileId = Guid.NewGuid();
+            db.TutorSubjects.Add(new TutorSubject { TutorProfileId = tutorProfileId, SubjectId = mathSubjectId });
             db.TutorProfiles.Add(new TutorProfile
             {
-                Id = Guid.NewGuid(),
+                Id = tutorProfileId,
                 UserId = tutorUser.Id,
                 NormalizedDisplayName = "gia su cau hinh",
                 Status = TutorProfileStatus.APPROVED,
@@ -138,6 +140,7 @@ public sealed class TutorMatchingProfileApiTests(PostgreSqlFixture postgresFixtu
 
         // 3. Submit a matching demand on the public endpoint
         using var publicClient = factory.CreateApiClient();
+        await Authentication.SessionEndpointTests.RegisterAndLogin(publicClient);
         using var matchResponse = await PublicTutorDemandMatchApiTests.PostWithCsrfAsync(
             publicClient,
             "/api/v1/public/tutor-demands/match",
@@ -155,6 +158,41 @@ public sealed class TutorMatchingProfileApiTests(PostgreSqlFixture postgresFixtu
         var firstItem = historyDoc.RootElement.GetProperty("items")[0];
         Assert.Equal("Toán", firstItem.GetProperty("subjectName").GetString());
         Assert.Equal(9, firstItem.GetProperty("gradeLevel").GetInt32());
+        Assert.False(firstItem.GetProperty("hasApplied").GetBoolean());
+
+        // 5. The tutor applies once; the learner is notified and sees the applicant
+        var postId = firstItem.GetProperty("demandPostId").GetGuid();
+        var applyUrl = $"/api/v1/tutors/me/matched-posts/{postId}/application";
+        using var learnerApply = await PublicTutorDemandMatchApiTests.PostWithCsrfAsync(publicClient, applyUrl, new { message = "x" });
+        Assert.Equal(HttpStatusCode.Forbidden, learnerApply.StatusCode);
+        using var tooLong = await PublicTutorDemandMatchApiTests.PostWithCsrfAsync(tutorClient, applyUrl, new { message = new string('x', 1001) });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, tooLong.StatusCode);
+        using var unknown = await PublicTutorDemandMatchApiTests.PostWithCsrfAsync(
+            tutorClient, $"/api/v1/tutors/me/matched-posts/{Guid.NewGuid()}/application", new { message = "x" });
+        Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
+
+        Assert.Equal(1, (await Overview()).GetProperty("newOpportunities").GetInt32());
+        using var apply = await PublicTutorDemandMatchApiTests.PostWithCsrfAsync(tutorClient, applyUrl, new { message = "  Tôi dạy được lớp này  " });
+        Assert.Equal(HttpStatusCode.NoContent, apply.StatusCode);
+        using var again = await PublicTutorDemandMatchApiTests.PostWithCsrfAsync(tutorClient, applyUrl, new { message = "x" });
+        Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
+        Assert.Equal(0, (await Overview()).GetProperty("newOpportunities").GetInt32());
+
+        using var mine = JsonDocument.Parse(await publicClient.GetStringAsync("/api/v1/tutor-demands/mine"));
+        var post = Assert.Single(mine.RootElement.GetProperty("items").EnumerateArray());
+        Assert.Equal(postId, post.GetProperty("demandPostId").GetGuid());
+        var applicant = Assert.Single(post.GetProperty("applicants").EnumerateArray());
+        Assert.Equal("Tôi dạy được lớp này", applicant.GetProperty("message").GetString());
+
+        using var inbox = JsonDocument.Parse(await publicClient.GetStringAsync("/api/v1/notifications"));
+        var notice = Assert.Single(inbox.RootElement.GetProperty("items").EnumerateArray());
+        Assert.Equal("DEMAND_APPLICATION_RECEIVED", notice.GetProperty("type").GetString());
+        using var opened = await PublicTutorDemandMatchApiTests.PostWithCsrfAsync(
+            publicClient, $"/api/v1/notifications/{notice.GetProperty("id").GetGuid()}/open", new { });
+        using var target = JsonDocument.Parse(await opened.Content.ReadAsStringAsync());
+        Assert.Equal("DEMAND_APPLICATION", target.RootElement.GetProperty("target").GetProperty("kind").GetString());
+
+        async Task<JsonElement> Overview() => await tutorClient.GetFromJsonAsync<JsonElement>("/api/v1/tutor/overview");
     }
 
     private sealed record CsrfDto(string RequestToken, string HeaderName);

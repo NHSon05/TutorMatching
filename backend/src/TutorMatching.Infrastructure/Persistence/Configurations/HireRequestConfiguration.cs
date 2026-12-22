@@ -14,7 +14,7 @@ public sealed class HireRequestConfiguration : IEntityTypeConfiguration<HireRequ
         {
             t.HasCheckConstraint("ck_hire_request_values", "sessions_per_week BETWEEN 1 AND 21 AND duration_minutes BETWEEN 30 AND 240 AND proposed_price_vnd > 0 AND (listed_price_vnd IS NULL OR listed_price_vnd > 0) AND latest_proposal_sequence >= 0 AND next_event_sequence > 0");
             t.HasCheckConstraint("ck_hire_request_status", "status_code IN ('PENDING','NEGOTIATING','ACCEPTED','REJECTED','CANCELLED','COMPLETED')");
-            t.HasCheckConstraint("ck_hire_request_payment_status", "payment_status_code IN ('UNPAID','PENDING','PAID','REFUNDED')");
+            t.HasCheckConstraint("ck_hire_request_payment_status", "payment_status_code IN ('UNPAID','PENDING','AWAITING_CONFIRMATION','PAID','REFUND_PENDING','REFUNDED')");
             t.HasCheckConstraint("ck_hire_request_mode", "teaching_mode_code IN ('ONLINE','OFFLINE','HYBRID')");
             t.HasCheckConstraint("ck_hire_request_snapshot", "initial_terms IS NOT NULL AND (is_legacy OR listed_price_vnd IS NOT NULL) AND (status_code NOT IN ('ACCEPTED','COMPLETED') OR final_agreement IS NOT NULL)");
         });
@@ -137,6 +137,11 @@ public sealed class HireRequestConfiguration : IEntityTypeConfiguration<HireRequ
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasMany(x => x.Payments)
+            .WithOne(x => x.HireRequest)
+            .HasForeignKey(x => x.HireRequestId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasMany(x => x.Sessions)
             .WithOne(x => x.HireRequest)
             .HasForeignKey(x => x.HireRequestId)
             .OnDelete(DeleteBehavior.Cascade);

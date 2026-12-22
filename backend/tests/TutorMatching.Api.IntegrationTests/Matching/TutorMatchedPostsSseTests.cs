@@ -156,6 +156,7 @@ public sealed class TutorMatchedPostsSseTests(PostgreSqlFixture postgresFixture,
 
         // Trigger a public demand submission from another client and measure end-to-end latencies (T059)
         using var publicClient = factory.CreateApiClient();
+        await Authentication.SessionEndpointTests.RegisterAndLogin(publicClient);
         var publicStopwatch = System.Diagnostics.Stopwatch.StartNew();
         using var matchResponse = await PublicTutorDemandMatchApiTests.PostWithCsrfAsync(
             publicClient,

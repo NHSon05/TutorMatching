@@ -1,6 +1,7 @@
 using System.Text.Json;
 using TutorMatching.Application.Abstractions;
 using TutorMatching.Domain.Content;
+using TutorMatching.Domain.Locations;
 using TutorMatching.Domain.Notifications;
 
 namespace TutorMatching.Application.Tutors;
@@ -25,7 +26,7 @@ public sealed class SubmitPublicTutorDemandHandler(
     public async Task<SubmitTutorDemandResponseDto> HandleAsync(
         string actorFingerprint,
         string queryText,
-        Guid? requesterUserId = null,
+        Guid? learnerUserId = null,
         CancellationToken cancellationToken = default)
     {
         var trimmed = queryText?.Trim() ?? string.Empty;
@@ -113,7 +114,8 @@ public sealed class SubmitPublicTutorDemandHandler(
                 DemandPostId: dedup.DemandPostId,
                 IsDeduplicatedHit: true,
                 ExtractedCriteria: summaryDto,
-                MatchedTutors: matchedTutors);
+                MatchedTutors: matchedTutors,
+                IsPosted: learnerUserId is not null);
 
             await deduplicationService.CacheResponseJsonAsync(
                 dedup.DemandPostId,
@@ -124,12 +126,42 @@ public sealed class SubmitPublicTutorDemandHandler(
             return deduplicatedResponse;
         }
 
+        // Tutors can only answer a post that has an owner, so an anonymous query stays a plain search.
+        if (learnerUserId is not null)
+            await PostDemandAsync(actorFingerprint, trimmed, dedup, extracted, provinces, districts, learnerUserId.Value, cancellationToken);
+
+        var response = new SubmitTutorDemandResponseDto(
+            DemandPostId: dedup.DemandPostId,
+            IsDeduplicatedHit: false,
+            ExtractedCriteria: summaryDto,
+            MatchedTutors: matchedTutors,
+            IsPosted: learnerUserId is not null);
+
+        await deduplicationService.CacheResponseJsonAsync(
+            dedup.DemandPostId,
+            JsonSerializer.Serialize(response, JsonOptions),
+            TimeSpan.FromHours(24),
+            cancellationToken);
+
+        return response;
+    }
+
+    private async Task PostDemandAsync(
+        string actorFingerprint,
+        string trimmed,
+        DeduplicationCheckResult dedup,
+        ExtractedDemandCriteriaDto extracted,
+        IReadOnlyList<Province> provinces,
+        IReadOnlyList<District> districts,
+        Guid learnerUserId,
+        CancellationToken cancellationToken)
+    {
         var now = DateTimeOffset.UtcNow;
         var post = DemandPost.Create(
             actorFingerprint: actorFingerprint,
             contentHash: dedup.ContentHash,
             rawContent: trimmed,
-            requesterUserId: requesterUserId,
+            requesterUserId: learnerUserId,
             now: now);
         post.Id = dedup.DemandPostId;
         post.MarkExtracted();
@@ -212,19 +244,5 @@ public sealed class SubmitPublicTutorDemandHandler(
 
             await Task.WhenAll(publishTasks);
         }
-
-        var response = new SubmitTutorDemandResponseDto(
-            DemandPostId: post.Id,
-            IsDeduplicatedHit: false,
-            ExtractedCriteria: summaryDto,
-            MatchedTutors: matchedTutors);
-
-        await deduplicationService.CacheResponseJsonAsync(
-            post.Id,
-            JsonSerializer.Serialize(response, JsonOptions),
-            TimeSpan.FromHours(24),
-            cancellationToken);
-
-        return response;
     }
 }

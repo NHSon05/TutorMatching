@@ -160,3 +160,13 @@ Search by ADR ID, subsystem, or keyword. Add only durable decisions; keep each A
 - Cash: no QR. The tutor, who receives the money, calls `POST /hire-requests/{id}/payments/cash-confirmation` (`confirmCash` action) after ACCEPTED; this records a `CASH` `hire_payments` row already `PAID`. Learners cannot self-confirm cash.
 - `HireWriteSession.AddPayment` now requires payer == request learner (not actor), so a tutor can record the learner's cash payment.
 - Evidence: `HirePaymentEndpointTests.CashPayment_IsConfirmedByTutorOnly_AndUnlocksCompletion`.
+
+## ADR-017 - Two-sided confirmation for transfers, lessons and refunds
+
+- Date: 2026-12-22; requested by user. Supersedes the learner self-confirmation in ADR-014/ADR-016.
+- Transfer: learner reports (`AWAITING_CONFIRMATION`), tutor confirms receipt (`PAID`) or not (`PENDING`). The QR needs the tutor's bank account.
+- Lessons: `hire_sessions` are generated from the agreed schedule. Tutor marks after the lesson ends (Vietnam time, `PAID` only); learner confirms or disputes; 3 days of silence counts as confirmed.
+- `complete` needs `PAID` and every lesson settled. Legacy requests and `PAID` requests without sessions keep the old rule.
+- Cancelling after payment records `refund_amount_vnd` = untaught lessons x unit price (`REFUND_PENDING` -> `REFUNDED` by the learner). The system never moves money.
+- Demand posts are stored only for signed-in learners; matched tutors apply once per post (`demand_applications`).
+- Evidence: `HireSessionTests`, `HireSessionEndpointTests`, `TutorMatchingProfileApiTests`, `hire-payment-and-review.spec.ts`.

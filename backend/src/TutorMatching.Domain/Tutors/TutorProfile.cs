@@ -48,6 +48,13 @@ public sealed class TutorProfile
     public int? MonthlyRateVnd { get; set; }
     public bool IsNegotiable { get; set; } = true;
 
+    // Payout account for tuition transfers; not part of the reviewed public profile.
+    public string? BankCode { get; set; }
+    public string? BankAccountNumber { get; set; }
+    public string? BankAccountName { get; set; }
+    public TutorBankAccount? BankAccount => BankCode is null || BankAccountNumber is null || BankAccountName is null
+        ? null : new(BankCode, BankAccountNumber, BankAccountName);
+
     // Ratings & Reviews Aggregate
     public decimal AverageRating { get; set; }
     public int ReviewCount { get; set; }

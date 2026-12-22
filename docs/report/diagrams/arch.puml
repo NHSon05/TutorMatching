@@ -1,3 +1,4 @@
+' Bản cũ. Hình hiện hành: arch.svg
 @startuml
 !pragma layout smetana
 skinparam defaultFontName Arial

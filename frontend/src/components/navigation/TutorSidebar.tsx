@@ -85,9 +85,9 @@ export function TutorSidebar({ onCloseMobile }: TutorSidebarProps) {
     },
     {
       label: "Tìm học sinh",
-      href: "/students",
+      href: "/tutor",
       icon: SearchIcon,
-      isActive: pathname === "/students",
+      isActive: pathname === "/tutor",
     },
   ];
 

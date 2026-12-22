@@ -17,6 +17,10 @@ import {
   confirmHireCashPayment,
   submitHireReview,
   replyHireReview,
+  resolveHireTransfer,
+  markHireSessionTaught,
+  confirmHireSession,
+  confirmHireRefund,
   type AcceptHireRequest,
   type RejectHireRequest,
   type CloseHireRequest,
@@ -230,6 +234,51 @@ export function useReplyHireReview(id: string) {
         }),
         queryClient.invalidateQueries({
           queryKey: ["hire-requests", accountId],
+        }),
+      ]);
+    },
+  });
+}
+
+export type HireTrackingAction =
+  | { kind: "resolveTransfer"; paymentId: string; received: boolean }
+  | { kind: "markTaught"; sessionId: string }
+  | { kind: "confirmSession"; sessionId: string; attended: boolean }
+  | { kind: "confirmRefund" };
+
+/** Steps after the agreement: transfer receipt, lesson attendance and refund. */
+export function useTrackHireRequest(id: string) {
+  const queryClient = useQueryClient();
+  const { data: account } = useSession();
+  const accountId = account?.id;
+
+  return useMutation({
+    mutationFn: (action: HireTrackingAction) => {
+      switch (action.kind) {
+        case "resolveTransfer":
+          return resolveHireTransfer(id, action.paymentId, action.received);
+        case "markTaught":
+          return markHireSessionTaught(id, action.sessionId);
+        case "confirmSession":
+          return confirmHireSession(id, action.sessionId, action.attended);
+        case "confirmRefund":
+          return confirmHireRefund(id);
+      }
+    },
+    // Also after a failure: a refused step usually means the other side acted first.
+    onSettled: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["hire-request-detail", accountId, id],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["hire-request-payments", accountId, id],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["hire-requests", accountId],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["tutor-overview", accountId],
         }),
       ]);
     },

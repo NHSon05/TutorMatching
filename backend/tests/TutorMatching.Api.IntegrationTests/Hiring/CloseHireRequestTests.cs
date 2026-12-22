@@ -35,6 +35,7 @@ public sealed class CloseHireRequestTests(PostgreSqlFixture postgres)
             request["version"] = entity.Version.ToString();
             return true;
         });
+        await f.SettleSessionsAsync();
         return request;
     }
 

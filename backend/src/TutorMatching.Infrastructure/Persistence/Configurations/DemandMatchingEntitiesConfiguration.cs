@@ -332,6 +332,22 @@ public sealed class PostMatchNotificationConfiguration : IEntityTypeConfiguratio
     }
 }
 
+public sealed class DemandApplicationConfiguration : IEntityTypeConfiguration<DemandApplication>
+{
+    public void Configure(EntityTypeBuilder<DemandApplication> builder)
+    {
+        builder.ToTable("demand_applications");
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Message).HasMaxLength(DemandApplication.MaxMessageLength);
+        builder.Property(x => x.CreatedAt).HasColumnType("timestamp with time zone").IsRequired();
+        builder.HasOne(x => x.DemandPost).WithMany().HasForeignKey(x => x.DemandPostId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne(x => x.TutorProfile).WithMany().HasForeignKey(x => x.TutorProfileId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasIndex(x => new { x.DemandPostId, x.TutorProfileId })
+            .IsUnique()
+            .HasDatabaseName("uq_demand_applications_post_tutor");
+    }
+}
+
 public sealed class RetentionCleanupLogConfiguration : IEntityTypeConfiguration<RetentionCleanupLog>
 {
     public void Configure(EntityTypeBuilder<RetentionCleanupLog> builder)

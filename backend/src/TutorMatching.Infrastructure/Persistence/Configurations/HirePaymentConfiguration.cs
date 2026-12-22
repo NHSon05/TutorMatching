@@ -15,7 +15,7 @@ public sealed class HirePaymentConfiguration : IEntityTypeConfiguration<HirePaym
                 "unit_price_vnd > 0 AND billing_sessions > 0 AND amount_vnd = unit_price_vnd * billing_sessions");
             t.HasCheckConstraint(
                 "ck_hire_payment_status",
-                "status_code IN ('PENDING','PAID','FAILED','CANCELLED','REFUNDED')");
+                "status_code IN ('PENDING','AWAITING_CONFIRMATION','PAID','FAILED','CANCELLED','REFUNDED')");
         });
 
         builder.HasKey(x => x.Id);
@@ -26,7 +26,7 @@ public sealed class HirePaymentConfiguration : IEntityTypeConfiguration<HirePaym
 
         builder.Property(x => x.ProviderCode)
             .HasMaxLength(32)
-            .HasDefaultValue("VIETQR_SANDBOX")
+            .HasDefaultValue("VIETQR")
             .IsRequired();
 
         builder.Property(x => x.TransferReference)

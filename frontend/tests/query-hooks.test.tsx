@@ -1,4 +1,4 @@
-import { act, renderHook, waitFor } from "@testing-library/react";
+import { act, render, renderHook, waitFor } from "@testing-library/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { beforeEach, expect, it, vi } from "vitest";
 import { QueryProvider } from "@/providers/query-provider";
@@ -58,6 +58,18 @@ it("ends a session during its own request without refetch loops", async () => {
   await waitFor(() => expect(result.current.data).toBeNull());
   expect(result.current.isFetching).toBe(false);
   expect(result.current.isFetchedAfterMount).toBe(true);
+  expect(getSession).toHaveBeenCalledTimes(1);
+});
+
+it("does not re-check a failed session when another guard mounts", async () => {
+  vi.mocked(getSession).mockRejectedValue(new Error("Too many requests"));
+  let failed = false;
+  const Guard = () => { useSession(); return null; };
+  const Shell = ({ withGuard }: { withGuard: boolean }) => { failed = !!useSession().error; return withGuard ? <Guard /> : null; };
+  const { rerender } = render(<Shell withGuard={false} />, { wrapper });
+  await waitFor(() => expect(failed).toBe(true));
+  rerender(<Shell withGuard />);
+  await act(async () => { await new Promise(r => setTimeout(r, 20)); });
   expect(getSession).toHaveBeenCalledTimes(1);
 });
 
