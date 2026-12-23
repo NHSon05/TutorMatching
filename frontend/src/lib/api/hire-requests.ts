@@ -95,8 +95,8 @@ export interface HireSessionDto {
   date: string;
   startTime: string;
   endTime: string;
-  status: "SCHEDULED" | "TAUGHT" | "CONFIRMED" | string;
-  canMarkTaught: boolean;
+  status: "SCHEDULED" | "ATTENDED" | "CONFIRMED" | string;
+  canComplete: boolean;
   canConfirm: boolean;
   canRemove: boolean;
 }
@@ -178,13 +178,13 @@ export interface HireDetail {
   paidSessions: number;
   /** Taught first and billed by the tutor, instead of paying for a whole course up front. */
   billsPerLesson: boolean;
-  /** Attended lessons not paid yet (per-lesson classes only), including those on an open bill. */
+  /** Completed lessons not paid yet (per-lesson classes only), including those on an open bill. */
   unpaidLessons: number;
   refundAmountVnd?: number | null;
   review?: HireReviewDto | null;
 }
 
-/** Nothing is owed right now: the course is paid, or every attended lesson is. */
+/** Nothing is owed right now: the course is paid, or every completed lesson is. */
 export const isTuitionPaid = (detail: HireDetail) =>
   detail.billsPerLesson
     ? detail.unpaidLessons === 0
@@ -391,21 +391,18 @@ export async function removeHireSession(
   await http.delete(`/hire-requests/${id}/sessions/${sessionId}`);
 }
 
-export async function markHireSessionTaught(
+export async function completeHireSession(
   id: string,
   sessionId: string
 ): Promise<void> {
-  await http.post(`/hire-requests/${id}/sessions/${sessionId}/taught`);
+  await http.post(`/hire-requests/${id}/sessions/${sessionId}/completion`);
 }
 
 export async function confirmHireSession(
   id: string,
-  sessionId: string,
-  attended: boolean
+  sessionId: string
 ): Promise<void> {
-  await http.post(`/hire-requests/${id}/sessions/${sessionId}/confirmation`, {
-    attended,
-  });
+  await http.post(`/hire-requests/${id}/sessions/${sessionId}/confirmation`);
 }
 
 export async function confirmHireRefund(id: string): Promise<void> {

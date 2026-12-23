@@ -17,9 +17,9 @@ const modeNames: Record<string, string> = {
 };
 const sessionStatuses: Record<string, { label: string; variant: BadgeVariant }> =
   {
-    SCHEDULED: { label: "Chưa kết thúc", variant: "gray" },
-    TAUGHT: { label: "Chờ học viên điểm danh", variant: "warning" },
-    CONFIRMED: { label: "Đã học", variant: "success" },
+    SCHEDULED: { label: "Chờ học viên điểm danh", variant: "gray" },
+    ATTENDED: { label: "Chờ gia sư hoàn thành", variant: "warning" },
+    CONFIRMED: { label: "Hoàn thành", variant: "success" },
   };
 const linkClass =
   "text-sm font-medium text-brand underline transition-colors hover:text-brand-hover";
@@ -103,8 +103,8 @@ function Overview({ data }: { data: TutorOverview }) {
       text: `Xác nhận đã nhận tiền cho ${data.paymentsToConfirm} khoản học phí`,
       href: "/teaching-classes",
     },
-    data.sessionsToMark > 0 && {
-      text: `Xác nhận kết thúc ${data.sessionsToMark} buổi đã dạy`,
+    data.sessionsToComplete > 0 && {
+      text: `Xác nhận hoàn thành ${data.sessionsToComplete} buổi đã dạy`,
       href: "/teaching-classes",
     },
   ].filter((todo) => todo !== false);

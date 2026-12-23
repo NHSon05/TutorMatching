@@ -333,5 +333,14 @@ public sealed class HirePaymentEndpointTests(PostgreSqlFixture postgres)
         await f.AddAttendedLessonsAsync(1);
         var next = await Post(tutor, "/payments", HttpStatusCode.Created, key: true);
         Assert.Equal((1, bill["transferReference"] + " L2"), (next["billingSessions"]!.GetValue<int>(), next["transferReference"]!.GetValue<string>()));
+
+        // Two more lessons before that bill was paid: billing again adds them up, and the learner sees only the new bill.
+        await f.AddAttendedLessonsAsync(2);
+        Assert.Equal(next["id"]!.GetValue<string>(), (await Post(learner, "/payments", HttpStatusCode.Created, key: true))["id"]!.GetValue<string>());
+        var total = await Post(tutor, "/payments", HttpStatusCode.Created, key: true);
+        Assert.Equal((3, 450000), (total["billingSessions"]!.GetValue<int>(), total["amountVnd"]!.GetValue<int>()));
+        Assert.Equal(total["id"]!.GetValue<string>(), (await Post(learner, "/payments", HttpStatusCode.Created, key: true))["id"]!.GetValue<string>());
+        await Post(learner, $"/payments/{next["id"]}/confirm", HttpStatusCode.Conflict);
+        await Post(learner, $"/payments/{total["id"]}/confirm", HttpStatusCode.OK);
     }
 }

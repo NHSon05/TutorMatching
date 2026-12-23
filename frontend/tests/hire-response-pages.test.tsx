@@ -80,14 +80,14 @@ describe("Tutor request pages", () => {
   it("explains why a cancellation is refused instead of calling the data stale", async () => {
     mocks.detail.mockReturnValue({ data: { ...detail, status: "ACCEPTED", allowedActions: ["cancel"] },
       isLoading: false, refetch: mocks.refresh });
-    mocks.cancel.mockRejectedValue(new ApiError(409, "Gia sư chưa điểm danh.", undefined, null, "/hire-requests", "session_unmarked"));
+    mocks.cancel.mockRejectedValue(new ApiError(409, "Bạn chưa xác nhận buổi học.", undefined, null, "/hire-requests", "session_unconfirmed"));
     const params = Promise.resolve({ id: "request-1" });
     await act(async () => { render(<Suspense><TutorRequestDetailPage params={params} /></Suspense>); });
     fireEvent.click(screen.getByRole("button", { name: /^Hủy/ }));
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "Đổi ý" } });
     fireEvent.click(screen.getByRole("checkbox"));
     fireEvent.click(screen.getByRole("button", { name: "Xác nhận hủy" }));
-    expect(await screen.findByText("Gia sư chưa điểm danh.")).toBeInTheDocument();
+    expect(await screen.findByText("Bạn chưa xác nhận buổi học.")).toBeInTheDocument();
     expect(screen.queryByText("Dữ liệu yêu cầu đã được cập nhật bởi thao tác khác.")).not.toBeInTheDocument();
   });
 

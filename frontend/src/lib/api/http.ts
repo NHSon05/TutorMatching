@@ -22,7 +22,7 @@ export class ApiError extends Error {
     readonly errors: Record<string, string[]> | undefined,
     readonly retryAfter: string | null,
     readonly path: string,
-    /** Machine-readable reason, e.g. `session_unmarked`. */
+    /** Machine-readable reason, e.g. `session_unconfirmed`. */
     readonly code?: string
   ) {
     super(title);

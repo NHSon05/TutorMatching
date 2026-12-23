@@ -94,16 +94,15 @@ public sealed class HireRequestsController(
     public Task<IActionResult> RemoveSession(Guid id, Guid sessionId, CancellationToken ct) =>
         Run(() => sessions.RemoveAsync(id, sessionId, ct));
 
-    [HttpPost("{id:guid}/sessions/{sessionId:guid}/taught"), Authorize(Roles = "TUTOR")]
-    [ProducesResponseType(typeof(HireResult), 200, "application/json")]
-    public Task<IActionResult> MarkSessionTaught(Guid id, Guid sessionId, CancellationToken ct) =>
-        Run(() => sessions.MarkTaughtAsync(id, sessionId, ct));
-
     [HttpPost("{id:guid}/sessions/{sessionId:guid}/confirmation"), Authorize(Roles = "LEARNER")]
-    [Consumes("application/json")]
     [ProducesResponseType(typeof(HireResult), 200, "application/json")]
-    public Task<IActionResult> ConfirmSession(Guid id, Guid sessionId, ConfirmHireSessionCommand command, CancellationToken ct) =>
-        Run(() => sessions.ConfirmAsync(id, sessionId, command.Attended, ct));
+    public Task<IActionResult> ConfirmSession(Guid id, Guid sessionId, CancellationToken ct) =>
+        Run(() => sessions.ConfirmAsync(id, sessionId, ct));
+
+    [HttpPost("{id:guid}/sessions/{sessionId:guid}/completion"), Authorize(Roles = "TUTOR")]
+    [ProducesResponseType(typeof(HireResult), 200, "application/json")]
+    public Task<IActionResult> CompleteSession(Guid id, Guid sessionId, CancellationToken ct) =>
+        Run(() => sessions.CompleteAsync(id, sessionId, ct));
 
     [HttpPost("{id:guid}/payments/cash-confirmation"), Authorize(Roles = "TUTOR")]
     [ProducesResponseType(typeof(HirePaymentDto), 200, "application/json")]
@@ -206,13 +205,12 @@ public sealed class HireRequestsController(
             "schedule_busy" => "Gia sư đã có lịch dạy vào khung giờ này. Vui lòng chọn khung giờ khác.",
             "tutor_bank_missing" => "Gia sư chưa khai báo tài khoản ngân hàng nên chưa thể tạo mã chuyển khoản. Gia sư cần cập nhật tài khoản trong trang Hồ sơ.",
             "bill_not_issued" => "Gia sư chưa tạo mã thanh toán cho các buổi đã học.",
-            "nothing_to_bill" => "Chưa có buổi nào đã điểm danh mà chưa thanh toán.",
+            "nothing_to_bill" => "Chưa có buổi nào đã hoàn thành mà chưa thanh toán.",
             "payment_unresolved" => "Khoản chuyển khoản đang chờ gia sư xác nhận. Vui lòng đợi gia sư xác nhận trước khi tiếp tục.",
             "payment_required" => "Cần hoàn tất thanh toán học phí trước.",
-            "sessions_incomplete" => "Chưa thể hoàn tất: cần ít nhất một buổi đã học và không còn buổi nào chưa kết thúc hoặc chưa điểm danh.",
-            "session_unconfirmed" => "Còn buổi học đã kết thúc mà học viên chưa điểm danh. Hãy xử lý các buổi này trước khi hủy.",
-            "session_unmarked" => "Có buổi học vừa diễn ra mà gia sư chưa xác nhận kết thúc. Hãy đợi gia sư xác nhận, hoặc hủy sau 3 ngày kể từ giờ kết thúc của buổi học.",
-            "session_not_started" => "Buổi học chưa bắt đầu nên chưa thể xác nhận kết thúc.",
+            "sessions_incomplete" => "Chưa thể hoàn tất: cần ít nhất một buổi đã học và mọi buổi học đều đã hoàn thành.",
+            "session_unconfirmed" => "Có buổi học vừa diễn ra mà bạn chưa điểm danh. Hãy điểm danh, hoặc nhờ gia sư xóa buổi nếu buổi học không diễn ra.",
+            "session_not_attended" => "Học viên chưa điểm danh buổi này.",
             "session_invalid" => "Buổi học phải từ ngày gia sư nhận lớp trở đi và kết thúc trong cùng ngày.",
             "session_overlap" => "Đã có buổi học khác trùng thời gian này.",
             "sessions_exhausted" => "Đã tạo đủ số buổi của khóa học.",

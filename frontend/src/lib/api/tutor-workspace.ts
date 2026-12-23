@@ -8,7 +8,7 @@ export interface TutorTodaySession {
   teachingMode: string;
   startTime: string;
   endTime: string;
-  status: "SCHEDULED" | "TAUGHT" | "CONFIRMED" | string;
+  status: "SCHEDULED" | "ATTENDED" | "CONFIRMED" | string;
 }
 
 export interface TutorOverview {
@@ -16,7 +16,7 @@ export interface TutorOverview {
   pendingRequests: number;
   newOpportunities: number;
   paymentsToConfirm: number;
-  sessionsToMark: number;
+  sessionsToComplete: number;
   hasBankAccount: boolean;
   todaySessions: TutorTodaySession[];
 }

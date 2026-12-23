@@ -7,7 +7,7 @@ public sealed record TutorOverviewDto(
     int PendingRequests,
     int NewOpportunities,
     int PaymentsToConfirm,
-    int SessionsToMark,
+    int SessionsToComplete,
     bool HasBankAccount,
     IReadOnlyList<TodaySessionDto> TodaySessions);
 

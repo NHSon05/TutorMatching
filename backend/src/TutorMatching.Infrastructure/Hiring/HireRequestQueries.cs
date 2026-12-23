@@ -106,12 +106,12 @@ public sealed class HireRequestQueries(ApplicationDbContext db, ICurrentUser use
             }
         }
         if (request.CanCancel(actor.Id, profile.UserId)) actions.Add("cancel");
-        if (request.CanComplete(actor.Id, profile.UserId) && !request.RequiresPaymentBeforeComplete(now) &&
+        if (request.CanComplete(actor.Id, profile.UserId) && !request.RequiresPaymentBeforeComplete &&
             request.PaymentStatusCode != "AWAITING_CONFIRMATION" &&
-            !request.HasUnfinishedSessions(now)) actions.Add("complete");
+            !request.HasUnfinishedSessions) actions.Add("complete");
         if (request.CanPay(actor.Id)) actions.Add("pay");
-        if (request.CanConfirmCash(actor.Id, profile.UserId, now)) actions.Add("confirmCash");
-        if (request.CanIssueBill(actor.Id, profile.UserId, now)) actions.Add("issueBill");
+        if (request.CanConfirmCash(actor.Id, profile.UserId)) actions.Add("confirmCash");
+        if (request.CanIssueBill(actor.Id, profile.UserId)) actions.Add("issueBill");
         if (request.CanConfirmTransfer(actor.Id, profile.UserId)) actions.Add("confirmTransfer");
         if (request.CanAddSession(actor.Id, profile.UserId)) actions.Add("addSession");
         if (request.CanConfirmRefund(actor.Id)) actions.Add("confirmRefund");
@@ -175,16 +175,16 @@ public sealed class HireRequestQueries(ApplicationDbContext db, ICurrentUser use
             Review = review,
             PaidSessions = request.PaidSessions,
             BillsPerLesson = request.BillsPerLesson,
-            UnpaidLessons = request.UnpaidLessons(now),
+            UnpaidLessons = request.UnpaidLessons,
             RefundAmountVnd = request.RefundAmountVnd,
             Sessions = request.Sessions.Count == 0 ? null : request.Sessions.Select((s, index) => new HireSessionDto
             {
                 Id = s.Id, Sequence = index + 1, Date = s.Date,
                 StartTime = s.StartTime.ToString("HH:mm", CultureInfo.InvariantCulture),
                 EndTime = s.EndTime.ToString("HH:mm", CultureInfo.InvariantCulture),
-                Status = s.IsSettled(now) ? "CONFIRMED" : s.StatusCode,
-                CanMarkTaught = request.CanMarkTaught(s, actor.Id, profile.UserId, now),
-                CanConfirm = request.CanConfirmSession(s, actor.Id, now),
+                Status = s.StatusCode,
+                CanComplete = request.CanCompleteSession(s, actor.Id, profile.UserId),
+                CanConfirm = request.CanConfirmSession(s, actor.Id),
                 CanRemove = request.CanRemoveSession(s, actor.Id, profile.UserId),
             }).ToArray(),
         };
@@ -198,7 +198,7 @@ public sealed class HireRequestQueries(ApplicationDbContext db, ICurrentUser use
         var actor = await Actor(ct);
         var request = await Scoped(actor).Include(r => r.Course).Include(r => r.Sessions).Include(r => r.Payments).AsSplitQuery().SingleOrDefaultAsync(r => r.Id == id, ct)
             ?? throw new HireStoreException("not_found");
-        var (unitPrice, billingSessions, amountVnd) = request.CalculateBilling(clock.UtcNow);
+        var (unitPrice, billingSessions, amountVnd) = request.CalculateBilling();
         var items = await db.HirePayments.AsNoTracking()
             .Where(p => p.HireRequestId == id)
             .OrderByDescending(p => p.CreatedAt)

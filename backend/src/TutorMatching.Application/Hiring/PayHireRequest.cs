@@ -42,7 +42,8 @@ public sealed class PayHireRequest(IHireRequestStore store, ICurrentUser user, I
                 var pending = request.PaymentStatusCode == "PENDING"
                     ? await session.FindPendingPaymentAsync(token)
                     : null;
-                if (pending is not null)
+                var hasMoreToBill = !isLearner && pending?.BillingSessions < request.UnpaidLessons;
+                if (pending is not null && !hasMoreToBill)
                 {
                     RefreshQr(pending, session.Offering.BankAccount);
                     result = pending;

@@ -1,10 +1,11 @@
 namespace TutorMatching.Domain.Hiring;
 
-/// <summary>One lesson, created by the tutor. SCHEDULED → TAUGHT (tutor: it is over) → CONFIRMED (learner: I attended).</summary>
+/// <summary>One lesson, created by the tutor. SCHEDULED → ATTENDED (learner: I had it) → CONFIRMED (tutor: it is complete).
+/// Only a CONFIRMED lesson can be billed.</summary>
 public sealed class HireSession
 {
-    /// <summary>A lesson the learner neither confirms nor disputes within this time counts as confirmed.</summary>
-    public static readonly TimeSpan AutoConfirmAfter = TimeSpan.FromDays(3);
+    /// <summary>How long after a lesson the learner cannot leave without confirming it.</summary>
+    public static readonly TimeSpan ConfirmationWindow = TimeSpan.FromDays(3);
 
     public Guid Id { get; set; }
     public Guid HireRequestId { get; set; }
@@ -13,7 +14,7 @@ public sealed class HireSession
     public TimeOnly StartTime { get; set; }
     public TimeOnly EndTime { get; set; }
     public string StatusCode { get; set; } = "SCHEDULED";
-    public DateTimeOffset? TaughtAt { get; set; }
+    public DateTimeOffset? AttendedAt { get; set; }
     public DateTimeOffset? ConfirmedAt { get; set; }
 
     public HireRequest? HireRequest { get; set; }
@@ -21,12 +22,8 @@ public sealed class HireSession
     public static DateTime VietnamNow(DateTimeOffset now) =>
         TimeZoneInfo.ConvertTime(now, TimeZoneInfo.FindSystemTimeZoneById("Asia/Ho_Chi_Minh")).DateTime;
 
-    public bool HasStarted(DateTimeOffset now) => VietnamNow(now) >= Date.ToDateTime(StartTime);
     public bool HasEnded(DateTimeOffset now) => VietnamNow(now) >= Date.ToDateTime(EndTime);
-    public bool IsSettled(DateTimeOffset now) =>
-        StatusCode == "CONFIRMED" || (StatusCode == "TAUGHT" && now >= TaughtAt + AutoConfirmAfter);
-    public bool AwaitsLearner(DateTimeOffset now) => StatusCode == "TAUGHT" && !IsSettled(now);
-    /// <summary>The lesson is over and the tutor still has time to say it took place.</summary>
-    public bool AwaitsTutor(DateTimeOffset now) =>
-        StatusCode == "SCHEDULED" && HasEnded(now) && VietnamNow(now) < Date.ToDateTime(EndTime) + AutoConfirmAfter;
+    /// <summary>The lesson is over but the learner has not said whether they had it.</summary>
+    public bool AwaitsLearner(DateTimeOffset now) =>
+        StatusCode == "SCHEDULED" && HasEnded(now) && VietnamNow(now) < Date.ToDateTime(EndTime) + ConfirmationWindow;
 }

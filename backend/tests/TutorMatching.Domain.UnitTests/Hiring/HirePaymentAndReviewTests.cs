@@ -55,12 +55,12 @@ public sealed class HirePaymentAndReviewTests
     }
 
     [Fact]
-    public void CalculateBilling_WithoutCourse_CountsOnlyAttendedUnpaidLessons()
+    public void CalculateBilling_WithoutCourse_CountsOnlyCompletedUnpaidLessons()
     {
         var request = CreateAcceptedRequest(sessionsPerWeek: 3, pricePerSessionVnd: 250_000, courseSessionCount: null);
-        Assert.Equal((250_000, 0, 0), request.CalculateBilling(Now));
-        foreach (var status in new[] { "CONFIRMED", "CONFIRMED", "SCHEDULED" }) request.Sessions.Add(new HireSession { StatusCode = status });
-        Assert.Equal((250_000, 2, 500_000), request.CalculateBilling(Now));
+        Assert.Equal((250_000, 0, 0), request.CalculateBilling());
+        foreach (var status in new[] { "CONFIRMED", "CONFIRMED", "ATTENDED", "SCHEDULED" }) request.Sessions.Add(new HireSession { StatusCode = status });
+        Assert.Equal((250_000, 2, 500_000), request.CalculateBilling());
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public sealed class HirePaymentAndReviewTests
     {
         var request = CreateAcceptedRequest(sessionsPerWeek: 2, pricePerSessionVnd: 350_000, courseSessionCount: 10);
 
-        var (unitPriceVnd, billingSessions, amountVnd) = request.CalculateBilling(Now);
+        var (unitPriceVnd, billingSessions, amountVnd) = request.CalculateBilling();
 
         Assert.Equal(350_000, unitPriceVnd);
         Assert.Equal(10, billingSessions);

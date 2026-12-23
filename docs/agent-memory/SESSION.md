@@ -1,6 +1,6 @@
 # Current Session Handoff
 
-- **Latest work**: tutor-created lessons with per-lesson or per-course billing (ADR-018, spec 011) on 2026-12-24, branch `main`, together with the `session_unmarked` cancel rule.
+- **Latest work**: tutor-created lessons with per-lesson or per-course billing (ADR-018, spec 011) on 2026-12-24, branch `main`.
 - **Evidence**: see the latest run of Domain, Application, API integration and Vitest suites; Playwright was not run.
 - **Report**: the Word report still describes auto-generated lessons and prepaid packages.
 - **Demo data**: Development startup seeds one paid class; accounts are in `README.md`. The dev database already has the migration.

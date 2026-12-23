@@ -195,9 +195,9 @@ Tất cả endpoint đều có tiền tố chuẩn: `/api/v1`
 |                     | `POST`      | `/hire-requests/{id}/payments/{pid}/confirm` | `LEARNER`          | Báo đã chuyển khoản (chưa phải PAID) |
 |                     | `POST`      | `/hire-requests/{id}/payments/{pid}/receipt` | `TUTOR`            | Xác nhận đã nhận / chưa nhận tiền |
 |                     | `POST`      | `/hire-requests/{id}/sessions` | `TUTOR`            | Tạo buổi học (lớp theo khóa: tối đa số buổi của khóa) |
-|                     | `DELETE`    | `/hire-requests/{id}/sessions/{sid}` | `TUTOR`            | Xóa buổi chưa xác nhận kết thúc |
-|                     | `POST`      | `/hire-requests/{id}/sessions/{sid}/taught` | `TUTOR`            | Xác nhận buổi học đã kết thúc |
-|                     | `POST`      | `/hire-requests/{id}/sessions/{sid}/confirmation` | `LEARNER`          | Điểm danh / báo chưa học |
+|                     | `DELETE`    | `/hire-requests/{id}/sessions/{sid}` | `TUTOR`            | Xóa buổi học viên chưa xác nhận |
+|                     | `POST`      | `/hire-requests/{id}/sessions/{sid}/completion` | `TUTOR`            | Xác nhận hoàn thành buổi học viên đã xác nhận |
+|                     | `POST`      | `/hire-requests/{id}/sessions/{sid}/confirmation` | `LEARNER`          | Xác nhận đã học |
 |                     | `POST`      | `/hire-requests/{id}/refund-confirmation` | `LEARNER`          | Xác nhận đã nhận tiền hoàn |
 | **Không gian gia sư** | `GET`     | `/tutor/overview`                    | `TUTOR`            | Số liệu tổng quan, buổi hôm nay, việc cần làm |
 |                     | `GET, PUT`  | `/tutor/bank-account`                | `TUTOR`            | Tài khoản nhận học phí (VietQR) |
@@ -220,7 +220,7 @@ Tất cả endpoint đều có tiền tố chuẩn: `/api/v1`
 │   ├── /dashboard ──► Thống kê số lớp, gia sư đang học, thông báo
 │   ├── /requests ───► [HireRequestList] Danh sách yêu cầu đã gửi (lọc 6 trạng thái)
 │   └── /requests/[id]► [HireRequestPage] -> [HireRequestDetail]:
-│                      - [HireSessionsCard]: Gia sư tạo & kết thúc buổi, học viên điểm danh
+│                      - [HireSessionsCard]: Gia sư tạo buổi, học viên xác nhận đã học, gia sư hoàn thành
 │                      - [PaymentCheckoutDialog]: QR và nút báo đã chuyển khoản
 │                      - [HireRequestTimeline]: Lịch sử chuyển trạng thái & các lượt đàm phán
 │                      - [NegotiationPanel]: Đổi giá / lịch học khi đang thương lượng
@@ -229,7 +229,7 @@ Tất cả endpoint đều có tiền tố chuẩn: `/api/v1`
 ├── /tutor/ (Dành cho Gia sư - AuthGuard role="TUTOR")
 │   ├── / ───────────► [CompletedProfileDashboard] Số liệu thật, lịch hôm nay, việc cần làm
 │   ├── /tutor ──────► [TutorLiveMatchedPostsFeed] Nhu cầu phù hợp (chỉ xem)
-│   ├── /teaching-classes► [TeachingClassesClient] Học sinh đang dạy, buổi cần xác nhận kết thúc
+│   ├── /teaching-classes► [TeachingClassesClient] Học sinh đang dạy, buổi cần xác nhận hoàn thành
 │   ├── /requests ───► Quản lý yêu cầu thuê gửi đến (Chấp nhận / Từ chối / Đàm phán)
 │   ├── /offers ─────► Quản lý khung giờ rảnh (WeeklyAvailability) & Khóa học
 │   └── /profile-edit► Cập nhật thông tin gia sư, học vị, chứng chỉ, giá theo buổi
@@ -282,7 +282,7 @@ Toàn bộ bảng và cột tuân thủ chuẩn **`snake_case`**, khóa chính l
 6. **`negotiations`**: Lưu snapshot đầy đủ các lượt đàm phán giá và đổi lịch giữa học viên và gia sư (đánh số `sequence` tăng dần, bất biến).
 7. **`request_status_history`**: Audit trail toàn bộ sự kiện đổi trạng thái của yêu cầu thuê (ai đổi, lý do gì, thời điểm nào).
 8. **`notifications`**: Thông báo sự kiện (inbox thông báo gửi tới đối phương khi có hành động mới).
-9. **`hire_sessions`**: Từng buổi học do gia sư tạo (`SCHEDULED`, `TAUGHT`, `CONFIRMED`).
+9. **`hire_sessions`**: Từng buổi học do gia sư tạo (`SCHEDULED`, `ATTENDED`, `CONFIRMED`).
 10. **`demand_applications`**: Gia sư ứng tuyển vào `demand_posts`, mỗi cặp bài đăng và gia sư một dòng.
 
 ---

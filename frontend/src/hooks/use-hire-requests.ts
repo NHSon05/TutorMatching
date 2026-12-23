@@ -20,7 +20,7 @@ import {
   resolveHireTransfer,
   addHireSession,
   removeHireSession,
-  markHireSessionTaught,
+  completeHireSession,
   confirmHireSession,
   confirmHireRefund,
   type AcceptHireRequest,
@@ -246,8 +246,8 @@ export type HireTrackingAction =
   | { kind: "resolveTransfer"; paymentId: string; received: boolean }
   | { kind: "addSession"; date: string; startTime: string }
   | { kind: "removeSession"; sessionId: string }
-  | { kind: "markTaught"; sessionId: string }
-  | { kind: "confirmSession"; sessionId: string; attended: boolean }
+  | { kind: "completeSession"; sessionId: string }
+  | { kind: "confirmSession"; sessionId: string }
   | { kind: "confirmRefund" };
 
 /** Steps after the agreement: transfer receipt, lesson attendance and refund. */
@@ -265,10 +265,10 @@ export function useTrackHireRequest(id: string) {
           return addHireSession(id, action.date, action.startTime);
         case "removeSession":
           return removeHireSession(id, action.sessionId);
-        case "markTaught":
-          return markHireSessionTaught(id, action.sessionId);
+        case "completeSession":
+          return completeHireSession(id, action.sessionId);
         case "confirmSession":
-          return confirmHireSession(id, action.sessionId, action.attended);
+          return confirmHireSession(id, action.sessionId);
         case "confirmRefund":
           return confirmHireRefund(id);
       }

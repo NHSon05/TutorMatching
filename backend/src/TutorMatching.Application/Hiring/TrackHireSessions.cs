@@ -5,7 +5,7 @@ using TutorMatching.Domain.Users;
 
 namespace TutorMatching.Application.Hiring;
 
-/// <summary>Lessons the tutor creates and ends, the learner's attendance, and the learner's receipt of a refund once the class is closed.</summary>
+/// <summary>Lessons the tutor creates and completes, the learner's confirmation, and the learner's receipt of a refund once the class is closed.</summary>
 public sealed class TrackHireSessions(IHireRequestStore store, ICurrentUser user, IClock clock)
 {
     public Task<HireResult> AddAsync(Guid id, AddHireSessionCommand command, CancellationToken ct) =>
@@ -25,20 +25,19 @@ public sealed class TrackHireSessions(IHireRequestStore store, ICurrentUser user
             session.NotifyOtherParticipant("HIRE_SESSION_UPDATED", "Gia sư đã xóa một buổi học chưa diễn ra.", now);
         }, ct);
 
-    public Task<HireResult> MarkTaughtAsync(Guid id, Guid sessionId, CancellationToken ct) =>
-        ExecuteAsync(id, AccountRole.TUTOR, (session, request, actor, now) =>
-        {
-            request.MarkTaught(sessionId, actor, session.Offering.TutorUserId, now);
-            session.NotifyOtherParticipant("HIRE_SESSION_UPDATED",
-                "Gia sư đã xác nhận kết thúc một buổi học. Vui lòng điểm danh trong 3 ngày.", now);
-        }, ct);
-
-    public Task<HireResult> ConfirmAsync(Guid id, Guid sessionId, bool attended, CancellationToken ct) =>
+    public Task<HireResult> ConfirmAsync(Guid id, Guid sessionId, CancellationToken ct) =>
         ExecuteAsync(id, AccountRole.LEARNER, (session, request, actor, now) =>
         {
-            request.ConfirmSession(sessionId, actor, attended, now);
-            session.NotifyOtherParticipant("HIRE_SESSION_UPDATED", attended
-                ? "Học viên đã điểm danh một buổi học." : "Học viên báo một buổi học chưa diễn ra.", now);
+            request.ConfirmSession(sessionId, actor, now);
+            session.NotifyOtherParticipant("HIRE_SESSION_UPDATED",
+                "Học viên đã điểm danh một buổi học. Vui lòng xác nhận hoàn thành buổi học.", now);
+        }, ct);
+
+    public Task<HireResult> CompleteAsync(Guid id, Guid sessionId, CancellationToken ct) =>
+        ExecuteAsync(id, AccountRole.TUTOR, (session, request, actor, now) =>
+        {
+            request.CompleteSession(sessionId, actor, session.Offering.TutorUserId, now);
+            session.NotifyOtherParticipant("HIRE_SESSION_UPDATED", "Gia sư đã xác nhận hoàn thành một buổi học.", now);
         }, ct);
 
     public Task<HireResult> ConfirmRefundAsync(Guid id, CancellationToken ct) =>

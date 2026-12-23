@@ -62,17 +62,17 @@ internal sealed class HiringFixture : IAsyncDisposable
         catch { client.Dispose(); throw; }
     }
 
-    /// <summary>Uses up every paid lesson as taught and confirmed, for scenarios that are not about attendance.</summary>
+    /// <summary>Uses up every paid lesson as completed, for scenarios that are not about attendance.</summary>
     public Task<int> SettleSessionsAsync() => WithDbAsync(db => db.Database.ExecuteSqlRawAsync(
         """
-        INSERT INTO hire_sessions (id, hire_request_id, sequence, date, start_time, end_time, status_code, taught_at, confirmed_at)
+        INSERT INTO hire_sessions (id, hire_request_id, sequence, date, start_time, end_time, status_code, attended_at, confirmed_at)
         SELECT gen_random_uuid(), p.hire_request_id, n, CURRENT_DATE + n, '18:00', '19:00', 'CONFIRMED', now(), now()
         FROM hire_payments p CROSS JOIN generate_series(1, p.billing_sessions) n WHERE p.status_code = 'PAID'
         """));
 
-    /// <summary>Adds lessons to the only request as already taught and attended.</summary>
+    /// <summary>Adds lessons to the only request as already completed.</summary>
     public Task<int> AddAttendedLessonsAsync(int count) => WithDbAsync(db => db.Database.ExecuteSqlAsync($"""
-        INSERT INTO hire_sessions (id, hire_request_id, sequence, date, start_time, end_time, status_code, taught_at, confirmed_at)
+        INSERT INTO hire_sessions (id, hire_request_id, sequence, date, start_time, end_time, status_code, attended_at, confirmed_at)
         SELECT gen_random_uuid(), r.id, last + n, CURRENT_DATE + last + n, '18:00', '19:00', 'CONFIRMED', now(), now()
         FROM hire_requests r CROSS JOIN generate_series(1, {count}) n
         CROSS JOIN (SELECT COALESCE(MAX(sequence), 0) AS last FROM hire_sessions) existing

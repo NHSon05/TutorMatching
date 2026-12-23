@@ -15,7 +15,6 @@ public sealed class TutorWorkspaceService(ApplicationDbContext db, IClock clock)
         var now = clock.UtcNow;
         var local = HireSession.VietnamNow(now);
         var today = DateOnly.FromDateTime(local);
-        var time = TimeOnly.FromDateTime(local);
 
         var profile = await db.TutorProfiles.AsNoTracking().SingleOrDefaultAsync(p => p.UserId == userId, cancellationToken);
         if (profile is null) return new TutorOverviewDto(0, 0, 0, 0, 0, false, []);
@@ -41,13 +40,13 @@ public sealed class TutorWorkspaceService(ApplicationDbContext db, IClock clock)
                 !db.DemandApplications.Any(a => a.TutorProfileId == profile.Id &&
                     a.DemandPostId == n.ExtractedDemandDetail.DemandPostId), cancellationToken),
             PaymentsToConfirm: await requests.CountAsync(r => r.PaymentStatusCode == "AWAITING_CONFIRMATION", cancellationToken),
-            SessionsToMark: await accepted.Where(r => r.IsLegacy || r.CourseId == null || r.Payments.Any(p => p.StatusCode == "PAID")).SelectMany(r => r.Sessions)
-                .CountAsync(s => s.StatusCode == "SCHEDULED" && (s.Date < today || (s.Date == today && s.EndTime <= time)), cancellationToken),
+            SessionsToComplete: await requests.Where(r => r.StatusCode == "ACCEPTED" || r.StatusCode == "CANCELLED")
+                .SelectMany(r => r.Sessions).CountAsync(s => s.StatusCode == "ATTENDED", cancellationToken),
             HasBankAccount: profile.BankAccount is not null,
             TodaySessions: todaySessions.Select(x => new TodaySessionDto(x.Session.Id, x.Session.HireRequestId, x.FullName, x.Subject,
                 x.TeachingModeCode, x.Session.StartTime.ToString("HH:mm", CultureInfo.InvariantCulture),
                 x.Session.EndTime.ToString("HH:mm", CultureInfo.InvariantCulture),
-                x.Session.IsSettled(now) ? "CONFIRMED" : x.Session.StatusCode)).ToList());
+                x.Session.StatusCode)).ToList());
     }
 
     public async Task<TutorBankAccountDto?> BankAccountAsync(Guid userId, CancellationToken cancellationToken)

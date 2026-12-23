@@ -164,7 +164,7 @@ describe("PaymentCheckoutDialog & HireRequestDetail payment gate", () => {
       date: "2026-11-17",
       startTime: "18:00",
       endTime: "19:30",
-      canMarkTaught: false,
+      canComplete: false,
       canConfirm: false,
       canRemove: false,
     };
@@ -173,45 +173,65 @@ describe("PaymentCheckoutDialog & HireRequestDetail payment gate", () => {
       allowedActions: ["cancel", "addSession"],
       paymentStatus: "PAID",
       paidSessions: 5,
-      finalAgreement: { terms: acceptedUnpaidDetail.initialTerms, acceptedAt: "2026-11-08T17:30:00Z", acceptedBy: "tutor-1" },
+      finalAgreement: {
+        terms: acceptedUnpaidDetail.initialTerms,
+        acceptedAt: "2026-11-08T17:30:00Z",
+        acceptedBy: "tutor-1",
+      },
       latestPayment: { ...samplePayment, status: "PAID" },
       sessions: [
         { ...base, id: "s1", sequence: 1, status: "CONFIRMED" },
-        { ...base, id: "s2", sequence: 2, status: "TAUGHT", canConfirm: true },
+        {
+          ...base,
+          id: "s2",
+          sequence: 2,
+          status: "SCHEDULED",
+          canConfirm: true,
+        },
         {
           ...base,
           id: "s3",
           sequence: 3,
+          status: "ATTENDED",
+          canComplete: true,
+        },
+        {
+          ...base,
+          id: "s4",
+          sequence: 4,
           status: "SCHEDULED",
-          canMarkTaught: true,
           canRemove: true,
         },
-        { ...base, id: "s4", sequence: 4, status: "SCHEDULED" },
       ],
     };
     const { rerender } = render(
       <HireRequestDetail detail={paid} onTrack={onTrack} />
     );
-    expect(screen.getByText(/1 đã học \/ 5 đã thanh toán/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/1 hoàn thành \/ 5 đã thanh toán/)
+    ).toBeInTheDocument();
     expect(screen.getByText(/ít nhất một buổi đã học/)).toBeInTheDocument();
     fireEvent.click(
-      screen.getByRole("button", { name: "Báo chưa học buổi 2" })
+      screen.getByRole("button", { name: "Điểm danh buổi 2" })
     );
     fireEvent.click(
-      screen.getByRole("button", { name: "Xác nhận kết thúc buổi 3" })
+      screen.getByRole("button", { name: "Xác nhận hoàn thành buổi 3" })
     );
-    fireEvent.click(screen.getByRole("button", { name: "Xóa buổi 3" }));
+    fireEvent.click(screen.getByRole("button", { name: "Xóa buổi 4" }));
     // Accepted just after midnight in Vietnam: that day is allowed although the agreed start is later.
-    expect(screen.getByLabelText("Ngày học")).toHaveAttribute("min", "2026-11-09");
+    expect(screen.getByLabelText("Ngày học")).toHaveAttribute(
+      "min",
+      "2026-11-09"
+    );
     fireEvent.change(screen.getByLabelText("Ngày học"), {
       target: { value: "2026-12-01" },
     });
     expect(screen.getByLabelText("Giờ bắt đầu")).toHaveValue("18:00");
     fireEvent.submit(screen.getByRole("form", { name: "Tạo buổi học" }));
     expect(onTrack.mock.calls.map(([action]) => action)).toEqual([
-      { kind: "confirmSession", sessionId: "s2", attended: false },
-      { kind: "markTaught", sessionId: "s3" },
-      { kind: "removeSession", sessionId: "s3" },
+      { kind: "confirmSession", sessionId: "s2" },
+      { kind: "completeSession", sessionId: "s3" },
+      { kind: "removeSession", sessionId: "s4" },
       { kind: "addSession", date: "2026-12-01", startTime: "18:00" },
     ]);
 
@@ -241,13 +261,11 @@ describe("PaymentCheckoutDialog & HireRequestDetail payment gate", () => {
       unpaidLessons: 3,
       allowedActions: ["cancel", "addSession", "issueBill"],
     };
-    const onInitiatePayment = vi
-      .fn()
-      .mockResolvedValue({
-        ...samplePayment,
-        billingSessions: 3,
-        amountVnd: 450000,
-      });
+    const onInitiatePayment = vi.fn().mockResolvedValue({
+      ...samplePayment,
+      billingSessions: 3,
+      amountVnd: 450000,
+    });
     const { rerender } = render(
       <HireRequestDetail
         detail={perLesson}
@@ -270,7 +288,33 @@ describe("PaymentCheckoutDialog & HireRequestDetail payment gate", () => {
       screen.queryByRole("button", { name: "Tôi đã chuyển khoản" })
     ).not.toBeInTheDocument();
 
-    // Nothing attended yet: nothing is owed, so no "unpaid" badge and no code to create.
+    // Two of the three lessons are on an unanswered code: a new one adds the third.
+    const open = { ...samplePayment, billingSessions: 2 };
+    rerender(
+      <HireRequestDetail
+        detail={{ ...perLesson, paymentStatus: "PENDING", latestPayment: open }}
+      />
+    );
+    expect(
+      screen.getByRole("button", {
+        name: "Tạo lại mã, cộng dồn (3 buổi · 450.000 đ)",
+      })
+    ).toBeInTheDocument();
+    rerender(
+      <HireRequestDetail
+        detail={{
+          ...perLesson,
+          unpaidLessons: 2,
+          paymentStatus: "PENDING",
+          latestPayment: open,
+        }}
+      />
+    );
+    expect(
+      screen.getByRole("button", { name: "Xem mã thanh toán" })
+    ).toBeInTheDocument();
+
+    // Nothing completed yet: nothing is owed, so no "unpaid" badge and no code to create.
     rerender(
       <HireRequestDetail
         detail={{

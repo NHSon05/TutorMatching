@@ -25,14 +25,19 @@ public sealed class HireSessionTests
         return request;
     }
 
-    /// <summary>Teaches and attends the next lesson; returns the moment it was settled.</summary>
-    private static DateTimeOffset Attend(HireRequest request)
+    /// <summary>Creates and completes the next lesson; returns the moment it was completed.</summary>
+    private static DateTimeOffset Teach(HireRequest request)
     {
         request.AddSession(Tutor, Tutor, new DateOnly(2026, 11, 4).AddDays(request.Sessions.Count), new TimeOnly(18, 0), Now);
         var lesson = request.Sessions.Last();
-        request.MarkTaught(lesson.Id, Tutor, Tutor, Vietnam(lesson));
-        request.ConfirmSession(lesson.Id, Learner, true, Vietnam(lesson));
+        Settle(request, lesson);
         return Vietnam(lesson);
+    }
+
+    private static void Settle(HireRequest request, HireSession lesson)
+    {
+        request.ConfirmSession(lesson.Id, Learner, Vietnam(lesson));
+        request.CompleteSession(lesson.Id, Tutor, Tutor, Vietnam(lesson));
     }
 
     private static HireRequest PaidRequest()
@@ -89,7 +94,7 @@ public sealed class HireSessionTests
         }
 
         Assert.Equal("nothing_to_bill", Code(() => Bill(Now)));
-        var at = Attend(request); // No payment is needed to teach.
+        var at = Teach(request); // No payment is needed to teach.
         Assert.False(request.CanPay(Learner));
         Assert.Equal("bill_not_issued", Code(() => request.InitiatePayment(Learner, Guid.NewGuid(), Bank, at)));
         Assert.Equal("forbidden", Code(() => request.IssueBill(Learner, Tutor, Guid.NewGuid(), Bank, at)));
@@ -97,97 +102,81 @@ public sealed class HireSessionTests
         var one = Bill(at);
         Assert.Equal((1, 150_000, Learner), (one.BillingSessions, one.AmountVnd, one.PayerUserId));
 
-        // A lesson attended while a bill is open goes on the next one.
-        at = Attend(request);
-        Assert.Equal("payment_unresolved", Code(() => Bill(at)));
+        // Teaching goes on while a bill is open; the lesson goes on the next one.
+        at = Teach(request);
         Pay(one, at);
-        Assert.Equal(1, request.UnpaidLessons(at));
+        Assert.Equal(1, request.UnpaidLessons);
 
-        Attend(request);
-        at = Attend(request);
+        // Unless the tutor bills again before being paid: the new bill adds up and replaces the old one.
+        var ignored = Bill(at);
+
+        Teach(request);
+        at = Teach(request);
         var several = Bill(at);
         Assert.Equal((3, 450_000), (several.BillingSessions, several.AmountVnd));
         Assert.EndsWith(" L2", several.TransferReference);
-        Pay(several, at);
+        Assert.Equal("CANCELLED", ignored.StatusCode);
+        Assert.Equal("state_conflict", Code(() => request.ReportTransfer(ignored, Learner, at)));
+        request.ReportTransfer(several, Learner, at);
+        Assert.Equal("payment_unresolved", Code(() => Bill(at)));
+        request.ResolveTransfer(several, Tutor, Tutor, true, at);
         request.Complete(Learner, Tutor, true, null, at);
         Assert.Equal(("COMPLETED", "PAID", null), (request.StatusCode, request.PaymentStatusCode, request.RefundAmountVnd));
     }
 
     [Fact]
-    public void ALessonIsBilledOnlyOnceAttendedOrLeftUnanswered()
+    public void TheLearnerConfirmsThenTheTutorCompletesAndOnlyThenItIsBilled()
     {
         var request = Accepted(course: false);
         request.AddSession(Tutor, Tutor, new DateOnly(2026, 11, 4), new TimeOnly(18, 0), Now);
         var lesson = request.Sessions.Single();
-        request.MarkTaught(lesson.Id, Tutor, Tutor, Vietnam(lesson));
-        Assert.Equal("nothing_to_bill", Code(() => request.ConfirmCashPayment(Tutor, Tutor, Vietnam(lesson))));
-        Assert.Equal(1, request.ConfirmCashPayment(Tutor, Tutor, Vietnam(lesson).AddDays(3)).Payment.BillingSessions);
+        var at = Vietnam(lesson);
+        Assert.Equal("session_not_attended", Code(() => request.CompleteSession(lesson.Id, Tutor, Tutor, at)));
+        Assert.Equal("forbidden", Code(() => request.ConfirmSession(lesson.Id, Tutor, at)));
+
+        // The learner need not wait for the lesson to start.
+        request.ConfirmSession(lesson.Id, Learner, Vietnam(lesson).AddDays(-1));
+        Assert.Equal("ATTENDED", lesson.StatusCode);
+        Assert.Equal("state_conflict", Code(() => request.ConfirmSession(lesson.Id, Learner, at)));
+        Assert.Equal("state_conflict", Code(() => request.RemoveSession(lesson.Id, Tutor, Tutor, at)));
+        Assert.Equal("nothing_to_bill", Code(() => request.ConfirmCashPayment(Tutor, Tutor, at)));
+        Assert.Equal("sessions_incomplete", Code(() => request.Complete(Tutor, Tutor, true, null, at)));
+
+        Assert.Equal("forbidden", Code(() => request.CompleteSession(lesson.Id, Learner, Tutor, at)));
+        request.CompleteSession(lesson.Id, Tutor, Tutor, at);
+        Assert.Equal(("CONFIRMED", 1), (lesson.StatusCode, request.UnpaidLessons));
+        Assert.Equal(1, request.ConfirmCashPayment(Tutor, Tutor, at).Payment.BillingSessions);
     }
 
     [Fact]
     public void CancellingAPerLessonClassStillOwesTheLessonsAttended()
     {
         var request = Accepted(course: false, "BANK_TRANSFER");
-        request.AddSession(Tutor, Tutor, new DateOnly(2026, 11, 3).AddDays(1), new TimeOnly(18, 0), Now);
+        request.AddSession(Tutor, Tutor, new DateOnly(2026, 11, 4), new TimeOnly(18, 0), Now);
         var lesson = request.Sessions.Single();
-        Assert.Equal("session_unmarked", Code(() => request.Cancel(Learner, Tutor, true, "Đổi ý", Vietnam(lesson))));
-        request.MarkTaught(lesson.Id, Tutor, Tutor, Vietnam(lesson));
-        Assert.Equal("session_unconfirmed", Code(() => request.Cancel(Learner, Tutor, true, "Đổi ý", Vietnam(lesson))));
-        request.ConfirmSession(lesson.Id, Learner, true, Vietnam(lesson));
+        var at = Vietnam(lesson);
+        Assert.Equal("session_unconfirmed", Code(() => request.Cancel(Learner, Tutor, true, "Đổi ý", at)));
+        request.ConfirmSession(lesson.Id, Learner, at);
+        request.Cancel(Learner, Tutor, true, "Đổi ý", at);
 
-        request.Cancel(Learner, Tutor, true, "Đổi ý", Vietnam(lesson));
-        var bill = request.IssueBill(Tutor, Tutor, Guid.NewGuid(), Bank, Vietnam(lesson));
-        request.ReportTransfer(bill, Learner, Vietnam(lesson));
-        request.ResolveTransfer(bill, Tutor, Tutor, true, Vietnam(lesson));
-        Assert.Equal(("CANCELLED", "PAID", 0), (request.StatusCode, request.PaymentStatusCode, request.UnpaidLessons(Vietnam(lesson))));
+        // The tutor had not completed it yet; cancelling does not take that away.
+        request.CompleteSession(lesson.Id, Tutor, Tutor, at);
+        var bill = request.IssueBill(Tutor, Tutor, Guid.NewGuid(), Bank, at);
+        request.ReportTransfer(bill, Learner, at);
+        request.ResolveTransfer(bill, Tutor, Tutor, true, at);
+        Assert.Equal(("CANCELLED", "PAID", 0), (request.StatusCode, request.PaymentStatusCode, request.UnpaidLessons));
         Assert.Equal("state_conflict", Code(() => request.AddSession(Tutor, Tutor, new DateOnly(2026, 12, 1), new TimeOnly(18, 0), Now)));
     }
 
     [Fact]
-    public void TutorEndsALessonOnceItStartedAndLearnerConfirmsOrDisputes()
+    public void CancellingAPaidCourseOwesTheLessonsNotTaught()
     {
         var request = PaidRequest();
         var first = request.Sessions.First();
-        Assert.Equal("session_not_started", Code(() => request.MarkTaught(first.Id, Tutor, Tutor, Vietnam(first, -61))));
-        Assert.Equal("forbidden", Code(() => request.MarkTaught(first.Id, Learner, Tutor, Vietnam(first))));
-
-        request.MarkTaught(first.Id, Tutor, Tutor, Vietnam(first));
-        Assert.Equal("forbidden", Code(() => request.ConfirmSession(first.Id, Tutor, true, Vietnam(first))));
-        request.ConfirmSession(first.Id, Learner, attended: false, Vietnam(first, 5));
-        Assert.Equal(("SCHEDULED", null), (first.StatusCode, first.TaughtAt));
-
-        request.MarkTaught(first.Id, Tutor, Tutor, Vietnam(first, 10));
-        request.ConfirmSession(first.Id, Learner, attended: true, Vietnam(first, 15));
-        Assert.Equal("CONFIRMED", first.StatusCode);
-    }
-
-    [Fact]
-    public void UnpaidLessonsCannotBeMarkedAndSilenceConfirmsAfterThreeDays()
-    {
-        var request = PaidRequest();
-        var last = request.Sessions.Last();
         request.Payments.Single().StatusCode = "PENDING";
-        Assert.Equal("payment_required", Code(() => request.MarkTaught(last.Id, Tutor, Tutor, Vietnam(last))));
+        Assert.Equal("state_conflict", Code(() => request.ConfirmSession(first.Id, Learner, Vietnam(first))));
         request.Payments.Single().StatusCode = "PAID";
-
-        foreach (var session in request.Sessions) request.MarkTaught(session.Id, Tutor, Tutor, Vietnam(last));
-        Assert.True(request.HasUnfinishedSessions(Vietnam(last).AddDays(3).AddMinutes(-1)));
-        var settled = Vietnam(last).AddDays(3);
-        Assert.False(request.HasUnfinishedSessions(settled));
-        Assert.Equal("state_conflict", Code(() => request.ConfirmSession(last.Id, Learner, false, settled)));
-        request.Complete(Tutor, Tutor, true, null, settled);
-        Assert.Equal("COMPLETED", request.StatusCode);
-    }
-
-    [Fact]
-    public void CancellingAPaidPackageOwesTheLessonsNotTaught()
-    {
-        var request = PaidRequest();
-        var first = request.Sessions.First();
-        request.MarkTaught(first.Id, Tutor, Tutor, Vietnam(first));
-        Assert.Equal("session_unconfirmed", Code(() => request.Cancel(Tutor, Tutor, true, "Bận", Vietnam(first, 1))));
-        Assert.Equal("ACCEPTED", request.StatusCode);
-        request.ConfirmSession(first.Id, Learner, true, Vietnam(first, 2));
+        Settle(request, first);
 
         request.Cancel(Learner, Tutor, true, "Đổi lịch", Vietnam(first, 3));
         Assert.Equal(("CANCELLED", "REFUND_PENDING", 300_000), (request.StatusCode, request.PaymentStatusCode, request.RefundAmountVnd));
@@ -198,18 +187,18 @@ public sealed class HireSessionTests
     }
 
     [Fact]
-    public void LearnerCannotCancelAwayALessonTheTutorCanStillMark()
+    public void LearnerCannotCancelAwayALessonThatJustTookPlace()
     {
         var request = PaidRequest();
         var first = request.Sessions.First();
-        Assert.Equal("session_unmarked", Code(() => request.Cancel(Learner, Tutor, true, "Đổi ý", Vietnam(first))));
+        Assert.Equal("session_unconfirmed", Code(() => request.Cancel(Learner, Tutor, true, "Đổi ý", Vietnam(first))));
         Assert.Equal(("ACCEPTED", "PAID", null), (request.StatusCode, request.PaymentStatusCode, request.RefundAmountVnd));
 
-        // An absent tutor cannot hold the learner for longer than three days.
+        // A lesson that never took place cannot hold the learner for longer than three days.
         request.Cancel(Learner, Tutor, true, "Đổi ý", Vietnam(first).AddDays(3));
         Assert.Equal(("CANCELLED", 450_000), (request.StatusCode, request.RefundAmountVnd));
 
-        // The tutor may cancel at once: an unmarked lesson only costs them.
+        // The tutor may cancel at once: an unconfirmed lesson only costs them.
         var other = PaidRequest();
         other.Cancel(Tutor, Tutor, true, "Bận", Vietnam(other.Sessions.First()));
         Assert.Equal(450_000, other.RefundAmountVnd);

@@ -301,7 +301,7 @@ public sealed class HireDetail
     /// <summary>Taught first and billed by the tutor, instead of paying for a whole course up front.</summary>
     [JsonPropertyName("billsPerLesson"), JsonRequired, Required]
     public bool BillsPerLesson { get; init; }
-    /// <summary>Attended lessons of a per-lesson class not paid yet, including those on an open bill.</summary>
+    /// <summary>Completed lessons of a per-lesson class not paid yet, including those on an open bill.</summary>
     [JsonPropertyName("unpaidLessons"), JsonRequired, Required]
     public int UnpaidLessons { get; init; }
     [JsonPropertyName("refundAmountVnd"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -322,11 +322,10 @@ public sealed class HireSessionDto
     public string StartTime { get; init; } = null!;
     [JsonPropertyName("endTime"), JsonRequired, Required]
     public string EndTime { get; init; } = null!;
-    // Unanswered lessons are reported as CONFIRMED once the learner's 3 days are over.
-    [JsonPropertyName("status"), JsonRequired, Required, RegularExpression(@"^(SCHEDULED|TAUGHT|CONFIRMED)$")]
+    [JsonPropertyName("status"), JsonRequired, Required, RegularExpression(@"^(SCHEDULED|ATTENDED|CONFIRMED)$")]
     public string Status { get; init; } = null!;
-    [JsonPropertyName("canMarkTaught"), JsonRequired, Required]
-    public bool CanMarkTaught { get; init; }
+    [JsonPropertyName("canComplete"), JsonRequired, Required]
+    public bool CanComplete { get; init; }
     [JsonPropertyName("canConfirm"), JsonRequired, Required]
     public bool CanConfirm { get; init; }
     [JsonPropertyName("canRemove"), JsonRequired, Required]
@@ -348,13 +347,6 @@ public sealed class ResolveTransferCommand
 {
     [JsonPropertyName("received"), JsonRequired, Required]
     public bool Received { get; init; }
-}
-
-[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-public sealed class ConfirmHireSessionCommand
-{
-    [JsonPropertyName("attended"), JsonRequired, Required]
-    public bool Attended { get; init; }
 }
 
 [JsonNumberHandling(JsonNumberHandling.Strict)]

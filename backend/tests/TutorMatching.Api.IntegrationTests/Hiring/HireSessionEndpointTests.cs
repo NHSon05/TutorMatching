@@ -43,7 +43,7 @@ public sealed class HireSessionEndpointTests(PostgreSqlFixture postgres)
     }
 
     [Fact]
-    public async Task TutorCreatesAndEndsLessonsLearnerAttendsThenCancellationOwesTheRest()
+    public async Task TutorCreatesLearnerConfirmsTutorCompletesThenCancellationOwesTheRest()
     {
         await using var f = await HiringFixture.CreateAsync(postgres);
         var learner = await f.CreateClientAsync(f.Learner);
@@ -79,7 +79,6 @@ public sealed class HireSessionEndpointTests(PostgreSqlFixture postgres)
             Assert.Equal(HttpStatusCode.OK, removed.StatusCode);
         Assert.Equal(1, await f.WithDbAsync(db => db.HireSessions.CountAsync()));
         var first = $"{url}/sessions/{sessions[0]!["id"]}";
-        await Conflict("session_not_started", tutor, first + "/taught");
 
         // Land on the evening of the first lesson (19:00 in Vietnam is 12:00 UTC); old sign-ins have expired by then.
         f.Factory.Clock.Advance(new DateTimeOffset(lesson.ToDateTime(new TimeOnly(12, 0)), TimeSpan.Zero) - f.Factory.Clock.GetUtcNow());
@@ -88,23 +87,24 @@ public sealed class HireSessionEndpointTests(PostgreSqlFixture postgres)
         using var tutorLater = await f.CreateClientAsync(f.Tutor);
 
         var overview = (await tutorLater.GetFromJsonAsync<JsonObject>("/api/v1/tutor/overview"))!;
-        Assert.Equal((1, 1, 0), (overview["activeLearners"]!.GetValue<int>(), overview["sessionsToMark"]!.GetValue<int>(), overview["pendingRequests"]!.GetValue<int>()));
+        Assert.Equal((1, 0, 0), (overview["activeLearners"]!.GetValue<int>(), overview["sessionsToComplete"]!.GetValue<int>(), overview["pendingRequests"]!.GetValue<int>()));
         Assert.Equal("18:00", Assert.Single(overview["todaySessions"]!.AsArray())!["startTime"]!.GetValue<string>());
 
-        using (var asLearner = await Send(learnerLater, HttpMethod.Post, first + "/taught"))
+        using (var asLearner = await Send(learnerLater, HttpMethod.Post, first + "/completion"))
             Assert.Equal(HttpStatusCode.Forbidden, asLearner.StatusCode);
         using (var otherTutor = await f.CreateClientAsync(f.OtherTutor))
-        using (var foreign = await Send(otherTutor, HttpMethod.Post, first + "/taught"))
+        using (var foreign = await Send(otherTutor, HttpMethod.Post, first + "/completion"))
             Assert.Equal(HttpStatusCode.NotFound, foreign.StatusCode);
-        using (var missing = await Send(tutorLater, HttpMethod.Post, $"{url}/sessions/{Guid.NewGuid()}/taught"))
+        using (var missing = await Send(tutorLater, HttpMethod.Post, $"{url}/sessions/{Guid.NewGuid()}/completion"))
             Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
 
-        await Conflict("session_unmarked", learnerLater, url + "/cancel", await Close(learnerLater, url));
-        await Ok(tutorLater, first + "/taught");
-        await Conflict("session_unconfirmed", tutorLater, url + "/cancel", await Close(tutorLater, url));
-        await Ok(learnerLater, first + "/confirmation", new JsonObject { ["attended"] = false });
-        await Ok(tutorLater, first + "/taught");
-        await Ok(learnerLater, first + "/confirmation", new JsonObject { ["attended"] = true });
+        await Conflict("session_unconfirmed", learnerLater, url + "/cancel", await Close(learnerLater, url));
+        await Conflict("session_not_attended", tutorLater, first + "/completion");
+        using (var asTutor = await Send(tutorLater, HttpMethod.Post, first + "/confirmation"))
+            Assert.Equal(HttpStatusCode.Forbidden, asTutor.StatusCode);
+        await Ok(learnerLater, first + "/confirmation");
+        Assert.Equal(1, (await tutorLater.GetFromJsonAsync<JsonObject>("/api/v1/tutor/overview"))!["sessionsToComplete"]!.GetValue<int>());
+        await Ok(tutorLater, first + "/completion");
         await Ok(tutorLater, url + "/sessions", Lesson(1));
         await Conflict("sessions_incomplete", learnerLater, url + "/complete", await Close(learnerLater, url));
 

@@ -24,7 +24,7 @@ public sealed class HiringMigrationTests(PostgreSqlFixture postgres)
     }
 
     [Fact]
-    public async Task GeneratedLessonsAreRemovedButTaughtOnesStay()
+    public async Task GeneratedLessonsAreRemovedAndTaughtOnesFollowTheNewOrder()
     {
         await using var f = await HiringFixture.CreateAsync(postgres);
         using var learner = await f.CreateClientAsync(f.Learner);
@@ -34,13 +34,15 @@ public sealed class HiringMigrationTests(PostgreSqlFixture postgres)
         {
             await DatabaseMigrationRunner.MigrateAsync(db, "20261221180920_AddSessionsRefundsAndDemandApplications");
             var id = await db.HireRequests.Select(r => r.Id).SingleAsync();
-            foreach (var (status, sequence) in new[] { ("CONFIRMED", 1), ("TAUGHT", 2), ("SCHEDULED", 3) })
-                db.HireSessions.Add(new() { Id = Guid.NewGuid(), HireRequestId = id, Sequence = sequence, Date = new DateOnly(2026, 12, sequence),
-                    StartTime = new TimeOnly(18, 0), EndTime = new TimeOnly(19, 0), StatusCode = status,
-                    TaughtAt = status == "SCHEDULED" ? null : DateTimeOffset.UtcNow, ConfirmedAt = status == "CONFIRMED" ? DateTimeOffset.UtcNow : null });
-            await db.SaveChangesAsync();
+            // Old model: TAUGHT was the tutor's claim, accepted by three days of silence. Raw SQL, as the columns were renamed since.
+            await db.Database.ExecuteSqlAsync($"""
+                INSERT INTO hire_sessions (id, hire_request_id, sequence, date, start_time, end_time, status_code, taught_at, confirmed_at)
+                SELECT gen_random_uuid(), {id}, v.n, DATE '2026-12-01' + v.n, '18:00', '19:00', v.status, v.taught, v.confirmed
+                FROM (VALUES (1, 'CONFIRMED', now(), now()), (2, 'TAUGHT', now() - interval '4 days', NULL),
+                             (3, 'TAUGHT', now(), NULL), (4, 'SCHEDULED', NULL, NULL)) AS v(n, status, taught, confirmed)
+                """);
             await DatabaseMigrationRunner.MigrateAsync(db);
-            Assert.Equal(new[] { "CONFIRMED", "TAUGHT" }, await db.HireSessions.OrderBy(x => x.Sequence).Select(x => x.StatusCode).ToArrayAsync());
+            Assert.Equal(new[] { "CONFIRMED", "CONFIRMED", "SCHEDULED" }, await db.HireSessions.OrderBy(x => x.Sequence).Select(x => x.StatusCode).ToArrayAsync());
             return true;
         });
     }

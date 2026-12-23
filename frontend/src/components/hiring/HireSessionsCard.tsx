@@ -12,9 +12,9 @@ const sessionStatuses: Record<
   string,
   { label: string; variant: BadgeVariant }
 > = {
-  SCHEDULED: { label: "Chưa kết thúc", variant: "gray" },
-  TAUGHT: { label: "Chờ học viên điểm danh", variant: "warning" },
-  CONFIRMED: { label: "Đã học", variant: "success" },
+  SCHEDULED: { label: "Chờ học viên điểm danh", variant: "gray" },
+  ATTENDED: { label: "Chờ gia sư hoàn thành", variant: "warning" },
+  CONFIRMED: { label: "Hoàn thành", variant: "success" },
 };
 
 export function HireSessionsCard({
@@ -45,11 +45,11 @@ export function HireSessionsCard({
     <Card>
       <CardHeader>
         <CardTitle className="text-lg font-semibold">
-          Các buổi học ({settled} đã học / {paidSessions} đã thanh toán)
+          Các buổi học ({settled} hoàn thành / {paidSessions} đã thanh toán)
         </CardTitle>
         <p className="text-sm text-content-secondary">
-          Gia sư tạo buổi học và xác nhận khi buổi học kết thúc, sau đó học viên
-          điểm danh. Quá 3 ngày không phản hồi, buổi học được tính là đã học.
+          Gia sư tạo buổi học, học viên điểm danh, sau đó gia sư xác nhận hoàn
+          thành.
         </p>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -95,20 +95,20 @@ export function HireSessionsCard({
                     <Badge variant={status.variant}>{status.label}</Badge>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {session.canMarkTaught && (
+                    {session.canComplete && (
                       <Button
                         variant="brand"
                         size="small"
-                        aria-label={`Xác nhận kết thúc ${name}`}
+                        aria-label={`Xác nhận hoàn thành ${name}`}
                         disabled={isTracking}
                         onClick={() =>
                           onTrack?.({
-                            kind: "markTaught",
+                            kind: "completeSession",
                             sessionId: session.id,
                           })
                         }
                       >
-                        Xác nhận kết thúc
+                        Xác nhận hoàn thành
                       </Button>
                     )}
                     {session.canRemove && (
@@ -128,38 +128,20 @@ export function HireSessionsCard({
                       </Button>
                     )}
                     {session.canConfirm && (
-                      <>
-                        <Button
-                          variant="success"
-                          size="small"
-                          aria-label={`Điểm danh ${name}`}
-                          disabled={isTracking}
-                          onClick={() =>
-                            onTrack?.({
-                              kind: "confirmSession",
-                              sessionId: session.id,
-                              attended: true,
-                            })
-                          }
-                        >
-                          Điểm danh
-                        </Button>
-                        <Button
-                          variant="secondary"
-                          size="small"
-                          aria-label={`Báo chưa học ${name}`}
-                          disabled={isTracking}
-                          onClick={() =>
-                            onTrack?.({
-                              kind: "confirmSession",
-                              sessionId: session.id,
-                              attended: false,
-                            })
-                          }
-                        >
-                          Chưa học
-                        </Button>
-                      </>
+                      <Button
+                        variant="brand"
+                        size="small"
+                        aria-label={`Điểm danh ${name}`}
+                        disabled={isTracking}
+                        onClick={() =>
+                          onTrack?.({
+                            kind: "confirmSession",
+                            sessionId: session.id,
+                          })
+                        }
+                      >
+                        Điểm danh
+                      </Button>
                     )}
                   </div>
                 </li>

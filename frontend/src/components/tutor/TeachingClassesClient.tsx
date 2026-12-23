@@ -46,7 +46,7 @@ export function TeachingClassesClient() {
           {items.map((item, index) => {
             const detail = details[index]?.data;
             const sessions = detail?.sessions ?? [];
-            const toMark = sessions.filter((s) => s.canMarkTaught).length;
+            const toMark = sessions.filter((s) => s.canComplete).length;
             return (
               <li key={item.id}>
                 <Card className="flex h-full flex-col justify-between gap-4">
@@ -85,7 +85,7 @@ export function TeachingClassesClient() {
                           )}
                           {toMark > 0 && (
                             <Badge variant="warning">
-                              {`${toMark} buổi cần xác nhận kết thúc`}
+                              {`${toMark} buổi cần xác nhận hoàn thành`}
                             </Badge>
                           )}
                         </div>

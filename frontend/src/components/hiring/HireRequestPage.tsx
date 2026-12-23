@@ -44,7 +44,6 @@ const closingRules = new Set([
   "payment_unresolved",
   "payment_required",
   "session_unconfirmed",
-  "session_unmarked",
   "sessions_incomplete",
 ]);
 

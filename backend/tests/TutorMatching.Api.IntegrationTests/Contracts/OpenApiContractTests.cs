@@ -99,7 +99,7 @@ public sealed class OpenApiContractTests(PostgreSqlFixture fixture)
                     "POST /api/v1/hire-requests/{id}/payments/{paymentId}/receipt" or
                     "POST /api/v1/hire-requests/{id}/refund-confirmation" or
                     "POST /api/v1/hire-requests/{id}/sessions" or "DELETE /api/v1/hire-requests/{id}/sessions/{sessionId}" or
-                    "POST /api/v1/hire-requests/{id}/sessions/{sessionId}/taught" or
+                    "POST /api/v1/hire-requests/{id}/sessions/{sessionId}/completion" or
                     "POST /api/v1/hire-requests/{id}/sessions/{sessionId}/confirmation" or
                     "POST /api/v1/hire-requests/{id}/review" or "POST /api/v1/hire-requests/{id}/review/reply" ||
                 key is "GET /api/v1/conversations" or "GET /api/v1/conversations/{id}" or "GET /api/v1/conversations/{id}/messages" or

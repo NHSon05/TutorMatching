@@ -1016,6 +1016,10 @@ namespace TutorMatching.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<DateTimeOffset?>("AttendedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("attended_at");
+
                     b.Property<DateTimeOffset?>("ConfirmedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("confirmed_at");
@@ -1048,10 +1052,6 @@ namespace TutorMatching.Infrastructure.Persistence.Migrations
                         .HasDefaultValue("SCHEDULED")
                         .HasColumnName("status_code");
 
-                    b.Property<DateTimeOffset?>("TaughtAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("taught_at");
-
                     b.HasKey("Id")
                         .HasName("pk_hire_sessions");
 
@@ -1064,7 +1064,7 @@ namespace TutorMatching.Infrastructure.Persistence.Migrations
 
                     b.ToTable("hire_sessions", null, t =>
                         {
-                            t.HasCheckConstraint("ck_hire_session_status", "status_code IN ('SCHEDULED','TAUGHT','CONFIRMED') AND (status_code = 'SCHEDULED') = (taught_at IS NULL)");
+                            t.HasCheckConstraint("ck_hire_session_status", "status_code IN ('SCHEDULED','ATTENDED','CONFIRMED') AND (status_code = 'SCHEDULED') = (attended_at IS NULL)");
 
                             t.HasCheckConstraint("ck_hire_session_values", "sequence > 0 AND start_time < end_time");
                         });

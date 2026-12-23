@@ -52,7 +52,8 @@ public sealed class DevelopmentTutorSeedTests(PostgreSqlFixture fixture)
         Assert.Equal(1, detail.GetProperty("paidSessions").GetInt32());
         Assert.True(detail.GetProperty("unpaidLessons").GetInt32() > 0);
         Assert.Contains(sessions, s => s.GetProperty("status").GetString() == "CONFIRMED");
-        Assert.Single(sessions, s => s.GetProperty("canConfirm").GetBoolean());
+        Assert.Single(sessions, s => s.GetProperty("status").GetString() == "ATTENDED");
+        Assert.Contains(sessions, s => s.GetProperty("canConfirm").GetBoolean());
 
         // The tutor never saved matching settings, so the post must reach them through their profile.
         using var posted = await Demands.PublicTutorDemandMatchApiTests.PostWithCsrfAsync(client, "/api/v1/public/tutor-demands/match",
@@ -65,7 +66,7 @@ public sealed class DevelopmentTutorSeedTests(PostgreSqlFixture fixture)
         tutorLogin.EnsureSuccessStatusCode();
         var overview = await tutor.GetFromJsonAsync<JsonElement>("/api/v1/tutor/overview");
         Assert.Equal(1, overview.GetProperty("activeLearners").GetInt32());
-        Assert.Equal(1, overview.GetProperty("sessionsToMark").GetInt32());
+        Assert.Equal(1, overview.GetProperty("sessionsToComplete").GetInt32());
         Assert.Equal(1, overview.GetProperty("newOpportunities").GetInt32());
     }
 

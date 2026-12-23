@@ -119,11 +119,11 @@ public sealed class HireRequest
 
     public int PaidSessions => Payments.Where(p => p.StatusCode == "PAID").Sum(p => p.BillingSessions);
 
-    /// <summary>Attended lessons of a per-lesson class not paid yet, including those on an open bill.</summary>
-    public int UnpaidLessons(DateTimeOffset now) =>
-        BillsPerLesson ? Math.Max(0, Sessions.Count(s => s.IsSettled(now)) - PaidSessions) : 0;
+    /// <summary>Completed lessons of a per-lesson class not paid yet, including those on an open bill.</summary>
+    public int UnpaidLessons =>
+        BillsPerLesson ? Math.Max(0, Sessions.Count(s => s.StatusCode == "CONFIRMED") - PaidSessions) : 0;
 
-    // Attended lessons stay payable after the class is closed, so closing never writes off tuition.
+    // Completed lessons stay payable after the class is closed, so closing never writes off tuition.
     private bool AcceptsPayment => StatusCode == "ACCEPTED" || (BillsPerLesson && StatusCode is "CANCELLED" or "COMPLETED");
 
     // Later bills get their own reference so the tutor can tell the transfers apart.
@@ -139,9 +139,9 @@ public sealed class HireRequest
         (PaymentStatusCode == "PENDING" || (!BillsPerLesson && PaymentStatusCode == "UNPAID"));
 
     /// <summary>Also true while a bill is open, so the tutor can show its QR again.</summary>
-    public bool CanIssueBill(Guid actor, Guid tutor, DateTimeOffset now) =>
+    public bool CanIssueBill(Guid actor, Guid tutor) =>
         actor == tutor && BillsPerLesson && PaymentMethodCode == "BANK_TRANSFER" && AcceptsPayment &&
-        PaymentStatusCode != "AWAITING_CONFIRMATION" && UnpaidLessons(now) > 0;
+        PaymentStatusCode != "AWAITING_CONFIRMATION" && UnpaidLessons > 0;
 
     private int UnitPriceVnd
     {
@@ -152,10 +152,10 @@ public sealed class HireRequest
         }
     }
 
-    /// <summary>What a payment made now covers: every unpaid attended lesson, or the whole course.</summary>
-    public (int UnitPriceVnd, int BillingSessions, int AmountVnd) CalculateBilling(DateTimeOffset now, int? explicitCourseSessionCount = null)
+    /// <summary>What a payment made now covers: every unpaid completed lesson, or the whole course.</summary>
+    public (int UnitPriceVnd, int BillingSessions, int AmountVnd) CalculateBilling(int? explicitCourseSessionCount = null)
     {
-        var billingSessions = BillsPerLesson ? UnpaidLessons(now) : PackageSessionCount(explicitCourseSessionCount);
+        var billingSessions = BillsPerLesson ? UnpaidLessons : PackageSessionCount(explicitCourseSessionCount);
         return (UnitPriceVnd, billingSessions, checked(UnitPriceVnd * billingSessions));
     }
 
@@ -184,20 +184,27 @@ public sealed class HireRequest
         return OpenTransfer(idempotencyKey, bankAccount, now, explicitCourseSessionCount);
     }
 
-    /// <summary>The tutor bills every attended lesson not paid yet: right after one lesson, or once for several.</summary>
+    /// <summary>The tutor bills every completed lesson not paid yet: right after one lesson, or once for several.</summary>
     public HirePayment IssueBill(Guid actor, Guid tutor, Guid idempotencyKey, TutorBankAccount? bankAccount, DateTimeOffset now)
     {
         if (actor != tutor || !BillsPerLesson) throw new HireRuleException("forbidden");
         if (!AcceptsPayment || PaymentMethodCode != "BANK_TRANSFER") throw new HireRuleException("state_conflict");
-        if (PaymentStatusCode is "PENDING" or "AWAITING_CONFIRMATION") throw new HireRuleException("payment_unresolved");
-        if (UnpaidLessons(now) == 0) throw new HireRuleException("nothing_to_bill");
+        if (PaymentStatusCode == "AWAITING_CONFIRMATION") throw new HireRuleException("payment_unresolved");
+        if (UnpaidLessons == 0) throw new HireRuleException("nothing_to_bill");
+        if (bankAccount is null) throw new HireRuleException("tutor_bank_missing");
+        // Lessons completed since an unanswered bill add up: the new bill covers them all and replaces it.
+        foreach (var open in Payments.Where(p => p.StatusCode == "PENDING"))
+        {
+            open.StatusCode = "CANCELLED";
+            open.UpdatedAt = now.ToUniversalTime();
+        }
         return OpenTransfer(idempotencyKey, bankAccount, now, null);
     }
 
     private HirePayment OpenTransfer(Guid idempotencyKey, TutorBankAccount? bankAccount, DateTimeOffset now, int? explicitCourseSessionCount)
     {
         if (bankAccount is null) throw new HireRuleException("tutor_bank_missing");
-        var (unitPrice, billingSessions, amountVnd) = CalculateBilling(now, explicitCourseSessionCount);
+        var (unitPrice, billingSessions, amountVnd) = CalculateBilling(explicitCourseSessionCount);
         var utcNow = now.ToUniversalTime();
         var transferReference = NextTransferReference();
 
@@ -261,9 +268,9 @@ public sealed class HireRequest
         return Remark(actor, $"Gia sư đã nhận chuyển khoản {payment.BillingSessions} buổi ({payment.AmountVnd:N0} VND)", now);
     }
 
-    public bool CanConfirmCash(Guid actor, Guid tutor, DateTimeOffset now) =>
+    public bool CanConfirmCash(Guid actor, Guid tutor) =>
         actor == tutor && PaymentMethodCode == "CASH" && AcceptsPayment &&
-        (BillsPerLesson ? UnpaidLessons(now) > 0 : PaymentStatusCode != "PAID");
+        (BillsPerLesson ? UnpaidLessons > 0 : PaymentStatusCode != "PAID");
 
     /// <summary>The tutor received the fee in person, for the course or for every unpaid lesson: record a CASH receipt that is already paid.</summary>
     public (HirePayment Payment, RequestStatusHistory History) ConfirmCashPayment(
@@ -271,10 +278,10 @@ public sealed class HireRequest
     {
         if (actor != tutor) throw new HireRuleException("forbidden");
         if (!BillsPerLesson && PaymentStatusCode == "PAID") throw new HireRuleException("already_paid");
-        if (BillsPerLesson && UnpaidLessons(now) == 0) throw new HireRuleException("nothing_to_bill");
-        if (!CanConfirmCash(actor, tutor, now)) throw new HireRuleException("state_conflict");
+        if (BillsPerLesson && UnpaidLessons == 0) throw new HireRuleException("nothing_to_bill");
+        if (!CanConfirmCash(actor, tutor)) throw new HireRuleException("state_conflict");
 
-        var (unitPrice, billingSessions, amountVnd) = CalculateBilling(now, explicitCourseSessionCount);
+        var (unitPrice, billingSessions, amountVnd) = CalculateBilling(explicitCourseSessionCount);
         var utcNow = now.ToUniversalTime();
         var payment = new HirePayment
         {
@@ -337,34 +344,33 @@ public sealed class HireRequest
         UpdatedAt = now.ToUniversalTime();
     }
 
-    public bool CanMarkTaught(HireSession session, Guid actor, Guid tutor, DateTimeOffset now) =>
-        actor == tutor && StatusCode == "ACCEPTED" && !LacksCoursePayment &&
-        session.StatusCode == "SCHEDULED" && session.HasStarted(now);
+    public bool CanConfirmSession(HireSession session, Guid actor) =>
+        actor == RequesterUserId && StatusCode == "ACCEPTED" && !LacksCoursePayment &&
+        session.StatusCode == "SCHEDULED";
 
-    public void MarkTaught(Guid sessionId, Guid actor, Guid tutor, DateTimeOffset now)
-    {
-        if (actor != tutor) throw new HireRuleException("forbidden");
-        var session = Session(sessionId);
-        if (StatusCode == "ACCEPTED" && LacksCoursePayment) throw new HireRuleException("payment_required");
-        if (session.StatusCode == "SCHEDULED" && !session.HasStarted(now)) throw new HireRuleException("session_not_started");
-        if (!CanMarkTaught(session, actor, tutor, now)) throw new HireRuleException("state_conflict");
-        session.StatusCode = "TAUGHT";
-        session.TaughtAt = UpdatedAt = now.ToUniversalTime();
-    }
-
-    public bool CanConfirmSession(HireSession session, Guid actor, DateTimeOffset now) =>
-        actor == RequesterUserId && StatusCode == "ACCEPTED" && session.AwaitsLearner(now);
-
-    /// <summary>The learner agrees the lesson took place, or disputes it and returns it to SCHEDULED.</summary>
-    public void ConfirmSession(Guid sessionId, Guid actor, bool attended, DateTimeOffset now)
+    /// <summary>The learner confirms the lesson, at any time once it was created. Without this the tutor cannot complete or bill it.</summary>
+    public void ConfirmSession(Guid sessionId, Guid actor, DateTimeOffset now)
     {
         if (actor != RequesterUserId) throw new HireRuleException("forbidden");
         var session = Session(sessionId);
-        if (!CanConfirmSession(session, actor, now)) throw new HireRuleException("state_conflict");
-        UpdatedAt = now.ToUniversalTime();
-        session.StatusCode = attended ? "CONFIRMED" : "SCHEDULED";
-        session.ConfirmedAt = attended ? UpdatedAt : null;
-        if (!attended) session.TaughtAt = null;
+        if (!CanConfirmSession(session, actor)) throw new HireRuleException("state_conflict");
+        session.StatusCode = "ATTENDED";
+        session.AttendedAt = UpdatedAt = now.ToUniversalTime();
+    }
+
+    // Still possible after a cancellation, so an attended lesson can always be billed.
+    public bool CanCompleteSession(HireSession session, Guid actor, Guid tutor) =>
+        actor == tutor && StatusCode is "ACCEPTED" or "CANCELLED" && session.StatusCode == "ATTENDED";
+
+    /// <summary>The tutor completes a lesson the learner confirmed; from then on it can be billed.</summary>
+    public void CompleteSession(Guid sessionId, Guid actor, Guid tutor, DateTimeOffset now)
+    {
+        if (actor != tutor) throw new HireRuleException("forbidden");
+        var session = Session(sessionId);
+        if (session.StatusCode == "SCHEDULED") throw new HireRuleException("session_not_attended");
+        if (!CanCompleteSession(session, actor, tutor)) throw new HireRuleException("state_conflict");
+        session.StatusCode = "CONFIRMED";
+        session.ConfirmedAt = UpdatedAt = now.ToUniversalTime();
     }
 
     private HireSession Session(Guid id) =>
@@ -386,9 +392,9 @@ public sealed class HireRequest
     public bool CanComplete(Guid actor, Guid tutor) =>
         (actor == RequesterUserId || actor == tutor) && StatusCode == "ACCEPTED";
     private bool LacksCoursePayment => !BillsPerLesson && !IsLegacy && PaidSessions == 0;
-    public bool RequiresPaymentBeforeComplete(DateTimeOffset now) => LacksCoursePayment || UnpaidLessons(now) > 0;
+    public bool RequiresPaymentBeforeComplete => LacksCoursePayment || UnpaidLessons > 0;
     /// <summary>Completing needs at least one lesson, and none left open.</summary>
-    public bool HasUnfinishedSessions(DateTimeOffset now) => !IsLegacy && (Sessions.Count == 0 || Sessions.Any(s => !s.IsSettled(now)));
+    public bool HasUnfinishedSessions => !IsLegacy && (Sessions.Count == 0 || Sessions.Any(s => s.StatusCode != "CONFIRMED"));
 
     public RequestStatusHistory Cancel(Guid actor, Guid tutor, bool confirmed, string? reason, DateTimeOffset now)
     {
@@ -398,12 +404,10 @@ public sealed class HireRequest
         if (PaymentStatusCode == "AWAITING_CONFIRMATION") throw new HireRuleException("payment_unresolved");
         if (PaidSessions > 0 || (StatusCode == "ACCEPTED" && BillsPerLesson))
         {
-            // The amount owed either way depends on which lessons took place, so open claims are settled first (at most 3 days).
-            if (Sessions.Any(s => s.AwaitsLearner(now))) throw new HireRuleException("session_unconfirmed");
-            // Otherwise a learner could cancel right after a lesson and avoid its fee before the tutor marks it.
-            if (actor != tutor && Sessions.Any(s => s.AwaitsTutor(now))) throw new HireRuleException("session_unmarked");
+            // Otherwise a learner could cancel right after a lesson and avoid its fee.
+            if (actor != tutor && Sessions.Any(s => s.AwaitsLearner(now))) throw new HireRuleException("session_unconfirmed");
             // A bill from when these classes were paid in advance must not outlive the class.
-            if (PaymentStatusCode == "PENDING" && UnpaidLessons(now) == 0) PaymentStatusCode = "UNPAID";
+            if (PaymentStatusCode == "PENDING" && UnpaidLessons == 0) PaymentStatusCode = "UNPAID";
             OweUnusedLessons();
         }
         CancelReason = reason?.Trim();
@@ -414,9 +418,9 @@ public sealed class HireRequest
     {
         if (actor != RequesterUserId && actor != tutor) throw new HireRuleException("forbidden");
         if (!CanComplete(actor, tutor)) throw new HireRuleException("state_conflict");
-        if (RequiresPaymentBeforeComplete(now)) throw new HireRuleException("payment_required");
+        if (RequiresPaymentBeforeComplete) throw new HireRuleException("payment_required");
         if (PaymentStatusCode == "AWAITING_CONFIRMATION") throw new HireRuleException("payment_unresolved");
-        if (HasUnfinishedSessions(now)) throw new HireRuleException("sessions_incomplete");
+        if (HasUnfinishedSessions) throw new HireRuleException("sessions_incomplete");
         ValidateClosing(confirmed, reason, false);
         OweUnusedLessons();
         CompletedAt = now.ToUniversalTime();

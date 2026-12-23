@@ -89,7 +89,7 @@ describe("TutorDashboardClient - Conditional UI Rendering", () => {
       pendingRequests: 0,
       newOpportunities: 5,
       paymentsToConfirm: 2,
-      sessionsToMark: 0,
+      sessionsToComplete: 0,
       hasBankAccount: false,
       todaySessions: [
         {
@@ -124,7 +124,7 @@ describe("TutorDashboardClient - Conditional UI Rendering", () => {
     expect(
       screen.getByRole("link", { name: /cho 2 khoản học phí/ })
     ).toBeInTheDocument();
-    expect(screen.queryByText(/Xác nhận kết thúc/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Xác nhận hoàn thành/)).not.toBeInTheDocument();
     expect(screen.queryByText("Hoàng Nam")).not.toBeInTheDocument();
   });
 });

@@ -338,11 +338,11 @@ public sealed class DevelopmentDataSeeder(
                 request.AddSession(profile.UserId, profile.UserId, date, windows[0].StartTime, agreedAt);
 
         var ended = request.Sessions.Where(s => s.HasEnded(now)).OrderBy(s => s.Sequence).SkipLast(1).ToList();
-        foreach (var session in ended) request.MarkTaught(session.Id, profile.UserId, profile.UserId, now);
-        // The first attended lesson is paid in cash; later ones are left for the tutor to bill.
-        request.ConfirmSession(ended[0].Id, learner.Id, true, now);
+        foreach (var session in ended) request.ConfirmSession(session.Id, learner.Id, now);
+        // The latest one still waits for the tutor. The first completed lesson is paid in cash; later ones are left for the tutor to bill.
+        request.CompleteSession(ended[0].Id, profile.UserId, profile.UserId, now);
         events.Add(request.ConfirmCashPayment(profile.UserId, profile.UserId, now).History);
-        foreach (var session in ended.Skip(1).SkipLast(1)) request.ConfirmSession(session.Id, learner.Id, true, now);
+        foreach (var session in ended.Skip(1).SkipLast(1)) request.CompleteSession(session.Id, profile.UserId, profile.UserId, now);
         foreach (var entry in events)
         {
             entry.Sequence = request.NextEventSequence++;

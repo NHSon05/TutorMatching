@@ -173,8 +173,12 @@ export function HireRequestDetail({
   const unpaidVnd =
     unpaidLessons *
     (detail.finalAgreement?.terms ?? detail.currentTerms).priceVnd;
+  // Lessons completed after an unanswered code was created can be added to a new one.
+  const showsOpenBill =
+    detail.paymentStatus === "PENDING" &&
+    (detail.latestPayment?.billingSessions ?? 0) >= unpaidLessons;
   const unpaidText = `${unpaidLessons} buổi · ${formatVnd(unpaidVnd)}`;
-  // Per lesson, "unpaid" and "paid" only mean something once lessons were attended.
+  // Per lesson, "unpaid" and "paid" only mean something once lessons were completed.
   const paymentStatus =
     billsPerLesson &&
     unpaidLessons > 0 &&
@@ -202,7 +206,7 @@ export function HireRequestDetail({
         : unpaidLessons > 0
           ? `Cần thanh toán ${unpaidText} đã học trước khi hoàn tất.`
           : hasPaid || billsPerLesson
-            ? "Chỉ hoàn tất được khi có ít nhất một buổi đã học và không còn buổi nào chưa kết thúc hoặc chưa điểm danh."
+            ? "Chỉ hoàn tất được khi có ít nhất một buổi đã học và mọi buổi học đều đã hoàn thành."
             : isCash
               ? canConfirmCash
                 ? "Xác nhận đã nhận tiền mặt từ học viên trước khi hoàn tất."
@@ -393,9 +397,9 @@ export function HireRequestDetail({
                     isLoading={isInitiatingPayment}
                     disabled={isInitiatingPayment}
                   >
-                    {detail.paymentStatus === "PENDING"
+                    {showsOpenBill
                       ? "Xem mã thanh toán"
-                      : `Tạo mã thanh toán (${unpaidText})`}
+                      : `${detail.paymentStatus === "PENDING" ? "Tạo lại mã, cộng dồn" : "Tạo mã thanh toán"} (${unpaidText})`}
                   </Button>
                 )}
                 {canPay && (
@@ -499,7 +503,7 @@ export function HireRequestDetail({
                   </Button>
                 )}
               </div>
-              {(canIssueBill && detail.paymentStatus !== "PENDING") ||
+              {(canIssueBill && !showsOpenBill) ||
               (canConfirmCash && billsPerLesson) ? (
                 <p className="text-sm text-content-secondary text-end">
                   Thu ngay sau buổi học, hoặc để cộng dồn rồi thu một lần cho
