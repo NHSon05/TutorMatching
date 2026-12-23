@@ -109,12 +109,6 @@ export function ProfilePageClient() {
               khai. Chỉ bạn mới có thể cập nhật thông tin cá nhân tại đây.
             </p>
           </Card>
-          <Link
-            href="/"
-            className={`inline-flex text-base font-semibold ${accent}`}
-          >
-            ← Quay về tổng quan
-          </Link>
         </aside>
 
         <div className="min-w-0 space-y-6">

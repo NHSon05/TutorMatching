@@ -171,7 +171,7 @@ export function MatchedTutorsDialog({
               <Link href="/login" className="font-semibold text-brand">
                 Đăng nhập
               </Link>{" "}
-              bằng tài khoản học viên rồi tìm lại để gia sư thấy và ứng tuyển.
+              bằng tài khoản học viên rồi tìm lại để các gia sư phù hợp nhìn thấy.
             </>
           )}
         </p>
