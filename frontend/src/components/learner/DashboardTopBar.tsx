@@ -61,9 +61,7 @@ export function DashboardTopBar({
                 ? "Mở rộng thanh điều hướng"
                 : "Thu gọn thanh điều hướng"
             }
-            className={`p-2 rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-800 transition-colors ${
-              isCollapsed ? "mx-auto" : ""
-            }`}
+            className="p-2 rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-800 transition-colors"
           >
             <SidebarToggleIcon collapsed={isCollapsed} className="w-5 h-5" />
           </button>
