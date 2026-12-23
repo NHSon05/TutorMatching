@@ -2,10 +2,16 @@ import { screen } from "@testing-library/react";
 import { render } from "../query-wrapper";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { TutorDashboardClient } from "@/components/tutor/dashboard/TutorDashboardClient";
+import { getTutorOverview } from "@/lib/api/tutor-workspace";
 import { useSession } from "@/hooks/use-session";
 
 vi.mock("@/hooks/use-session", () => ({
   useSession: vi.fn(),
+}));
+
+vi.mock("@/lib/api/tutor-workspace", () => ({ getTutorOverview: vi.fn() }));
+vi.mock("@/components/tutor/TutorLiveMatchedPostsFeed", () => ({
+  TutorLiveMatchedPostsFeed: () => null,
 }));
 
 describe("TutorDashboardClient - Conditional UI Rendering", () => {
@@ -65,7 +71,7 @@ describe("TutorDashboardClient - Conditional UI Rendering", () => {
     expect(screen.queryByText("Toán 8 · Cầu Giấy")).not.toBeInTheDocument();
   });
 
-  it("renders ONLY Wireframe 2 (CompletedProfileDashboard) when tutor profile is APPROVED", () => {
+  it("shows real numbers, today's lessons and pending work for an APPROVED tutor", async () => {
     vi.mocked(useSession, { partial: true }).mockReturnValue({
       data: {
         id: "tutor-approved",
@@ -78,48 +84,47 @@ describe("TutorDashboardClient - Conditional UI Rendering", () => {
       isLoading: false,
       error: null,
     });
+    vi.mocked(getTutorOverview).mockResolvedValue({
+      activeLearners: 7,
+      pendingRequests: 0,
+      newOpportunities: 5,
+      paymentsToConfirm: 2,
+      sessionsToMark: 0,
+      hasBankAccount: false,
+      todaySessions: [
+        {
+          sessionId: "s1",
+          hireRequestId: "hire-1",
+          learnerName: "Bảo Ngọc",
+          subjectName: "Toán",
+          teachingMode: "ONLINE",
+          startTime: "18:00",
+          endTime: "19:30",
+          status: "SCHEDULED",
+        },
+      ],
+    });
 
     render(<TutorDashboardClient />);
 
-    // Header & Greeting của Wireframe 2
-    expect(screen.getByRole("heading", { name: "Tổng quan" })).toBeInTheDocument();
-    expect(screen.getByText("Chào Minh, hôm nay bạn có 2 buổi học")).toBeInTheDocument();
-
-    // 4 Metrics thực tế của Wireframe 2
-    expect(screen.getByText("12")).toBeInTheDocument();
-    expect(screen.getByText("2")).toBeInTheDocument();
-    expect(screen.getByText("8")).toBeInTheDocument();
-    expect(screen.getByText("3")).toBeInTheDocument();
-
-    // Lịch dạy hôm nay (Hoàng Nam & Minh Anh)
-    expect(screen.getByText("17:00–18:30")).toBeInTheDocument();
-    expect(screen.getByText("Hoàng Nam")).toBeInTheDocument();
-    expect(screen.getByText("Đã hoàn thành")).toBeInTheDocument();
-    expect(screen.getByText("19:00–20:30")).toBeInTheDocument();
-    expect(screen.getByText("Minh Anh")).toBeInTheDocument();
-    expect(screen.getByText("Sắp diễn ra · còn 15 phút")).toBeInTheDocument();
-
-    // Việc cần làm
-    expect(screen.getByText("Cập nhật tiến độ học của Minh Anh")).toBeInTheDocument();
-    expect(screen.getByText("Xác nhận lịch học thử với phụ huynh Bảo Ngọc")).toBeInTheDocument();
-
-    // Cơ hội phù hợp
-    expect(screen.getByText("Tìm gia sư Toán lớp 9")).toBeInTheDocument();
-    expect(screen.getByText("Tìm gia sư Vật lý lớp 10")).toBeInTheDocument();
-    expect(screen.getByText("Tìm gia sư Toán lớp 8")).toBeInTheDocument();
-
-    // Bảng liên hệ theo dõi
-    expect(screen.getByText("Toán 8 · Cầu Giấy")).toBeInTheDocument();
-    expect(screen.getByText("Toán 9 · Bảo Ngọc")).toBeInTheDocument();
-    expect(screen.getByText("Vật lý 10 · Thanh Xuân")).toBeInTheDocument();
-
-    // TUYỆT ĐỐI KHÔNG CÓ nội dung của Wireframe 1
-    expect(screen.queryByText("Chào Minh, bắt đầu hành trình dạy học của bạn.")).not.toBeInTheDocument();
-    expect(screen.queryByText("Chưa có lịch dạy")).not.toBeInTheDocument();
-    expect(screen.queryByText("Chưa có học sinh")).not.toBeInTheDocument();
-    expect(screen.queryByText("Chưa có liên hệ nào")).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("heading", { name: "Hoàn thiện hồ sơ để nhận cơ hội phù hợp" })
-    ).not.toBeInTheDocument();
+      await screen.findByText("Chào Minh, hôm nay bạn có 1 buổi học")
+    ).toBeInTheDocument();
+    expect(screen.getByText("7")).toBeInTheDocument();
+    expect(screen.getByText("5")).toBeInTheDocument();
+    expect(screen.getByText("18:00–19:30")).toBeInTheDocument();
+    expect(screen.getByText("Toán · Trực tuyến")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Xem buổi học" })).toHaveAttribute(
+      "href",
+      "/request/hire-1"
+    );
+    expect(
+      screen.getByRole("link", { name: /Khai báo tài khoản ngân hàng/ })
+    ).toHaveAttribute("href", "/profile#bank-account");
+    expect(
+      screen.getByRole("link", { name: /cho 2 khoản học phí/ })
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Điểm danh/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Hoàng Nam")).not.toBeInTheDocument();
   });
 });

@@ -15,6 +15,8 @@ import {
   useConfirmHirePayment,
   useSubmitHireReview,
   useReplyHireReview,
+  useTrackHireRequest,
+  type HireTrackingAction,
 } from "@/hooks/use-hire-requests";
 import { HireRequestDetail } from "@/components/hiring/HireRequestDetail";
 import { Button } from "@/components/ui/button";
@@ -54,6 +56,7 @@ function HireRequestPageContent({
   const confirmPaymentMutation = useConfirmHirePayment(id);
   const submitReviewMutation = useSubmitHireReview(id);
   const replyReviewMutation = useReplyHireReview(id);
+  const trackMutation = useTrackHireRequest(id);
 
   const [reasonDraft, setReasonDraft] = React.useState("");
   const [isConflict, setIsConflict] = React.useState(false);
@@ -78,6 +81,20 @@ function HireRequestPageContent({
       return;
     }
     setErrorMessage(err instanceof Error ? err.message : "Đã có lỗi xảy ra.");
+  };
+
+  // These steps carry no version, so a 409 explains a rule (no bank account,
+  // lesson not over yet) instead of a stale form.
+  const showProblem = (err: unknown) =>
+    setErrorMessage(err instanceof Error ? err.message : "Đã có lỗi xảy ra.");
+
+  const handleTrack = async (action: HireTrackingAction) => {
+    setErrorMessage(null);
+    try {
+      await trackMutation.mutateAsync(action);
+    } catch (e) {
+      showProblem(e);
+    }
   };
 
   const handleAccept = async () => {
@@ -148,7 +165,7 @@ function HireRequestPageContent({
       const key = createIdempotencyKey();
       return await initiatePaymentMutation.mutateAsync(key);
     } catch (e) {
-      extractError(e);
+      showProblem(e);
       return undefined;
     }
   };
@@ -160,7 +177,7 @@ function HireRequestPageContent({
     try {
       await confirmPaymentMutation.mutateAsync(paymentId);
     } catch (e) {
-      extractError(e);
+      showProblem(e);
     }
   };
 
@@ -242,6 +259,7 @@ function HireRequestPageContent({
         onInitiatePayment={handleInitiatePayment}
         onConfirmPayment={handleConfirmPayment}
         onConfirmCash={() => handleConfirmPayment(null)}
+        onTrack={(action) => void handleTrack(action)}
         onSubmitReview={handleSubmitReview}
         onReplyReview={handleReplyReview}
         onRefresh={handleRefresh}
@@ -251,6 +269,7 @@ function HireRequestPageContent({
         isCompleending={completeMutation.isPending}
         isInitiatingPayment={initiatePaymentMutation.isPending}
         isConfirmingPayment={confirmPaymentMutation.isPending}
+        isTracking={trackMutation.isPending}
         isSubmittingReview={submitReviewMutation.isPending}
         isReplyingReview={replyReviewMutation.isPending}
         errorMessage={errorMessage}

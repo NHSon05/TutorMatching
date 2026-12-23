@@ -11,7 +11,8 @@ public sealed record HireWriteTarget(Guid ActorId, Guid TutorProfileId, Guid Sub
 
 public sealed record HireOffering(Guid TutorUserId, int? ListedPriceVnd, ImmutableArray<string> Modes,
     ImmutableArray<WeeklyWindow> Availability, bool ValidLocation, string? ProvinceName, string? DistrictName,
-    int? CourseSessionCount = null, IReadOnlyList<WeeklyWindow>? BusyWindows = null)
+    int? CourseSessionCount = null, IReadOnlyList<WeeklyWindow>? BusyWindows = null,
+    TutorBankAccount? BankAccount = null)
 {
     // Windows already committed to other ACCEPTED requests, loaded under the tutor profile lock.
     public IReadOnlyList<WeeklyWindow> Busy => BusyWindows ?? [];

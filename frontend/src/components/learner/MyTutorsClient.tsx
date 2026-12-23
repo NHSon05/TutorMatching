@@ -28,6 +28,10 @@ const modeNames: Record<string, string> = {
 const paymentInfo: Record<string, { label: string; variant: BadgeVariant }> = {
   PAID: { label: "Đã thanh toán", variant: "success" },
   PENDING: { label: "Đang chờ thanh toán", variant: "warning" },
+  AWAITING_CONFIRMATION: {
+    label: "Chờ gia sư xác nhận đã nhận tiền",
+    variant: "warning",
+  },
   UNPAID: { label: "Chưa thanh toán", variant: "gray" },
 };
 

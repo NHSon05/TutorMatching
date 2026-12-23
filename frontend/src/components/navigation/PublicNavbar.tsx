@@ -148,13 +148,6 @@ export default function PublicNavbar() {
           >
             Nền tảng AI
           </Link>
-          <Link
-            href="#testimonials"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-sm font-medium text-content-secondary hover:text-brand-950 py-2 px-3 rounded-xl"
-          >
-            Đánh giá
-          </Link>
           <div className="pt-3 border-t border-border-default flex items-center gap-3">
             <Link
               href="/login"

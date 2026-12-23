@@ -2,7 +2,7 @@
 
 `AddVersionedOpenApi()` registers document `v1` using OpenAPI 3.1 and product version `1.0.0`.
 `/openapi/v1.json` is available only in Development and Testing. The document includes
-implemented routes under `/api/v1/`; the WeatherForecast template is excluded, not deleted.
+implemented routes under `/api/v1/`.
 Document naming does not rewrite HTTP routes: new endpoints must explicitly use `/api/v1/`.
 
 The document describes cookie and CSRF security schemes, a typed CSRF response, Problem

@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
 
-test("learner pays via VietQR sandbox, completes lesson, submits review, tutor replies, and public profile shows rating", async ({
+// Attendance, completion and review need lessons in the past, so they are covered by
+// HireSessionEndpointTests and HireReviewEndpointTests (backend) with a controlled clock.
+test("tutor confirms the transfer, completion waits for lessons, and cancelling records the refund", async ({
   page,
   context,
 }) => {
@@ -17,12 +19,17 @@ test("learner pays via VietQR sandbox, completes lesson, submits review, tutor r
     await route.continue({ url });
   });
 
+  async function login(email: string) {
+    await context.clearCookies();
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Mật khẩu", { exact: true }).fill(password!);
+    await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+    await expect(page).not.toHaveURL(/\/login/);
+  }
+
   // 1. Learner logs in and creates a hire request
-  await page.goto("/login");
-  await page.getByLabel("Email").fill("learner@example.test");
-  await page.getByLabel("Mật khẩu", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
-  await expect(page).not.toHaveURL(/\/login/);
+  await login("learner@example.test");
 
   await page.goto("/tutors");
   await page
@@ -50,92 +57,60 @@ test("learner pays via VietQR sandbox, completes lesson, submits review, tutor r
   ).toBeVisible();
   await hireDialog.getByRole("button", { name: "Đóng", exact: true }).click();
 
-  // 2. Tutor logs in and accepts the request
-  await context.clearCookies();
-  await page.goto("/login");
-  await page.getByLabel("Email").fill("tutor@example.test");
-  await page.getByLabel("Mật khẩu", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
-  await expect(page).not.toHaveURL(/\/login/);
+  // 2. Tutor declares the receiving bank account, then accepts the request
+  await login("tutor@example.test");
+  await page.goto("/profile");
+  await page.getByRole("button", { name: "Ngân hàng" }).click();
+  await page.getByRole("option", { name: "MBBank" }).click();
+  await page.getByLabel("Số tài khoản").fill("0123456789");
+  await page.getByLabel("Tên chủ tài khoản").fill("DISCOVERY TUTOR");
+  await page.getByRole("button", { name: "Lưu tài khoản" }).click();
+  await expect(page.getByText("Đã lưu tài khoản nhận học phí.")).toBeVisible();
 
   await page.goto("/request");
   await page.getByRole("link", { name: "Xem chi tiết →" }).first().click();
   await page.getByRole("button", { name: "Chấp nhận yêu cầu" }).click();
   await expect(
     page.getByRole("status", { name: "Trạng thái yêu cầu" })
-  ).toHaveText("Đã đồng ý");
+  ).toHaveText("Đã chấp nhận");
+  const lessons = page
+    .getByRole("list", { name: "Danh sách buổi học" })
+    .getByRole("listitem");
+  await expect(lessons.first()).toBeVisible();
 
-  // 3. Learner logs back in, pays via VietQR sandbox, completes request, and leaves review
-  await context.clearCookies();
-  await page.goto("/login");
-  await page.getByLabel("Email").fill("learner@example.test");
-  await page.getByLabel("Mật khẩu", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
-  await expect(page).not.toHaveURL(/\/login/);
-
+  // 3. Learner reports the transfer; that alone must not count as paid
+  await login("learner@example.test");
   await page.goto("/learner/requests");
   await page.getByRole("link", { name: "Xem chi tiết →" }).first().click();
-
-  // Complete button is disabled before payment
-  const completeBtn = page.getByRole("button", { name: "Hoàn tất việc học..." });
+  const completeBtn = page.getByRole("button", { name: "Hoàn tất", exact: true });
   await expect(completeBtn).toBeDisabled();
-
+  await page.getByRole("button", { name: "Thanh toán học phí" }).click();
   await page
-    .getByRole("button", { name: "Thanh toán học phí (VietQR)" })
-    .click();
-  const paymentDialog = page.getByRole("dialog");
-  await expect(
-    paymentDialog.getByText("Thanh toán học phí VietQR")
-  ).toBeVisible();
-  await paymentDialog
-    .getByRole("button", { name: /Xác nhận đã chuyển khoản \(Sandbox\)/i })
-    .click();
-
-  // Complete button is now enabled
-  await expect(completeBtn).toBeEnabled();
-  await completeBtn.click();
-
-  const closeDialog = page.getByRole("dialog");
-  await closeDialog
-    .getByRole("checkbox", {
-      name: /Tôi xác nhận việc học đã kết thúc hoàn tất/i,
-    })
-    .check();
-  await closeDialog
-    .getByRole("button", { name: "Xác nhận hoàn tất" })
+    .getByRole("dialog")
+    .getByRole("button", { name: "Tôi đã chuyển khoản" })
     .click();
   await expect(
-    page.getByRole("status", { name: "Trạng thái yêu cầu" })
-  ).toHaveText("Đã hoàn thành");
-
-  // Leave review
-  await page.getByRole("button", { name: "Đánh giá gia sư" }).click();
-  const reviewDialog = page.getByRole("dialog");
-  await reviewDialog.getByTestId("review-star-5").click();
-  await reviewDialog
-    .getByRole("textbox", { name: /Nhận xét chi tiết/i })
-    .fill("Gia sư dạy rất tận tâm và dễ hiểu!");
-  await reviewDialog.getByRole("button", { name: "Gửi đánh giá" }).click();
-
-  await expect(
-    page.getByText("Gia sư dạy rất tận tâm và dễ hiểu!")
+    page.getByText("Đã báo chuyển khoản. Đang chờ gia sư xác nhận đã nhận tiền.")
   ).toBeVisible();
 
-  // 4. Tutor replies to review
-  await context.clearCookies();
-  await page.goto("/login");
-  await page.getByLabel("Email").fill("tutor@example.test");
-  await page.getByLabel("Mật khẩu", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
-
+  // 4. Tutor confirms the money arrived; completion still waits for the lessons
+  await login("tutor@example.test");
   await page.goto("/request");
   await page.getByRole("link", { name: "Xem chi tiết →" }).first().click();
-  await page
-    .getByRole("textbox", { name: /Phản hồi đánh giá của học viên/i })
-    .fill("Cảm ơn bạn đã chăm chỉ trong khóa học!");
-  await page.getByRole("button", { name: "Gửi phản hồi" }).click();
+  await page.getByRole("button", { name: "Đã nhận được tiền" }).click();
+  await expect(page.getByText(/Đã thanh toán học phí/)).toBeVisible();
+  await expect(completeBtn).toBeDisabled();
 
-  await expect(
-    page.getByText("Cảm ơn bạn đã chăm chỉ trong khóa học!")
-  ).toBeVisible();
+  // 5. Learner cancels: every lesson is untaught, so the whole package is owed back
+  await login("learner@example.test");
+  await page.goto("/learner/requests");
+  await page.getByRole("link", { name: "Xem chi tiết →" }).first().click();
+  await page.getByRole("button", { name: "Hủy", exact: true }).click();
+  const closeDialog = page.getByRole("dialog");
+  await closeDialog.getByLabel(/Lý do hủy/).fill("Đổi lịch học");
+  await closeDialog.getByText(/Tôi xác nhận muốn hủy/).click();
+  await closeDialog.getByRole("button", { name: "Xác nhận hủy" }).click();
+  await expect(page.getByText(/Gia sư cần hoàn/)).toBeVisible();
+  await page.getByRole("button", { name: "Đã nhận tiền hoàn" }).click();
+  await expect(page.getByText(/Gia sư đã hoàn/)).toBeVisible();
 });

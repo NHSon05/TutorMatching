@@ -49,6 +49,11 @@ public sealed class TutorProfileConfiguration : IEntityTypeConfiguration<TutorPr
             )
             .HasColumnType("jsonb");
 
+        builder.Ignore(x => x.BankAccount);
+        builder.Property(x => x.BankCode).HasMaxLength(20);
+        builder.Property(x => x.BankAccountNumber).HasMaxLength(19);
+        builder.Property(x => x.BankAccountName).HasMaxLength(100);
+
         builder.Property(x => x.AvatarUrl).HasMaxLength(2048);
 
         builder.Property(x => x.HasCertifications).IsRequired();

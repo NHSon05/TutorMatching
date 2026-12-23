@@ -82,8 +82,8 @@ public sealed class HirePaymentEndpointTests(PostgreSqlFixture postgres)
         Assert.Equal(150000, payment["unitPriceVnd"]!.GetValue<int>());
         Assert.Equal(4, payment["billingSessions"]!.GetValue<int>());
         Assert.Equal(600000, payment["amountVnd"]!.GetValue<int>());
-        Assert.Equal("VIETQR_SANDBOX", payment["providerCode"]!.GetValue<string>());
-        Assert.Contains("https://img.vietqr.io/image/", payment["qrPayload"]!.GetValue<string>());
+        Assert.Equal("VIETQR", payment["providerCode"]!.GetValue<string>());
+        Assert.Contains("https://img.vietqr.io/image/VCB-0123456789-", payment["qrPayload"]!.GetValue<string>());
 
         // Idempotent replay with same Idempotency-Key returns same payment
         using var replayResp = await PostJsonWithCsrfAsync(
@@ -107,19 +107,33 @@ public sealed class HirePaymentEndpointTests(PostgreSqlFixture postgres)
         Assert.Equal(detailWhilePending!["version"]!.GetValue<string>(), retried["requestVersion"]!.GetValue<string>());
         Assert.Equal(1, await f.WithDbAsync(db => db.HirePayments.CountAsync()));
 
-        // Confirm sandbox payment
-        using var confirmResp = await PostJsonWithCsrfAsync(
+        // The learner reports the transfer; that alone never makes it paid.
+        using var reportResp = await PostJsonWithCsrfAsync(
             learner,
             $"/api/v1/hire-requests/{requestId}/payments/{paymentId}/confirm");
+        Assert.Equal(HttpStatusCode.OK, reportResp.StatusCode);
+        var reported = (await reportResp.Content.ReadFromJsonAsync<JsonObject>())!;
+        Assert.Equal("AWAITING_CONFIRMATION", reported["status"]!.GetValue<string>());
+        Assert.Null(reported["paidAt"]);
+        var tutorView = await tutor.GetFromJsonAsync<JsonObject>($"/api/v1/hire-requests/{requestId}");
+        Assert.Contains(tutorView!["allowedActions"]!.AsArray(), a => a!.GetValue<string>() == "confirmTransfer");
+
+        // Only the tutor may resolve it; "not received" reopens the checkout.
+        var receiptUrl = $"/api/v1/hire-requests/{requestId}/payments/{paymentId}/receipt";
+        using var learnerReceipt = await PostJsonWithCsrfAsync(learner, receiptUrl, new JsonObject { ["received"] = true });
+        Assert.Equal(HttpStatusCode.Forbidden, learnerReceipt.StatusCode);
+        using var deniedResp = await PostJsonWithCsrfAsync(tutor, receiptUrl, new JsonObject { ["received"] = false });
+        Assert.Equal("PENDING", (await deniedResp.Content.ReadFromJsonAsync<JsonObject>())!["status"]!.GetValue<string>());
+        using var againResp = await PostJsonWithCsrfAsync(learner, $"/api/v1/hire-requests/{requestId}/payments/{paymentId}/confirm");
+        Assert.Equal(HttpStatusCode.OK, againResp.StatusCode);
+        using var confirmResp = await PostJsonWithCsrfAsync(tutor, receiptUrl, new JsonObject { ["received"] = true });
         Assert.Equal(HttpStatusCode.OK, confirmResp.StatusCode);
         var confirmed = (await confirmResp.Content.ReadFromJsonAsync<JsonObject>())!;
         Assert.Equal("PAID", confirmed["status"]!.GetValue<string>());
         Assert.NotNull(confirmed["paidAt"]);
 
         // Confirming an already-paid payment again is rejected.
-        using var reconfirmResp = await PostJsonWithCsrfAsync(
-            learner,
-            $"/api/v1/hire-requests/{requestId}/payments/{paymentId}/confirm");
+        using var reconfirmResp = await PostJsonWithCsrfAsync(tutor, receiptUrl, new JsonObject { ["received"] = true });
         Assert.Equal(HttpStatusCode.Conflict, reconfirmResp.StatusCode);
 
         // Both learner and tutor can view payment details
@@ -129,6 +143,16 @@ public sealed class HirePaymentEndpointTests(PostgreSqlFixture postgres)
 
         var detailAfterPay = await learner.GetFromJsonAsync<JsonObject>($"/api/v1/hire-requests/{requestId}");
         Assert.Equal("PAID", detailAfterPay!["paymentStatus"]!.GetValue<string>());
+
+        // Paid but not taught: completion waits for every lesson.
+        var completeBody = new JsonObject
+        {
+            ["expectedVersion"] = detailAfterPay["version"]!.GetValue<string>(),
+            ["confirmed"] = true,
+        };
+        using var untaught = await PostJsonWithCsrfAsync(learner, $"/api/v1/hire-requests/{requestId}/complete", completeBody);
+        Assert.Equal("sessions_incomplete", (await untaught.Content.ReadFromJsonAsync<JsonObject>())!["code"]!.GetValue<string>());
+        await f.SettleSessionsAsync();
 
         // Complete hire request now succeeds
         using var completeResp = await PostJsonWithCsrfAsync(
@@ -147,7 +171,7 @@ public sealed class HirePaymentEndpointTests(PostgreSqlFixture postgres)
         await f.WithDbAsync(async db =>
         {
             Assert.True(await db.Notifications.AnyAsync(n =>
-                n.UserId == f.Tutor.Id && n.TypeCode == "HIRE_PAYMENT_COMPLETED"));
+                n.UserId == f.Learner.Id && n.TypeCode == "HIRE_PAYMENT_COMPLETED"));
             return true;
         });
     }
@@ -250,6 +274,7 @@ public sealed class HirePaymentEndpointTests(PostgreSqlFixture postgres)
         using var again = await PostJsonWithCsrfAsync(tutor, $"/api/v1/hire-requests/{requestId}/payments/cash-confirmation");
         Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
 
+        await f.SettleSessionsAsync();
         var paid = await learner.GetFromJsonAsync<JsonObject>($"/api/v1/hire-requests/{requestId}");
         Assert.Equal("PAID", paid!["paymentStatus"]!.GetValue<string>());
         Assert.Contains(paid["allowedActions"]!.AsArray(), a => a!.GetValue<string>() == "complete");

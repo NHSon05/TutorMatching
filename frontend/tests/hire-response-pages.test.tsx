@@ -21,6 +21,7 @@ vi.mock("@/hooks/use-hire-requests", () => ({
   useConfirmHirePayment: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useSubmitHireReview: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useReplyHireReview: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useTrackHireRequest: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
 const terms = { startDate: "2030-01-01", sessionsPerWeek: 1, durationMinutes: 60,

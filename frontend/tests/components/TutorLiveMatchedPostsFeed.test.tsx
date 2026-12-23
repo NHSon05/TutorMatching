@@ -1,5 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
+import { render } from "../query-wrapper";
+import { getTutorMatchedPosts } from "@/lib/api/tutor-demands";
 import { TutorLiveMatchedPostsFeed } from "@/components/tutor/TutorLiveMatchedPostsFeed";
 
 vi.mock("@/hooks/usePostMatchStream", () => ({
@@ -29,8 +31,35 @@ vi.mock("@/hooks/usePostMatchStream", () => ({
   }),
 }));
 
+vi.mock("@/hooks/use-session", () => ({
+  useSession: () => ({ data: { id: "tutor-1", role: "TUTOR" } }),
+}));
+vi.mock("@/lib/api/tutor-demands", () => ({
+  getTutorMatchedPosts: vi.fn(),
+}));
+
+const savedPost = {
+  notificationId: "saved-1",
+  demandPostId: "post-saved",
+  subjectName: "Vật lý",
+  gradeLevel: 10,
+  tuitionFeeVnd: 200000,
+  feePeriod: "PER_SESSION",
+  teachingMode: "ONLINE",
+  provinceName: "Hà Nội",
+  districtName: null,
+  rawAddress: null,
+  rawContent: "Tìm gia sư Vật lý lớp 10",
+  isLocationAmbiguous: false,
+  matchScore: 0.8,
+  createdAt: "2026-11-05T10:00:00Z",
+  isRead: false,
+  hasApplied: true,
+};
+
 describe("TutorLiveMatchedPostsFeed", () => {
   it("renders realtime connection status and matched demand cards", () => {
+    vi.mocked(getTutorMatchedPosts).mockResolvedValue({ items: [], totalCount: 0, page: 1, pageSize: 20 });
     render(<TutorLiveMatchedPostsFeed />);
 
     expect(screen.getByText(/đang nhận thông báo trực tuyến/i)).toBeInTheDocument();
@@ -41,5 +70,19 @@ describe("TutorLiveMatchedPostsFeed", () => {
         /cần tìm gia sư dạy toán lớp 9 ôn thi vào 10 tại quận cầu giấy/i
       )
     ).toBeInTheDocument();
+  });
+
+  it("adds earlier posts without an apply action", async () => {
+    vi.mocked(getTutorMatchedPosts).mockResolvedValue({
+      items: [savedPost],
+      totalCount: 1,
+      page: 1,
+      pageSize: 20,
+    });
+    render(<TutorLiveMatchedPostsFeed />);
+
+    expect(await screen.findByText("Vật lý • Lớp 10")).toBeInTheDocument();
+    expect(screen.getByText("Toán • Lớp 9")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Ứng tuyển/ })).not.toBeInTheDocument();
   });
 });

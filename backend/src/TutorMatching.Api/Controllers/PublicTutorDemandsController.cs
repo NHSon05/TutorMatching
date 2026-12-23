@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TutorMatching.Application.Abstractions;
 using TutorMatching.Application.Tutors;
+using TutorMatching.Domain.Users;
 
 namespace TutorMatching.Api.Controllers;
 
@@ -43,7 +44,7 @@ public sealed class PublicTutorDemandsController(
             var result = await handler.HandleAsync(
                 actorFingerprint,
                 request.QueryText,
-                requesterUserId,
+                currentUser.Role == AccountRole.LEARNER ? requesterUserId : null,
                 cancellationToken);
 
             return Ok(result);

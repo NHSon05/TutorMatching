@@ -1,3 +1,4 @@
+' Bản cũ. Hình hiện hành: seq_msg.svg
 @startuml
 skinparam defaultFontName Arial
 skinparam shadowing false

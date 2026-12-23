@@ -27,6 +27,47 @@ public sealed class DevelopmentTutorSeedTests(PostgreSqlFixture fixture)
         Assert.All(page.GetProperty("items").EnumerateArray(),item=>Assert.NotEmpty(item.GetProperty("subjects").EnumerateArray()));
     }
     [Fact]
+    public async Task SeedCreatesOneClassInProgressThatBothSidesCanContinue()
+    {
+        await using var factory = await fixture.CreateFactoryAsync();
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var seed = scope.ServiceProvider.GetRequiredService<DevelopmentDataSeeder>();
+            await seed.SeedAsync();
+            await seed.SeedAsync();
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            Assert.Equal(1, await db.HireRequests.CountAsync());
+        }
+
+        using var client = factory.CreateApiClient();
+        using var login = await Demands.PublicTutorDemandMatchApiTests.PostWithCsrfAsync(client, "/api/v1/auth/login",
+            new { email = DevelopmentDataSeeder.DemoLearnerEmail, password = "Password123!" });
+        login.EnsureSuccessStatusCode();
+        var list = await client.GetFromJsonAsync<JsonElement>("/api/v1/hire-requests");
+        var id = list.GetProperty("items")[0].GetProperty("id").GetGuid();
+        var detail = await client.GetFromJsonAsync<JsonElement>($"/api/v1/hire-requests/{id}");
+        Assert.Equal("PAID", detail.GetProperty("paymentStatus").GetString());
+        var sessions = detail.GetProperty("sessions").EnumerateArray().ToList();
+        Assert.Equal(8, sessions.Count);
+        Assert.Contains(sessions, s => s.GetProperty("status").GetString() == "CONFIRMED");
+        Assert.Single(sessions, s => s.GetProperty("canConfirm").GetBoolean());
+
+        // The tutor never saved matching settings, so the post must reach them through their profile.
+        using var posted = await Demands.PublicTutorDemandMatchApiTests.PostWithCsrfAsync(client, "/api/v1/public/tutor-demands/match",
+            new { queryText = "Cần tìm gia sư dạy Toán lớp 9 tại Quận Hai Bà Trưng Hà Nội, học phí 400k/buổi tuần 2 buổi" });
+        posted.EnsureSuccessStatusCode();
+
+        using var tutor = factory.CreateApiClient();
+        using var tutorLogin = await Demands.PublicTutorDemandMatchApiTests.PostWithCsrfAsync(tutor, "/api/v1/auth/login",
+            new { email = "tutor.hn.hust@tutormatch.vn", password = "Password123!" });
+        tutorLogin.EnsureSuccessStatusCode();
+        var overview = await tutor.GetFromJsonAsync<JsonElement>("/api/v1/tutor/overview");
+        Assert.Equal(1, overview.GetProperty("activeLearners").GetInt32());
+        Assert.Equal(1, overview.GetProperty("sessionsToMark").GetInt32());
+        Assert.Equal(1, overview.GetProperty("newOpportunities").GetInt32());
+    }
+
+    [Fact]
     public async Task MigrationDraftedDemoProfilesAreRepairedWithPartialLinksAndSeedRemainsIdempotent()
     {
         await using var factory = await fixture.CreateFactoryAsync();

@@ -1,3 +1,4 @@
+' Bản cũ. Hình hiện hành: act_login.svg
 @startuml
 skinparam defaultFontName Arial
 skinparam shadowing false

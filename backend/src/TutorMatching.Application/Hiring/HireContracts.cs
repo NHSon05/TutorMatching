@@ -293,6 +293,47 @@ public sealed class HireDetail
     public HirePaymentDto? LatestPayment { get; init; }
     [JsonPropertyName("review"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public HireReviewDto? Review { get; init; }
+    [JsonPropertyName("sessions"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public HireSessionDto[]? Sessions { get; init; }
+    [JsonPropertyName("refundAmountVnd"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? RefundAmountVnd { get; init; }
+}
+
+[JsonNumberHandling(JsonNumberHandling.Strict)]
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed class HireSessionDto
+{
+    [JsonPropertyName("id"), JsonRequired, Required]
+    public Guid Id { get; init; }
+    [JsonPropertyName("sequence"), JsonRequired, Required]
+    public int Sequence { get; init; }
+    [JsonPropertyName("date"), JsonRequired, Required]
+    public DateOnly Date { get; init; }
+    [JsonPropertyName("startTime"), JsonRequired, Required]
+    public string StartTime { get; init; } = null!;
+    [JsonPropertyName("endTime"), JsonRequired, Required]
+    public string EndTime { get; init; } = null!;
+    // Unanswered lessons are reported as CONFIRMED once the learner's 3 days are over.
+    [JsonPropertyName("status"), JsonRequired, Required, RegularExpression(@"^(SCHEDULED|TAUGHT|CONFIRMED)$")]
+    public string Status { get; init; } = null!;
+    [JsonPropertyName("canMarkTaught"), JsonRequired, Required]
+    public bool CanMarkTaught { get; init; }
+    [JsonPropertyName("canConfirm"), JsonRequired, Required]
+    public bool CanConfirm { get; init; }
+}
+
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed class ResolveTransferCommand
+{
+    [JsonPropertyName("received"), JsonRequired, Required]
+    public bool Received { get; init; }
+}
+
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed class ConfirmHireSessionCommand
+{
+    [JsonPropertyName("attended"), JsonRequired, Required]
+    public bool Attended { get; init; }
 }
 
 [JsonNumberHandling(JsonNumberHandling.Strict)]

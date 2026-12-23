@@ -244,6 +244,43 @@ namespace TutorMatching.Infrastructure.Persistence.Migrations
                     b.ToTable("articles", (string)null);
                 });
 
+            modelBuilder.Entity("TutorMatching.Domain.Content.DemandApplication", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("DemandPostId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("demand_post_id");
+
+                    b.Property<string>("Message")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("message");
+
+                    b.Property<Guid>("TutorProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tutor_profile_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_demand_applications");
+
+                    b.HasIndex("TutorProfileId")
+                        .HasDatabaseName("ix_demand_applications_tutor_profile_id");
+
+                    b.HasIndex("DemandPostId", "TutorProfileId")
+                        .IsUnique()
+                        .HasDatabaseName("uq_demand_applications_post_tutor");
+
+                    b.ToTable("demand_applications", (string)null);
+                });
+
             modelBuilder.Entity("TutorMatching.Domain.Content.DemandPost", b =>
                 {
                     b.Property<Guid>("Id")
@@ -659,7 +696,7 @@ namespace TutorMatching.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)")
-                        .HasDefaultValue("VIETQR_SANDBOX")
+                        .HasDefaultValue("VIETQR")
                         .HasColumnName("provider_code");
 
                     b.Property<string>("QrPayload")
@@ -706,7 +743,7 @@ namespace TutorMatching.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_hire_payment_amounts", "unit_price_vnd > 0 AND billing_sessions > 0 AND amount_vnd = unit_price_vnd * billing_sessions");
 
-                            t.HasCheckConstraint("ck_hire_payment_status", "status_code IN ('PENDING','PAID','FAILED','CANCELLED','REFUNDED')");
+                            t.HasCheckConstraint("ck_hire_payment_status", "status_code IN ('PENDING','AWAITING_CONFIRMATION','PAID','FAILED','CANCELLED','REFUNDED')");
                         });
                 });
 
@@ -817,6 +854,10 @@ namespace TutorMatching.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(32)")
                         .HasColumnName("province_code");
 
+                    b.Property<int?>("RefundAmountVnd")
+                        .HasColumnType("integer")
+                        .HasColumnName("refund_amount_vnd");
+
                     b.Property<Guid>("RequesterUserId")
                         .HasColumnType("uuid")
                         .HasColumnName("requester_user_id");
@@ -885,7 +926,7 @@ namespace TutorMatching.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_hire_request_mode", "teaching_mode_code IN ('ONLINE','OFFLINE','HYBRID')");
 
-                            t.HasCheckConstraint("ck_hire_request_payment_status", "payment_status_code IN ('UNPAID','PENDING','PAID','REFUNDED')");
+                            t.HasCheckConstraint("ck_hire_request_payment_status", "payment_status_code IN ('UNPAID','PENDING','AWAITING_CONFIRMATION','PAID','REFUND_PENDING','REFUNDED')");
 
                             t.HasCheckConstraint("ck_hire_request_snapshot", "initial_terms IS NOT NULL AND (is_legacy OR listed_price_vnd IS NOT NULL) AND (status_code NOT IN ('ACCEPTED','COMPLETED') OR final_agreement IS NOT NULL)");
 
@@ -966,6 +1007,66 @@ namespace TutorMatching.Infrastructure.Persistence.Migrations
                     b.ToTable("hire_reviews", null, t =>
                         {
                             t.HasCheckConstraint("ck_hire_review_rating", "rating BETWEEN 1 AND 5");
+                        });
+                });
+
+            modelBuilder.Entity("TutorMatching.Domain.Hiring.HireSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("ConfirmedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("confirmed_at");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date")
+                        .HasColumnName("date");
+
+                    b.Property<TimeOnly>("EndTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("end_time");
+
+                    b.Property<Guid>("HireRequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("hire_request_id");
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("integer")
+                        .HasColumnName("sequence");
+
+                    b.Property<TimeOnly>("StartTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("start_time");
+
+                    b.Property<string>("StatusCode")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasDefaultValue("SCHEDULED")
+                        .HasColumnName("status_code");
+
+                    b.Property<DateTimeOffset?>("TaughtAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("taught_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_hire_sessions");
+
+                    b.HasIndex("Date")
+                        .HasDatabaseName("ix_hire_sessions_date");
+
+                    b.HasIndex("HireRequestId", "Sequence")
+                        .IsUnique()
+                        .HasDatabaseName("ix_hire_sessions_hire_request_id_sequence");
+
+                    b.ToTable("hire_sessions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_hire_session_status", "status_code IN ('SCHEDULED','TAUGHT','CONFIRMED') AND (status_code = 'SCHEDULED') = (taught_at IS NULL)");
+
+                            t.HasCheckConstraint("ck_hire_session_values", "sequence > 0 AND start_time < end_time");
                         });
                 });
 
@@ -1718,6 +1819,21 @@ namespace TutorMatching.Infrastructure.Persistence.Migrations
                         .HasDefaultValue(0.00m)
                         .HasColumnName("average_rating");
 
+                    b.Property<string>("BankAccountName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("bank_account_name");
+
+                    b.Property<string>("BankAccountNumber")
+                        .HasMaxLength(19)
+                        .HasColumnType("character varying(19)")
+                        .HasColumnName("bank_account_number");
+
+                    b.Property<string>("BankCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("bank_code");
+
                     b.Property<string>("Bio")
                         .HasMaxLength(4000)
                         .HasColumnType("character varying(4000)")
@@ -2353,6 +2469,27 @@ namespace TutorMatching.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_articles_user_accounts_author_user_id");
                 });
 
+            modelBuilder.Entity("TutorMatching.Domain.Content.DemandApplication", b =>
+                {
+                    b.HasOne("TutorMatching.Domain.Content.DemandPost", "DemandPost")
+                        .WithMany()
+                        .HasForeignKey("DemandPostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_demand_applications_demand_posts_demand_post_id");
+
+                    b.HasOne("TutorMatching.Domain.Tutors.TutorProfile", "TutorProfile")
+                        .WithMany()
+                        .HasForeignKey("TutorProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_demand_applications_tutor_profiles_tutor_profile_id");
+
+                    b.Navigation("DemandPost");
+
+                    b.Navigation("TutorProfile");
+                });
+
             modelBuilder.Entity("TutorMatching.Domain.Content.DemandPost", b =>
                 {
                     b.HasOne("TutorMatching.Infrastructure.Persistence.ApplicationUser", null)
@@ -2529,6 +2666,18 @@ namespace TutorMatching.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_hire_reviews_tutor_profiles_tutor_profile_id");
+
+                    b.Navigation("HireRequest");
+                });
+
+            modelBuilder.Entity("TutorMatching.Domain.Hiring.HireSession", b =>
+                {
+                    b.HasOne("TutorMatching.Domain.Hiring.HireRequest", "HireRequest")
+                        .WithMany("Sessions")
+                        .HasForeignKey("HireRequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_hire_sessions_hire_requests_hire_request_id");
 
                     b.Navigation("HireRequest");
                 });
@@ -2892,6 +3041,8 @@ namespace TutorMatching.Infrastructure.Persistence.Migrations
                     b.Navigation("Review");
 
                     b.Navigation("Schedules");
+
+                    b.Navigation("Sessions");
 
                     b.Navigation("StatusHistories");
                 });

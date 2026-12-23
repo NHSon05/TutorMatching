@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { TextField } from "../ui";
 import type { DashboardTopBarProps, DashboardUser } from "./types";
 import { AccountMenu } from "../navigation/AccountMenu";
 import { NotificationBell } from "../notifications/NotificationBell";
@@ -26,7 +25,6 @@ export function DashboardTopBar({
   onToggleSidebar,
   sidebarCollapsed,
 }: DashboardTopBarProps) {
-  const [searchValue, setSearchValue] = React.useState("");
   const display = toUserDisplay(
     { fullName: user.name, avatarUrl: user.avatar },
     user.name
@@ -63,19 +61,10 @@ export function DashboardTopBar({
                 ? "Mở rộng thanh điều hướng"
                 : "Thu gọn thanh điều hướng"
             }
-            className={`p-2 rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-800 transition-colors ${
-              isCollapsed ? "mx-auto" : ""
-            }`}
+            className="p-2 rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-800 transition-colors"
           >
             <SidebarToggleIcon collapsed={isCollapsed} className="w-5 h-5" />
           </button>
-          <TextField
-            type="search"
-            value={searchValue}
-            onChange={(e) => setSearchValue(e.target.value)}
-            placeholder="Search projects"
-            width={360}
-          />
         </div>
       </div>
 

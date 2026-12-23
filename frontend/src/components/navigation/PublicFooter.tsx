@@ -42,10 +42,9 @@ const FOOTER_COLUMNS = [
   {
     title: "TÀI NGUYÊN & HỖ TRỢ",
     links: [
-      { label: "Câu chuyện thành công", href: "/#testimonials" },
       { label: "Hướng dẫn đặt lịch học thử", href: "/#workflow" },
       { label: "Câu hỏi thường gặp", href: "/#solutions" },
-      { label: "Trung tâm trợ giúp 24/7", href: "/login" },
+      { label: "Trung tâm trợ giúp", href: "/login" },
     ],
   },
   {
@@ -73,35 +72,11 @@ export default function PublicFooter() {
               </span>
             </Link>
             <p className="text-base text-content-secondary leading-relaxed">
-              Nền tảng trí tuệ nhân tạo kết nối gia sư 1-1 uy tín và học viên
-              chất lượng hàng đầu tại Việt Nam.
+              Nền tảng kết nối gia sư 1-1 với học viên, hỗ trợ tìm gia sư
+              bằng mô tả nhu cầu.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            {["Facebook", "LinkedIn"].map((social) => (
-              <Link
-                key={social}
-                href="/tutors"
-                className="inline-flex items-center gap-1.5 rounded-full bg-gray-900/5 hover:bg-gray-900/10 px-4 py-2 text-base font-bold text-brand-950 transition-colors"
-              >
-                <span>{social}</span>
-                <svg
-                  className="w-3.5 h-3.5 text-content-secondary"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M7 17L17 7M7 7h10v10"
-                  />
-                </svg>
-              </Link>
-            ))}
-          </div>
         </div>
 
         {/* 6-Column Directory Grid (Workday cmp-footer-redesign structure) */}

@@ -116,7 +116,21 @@ public sealed class PublicTutorDemandMatchApiTests(PostgreSqlFixture postgresFix
             await db.SaveChangesAsync();
         }
 
+        // Guests may search, but nothing is stored or sent to tutors.
+        using (var guest = factory.CreateApiClient())
+        using (var search = await PostWithCsrfAsync(guest, "/api/v1/public/tutor-demands/match",
+            new { queryText = "Cần tìm gia sư dạy Toán lớp 9 tại Quận Cầu Giấy, học phí 250k/buổi" }))
+        {
+            Assert.Equal(HttpStatusCode.OK, search.StatusCode);
+            using var body = JsonDocument.Parse(await search.Content.ReadAsStringAsync());
+            Assert.False(body.RootElement.GetProperty("isPosted").GetBoolean());
+            Assert.NotEmpty(body.RootElement.GetProperty("matchedTutors").EnumerateArray());
+            await using var scope = factory.Services.CreateAsyncScope();
+            Assert.False(await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().DemandPosts.AnyAsync());
+        }
+
         using var client = factory.CreateApiClient();
+        await Authentication.SessionEndpointTests.RegisterAndLogin(client);
         using var response = await PostWithCsrfAsync(
             client,
             "/api/v1/public/tutor-demands/match",
@@ -134,6 +148,7 @@ public sealed class PublicTutorDemandMatchApiTests(PostgreSqlFixture postgresFix
         var demandPostId = root.GetProperty("demandPostId").GetGuid();
         Assert.NotEqual(Guid.Empty, demandPostId);
         Assert.False(root.GetProperty("isDeduplicatedHit").GetBoolean());
+        Assert.True(root.GetProperty("isPosted").GetBoolean());
 
         var extracted = root.GetProperty("extractedCriteria");
         Assert.Equal(mathId, extracted.GetProperty("subjectId").GetGuid());

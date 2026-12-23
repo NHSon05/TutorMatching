@@ -62,6 +62,10 @@ internal sealed class HiringFixture : IAsyncDisposable
         catch { client.Dispose(); throw; }
     }
 
+    /// <summary>Marks every lesson as taught and confirmed, for scenarios that are not about attendance.</summary>
+    public Task<int> SettleSessionsAsync() => WithDbAsync(db => db.Database.ExecuteSqlRawAsync(
+        "UPDATE hire_sessions SET status_code = 'CONFIRMED', taught_at = now(), confirmed_at = now()"));
+
     /// <summary>Both independent connections are open before either action starts. Actions own transactions.</summary>
     public async Task<T[]> RaceAsync<T>(Func<ApplicationDbContext, CancellationToken, Task<T>> first,
         Func<ApplicationDbContext, CancellationToken, Task<T>> second, CancellationToken cancellationToken = default)
@@ -138,7 +142,8 @@ internal sealed class HiringFixture : IAsyncDisposable
                 Id = id, UserId = actor.Id, Status = TutorProfileStatus.APPROVED,
                 Subjects = ["Synthetic hiring subject"], TeachingModes = ["ONLINE", "OFFLINE", "HYBRID"],
                 ProvinceCode = ProvinceCode, DistrictCode = DistrictCode, SessionRateVnd = ListedPriceVnd,
-                SubmittedAt = now, ApprovedAt = now, CreatedAt = now, UpdatedAt = now
+                SubmittedAt = now, ApprovedAt = now, CreatedAt = now, UpdatedAt = now,
+                BankCode = "VCB", BankAccountNumber = "0123456789", BankAccountName = "SYNTHETIC TUTOR"
             });
             db.Add(new TutorSubject { TutorProfileId = id, SubjectId = SubjectId, CreatedAt = now });
             foreach (var day in new[] { 1, 3, 5 })

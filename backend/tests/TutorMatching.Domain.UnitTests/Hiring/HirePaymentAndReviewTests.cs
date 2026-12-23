@@ -88,19 +88,32 @@ public sealed class HirePaymentAndReviewTests
         Assert.True(request.CanPay(Learner));
         Assert.False(request.CanPay(TutorUser));
 
-        var payment = request.InitiatePayment(Learner, idempotencyKey, Now);
+        var payment = request.InitiatePayment(Learner, idempotencyKey, Bank, Now);
 
         Assert.Equal("PENDING", request.PaymentStatusCode);
         Assert.Equal("PENDING", payment.StatusCode);
         Assert.Equal(300_000, payment.UnitPriceVnd);
         Assert.Equal(8, payment.BillingSessions);
         Assert.Equal(2_400_000, payment.AmountVnd);
-        Assert.Equal("VIETQR_SANDBOX", payment.ProviderCode);
+        Assert.Equal("VIETQR", payment.ProviderCode);
         Assert.False(string.IsNullOrWhiteSpace(payment.TransferReference));
-        Assert.False(string.IsNullOrWhiteSpace(payment.QrPayload));
+        Assert.StartsWith("https://img.vietqr.io/image/VCB-0123456789-compact2.png?amount=2400000&", payment.QrPayload);
+
+        // The learner's word is not a receipt: only the tutor can turn the transfer into PAID.
+        request.ReportTransfer(payment, Learner, Now.AddMinutes(1));
+        Assert.Equal("AWAITING_CONFIRMATION", request.PaymentStatusCode);
+        Assert.Null(request.PaidAt);
+        Assert.Equal("forbidden", Assert.Throws<HireRuleException>(() =>
+            request.ResolveTransfer(payment, Learner, TutorUser, true, Now)).Code);
+        Assert.Equal("payment_unresolved", Assert.Throws<HireRuleException>(() =>
+            request.InitiatePayment(Learner, Guid.NewGuid(), Bank, Now)).Code);
+
+        request.ResolveTransfer(payment, TutorUser, TutorUser, received: false, Now.AddMinutes(2));
+        Assert.Equal("PENDING", request.PaymentStatusCode);
+        request.ReportTransfer(payment, Learner, Now.AddMinutes(3));
 
         var confirmTime = Now.AddMinutes(5);
-        var history = request.ConfirmPayment(payment, Learner, confirmTime);
+        var history = request.ResolveTransfer(payment, TutorUser, TutorUser, received: true, confirmTime);
 
         Assert.Equal("PAID", payment.StatusCode);
         Assert.Equal(confirmTime, payment.PaidAt);
@@ -112,14 +125,14 @@ public sealed class HirePaymentAndReviewTests
     }
 
     [Fact]
-    public void ConfirmPayment_SecondPendingPaymentAfterRequestPaid_ThrowsAlreadyPaid()
+    public void ReportTransfer_SecondPendingPaymentAfterRequestPaid_ThrowsAlreadyPaid()
     {
         var request = CreateAcceptedRequest();
-        var first = request.InitiatePayment(Learner, Guid.NewGuid(), Now);
-        var second = request.InitiatePayment(Learner, Guid.NewGuid(), Now);
-        request.ConfirmPayment(first, Learner, Now.AddMinutes(1));
+        var first = request.InitiatePayment(Learner, Guid.NewGuid(), Bank, Now);
+        var second = request.InitiatePayment(Learner, Guid.NewGuid(), Bank, Now);
+        Pay(request, first, Now.AddMinutes(1));
 
-        var ex = Assert.Throws<HireRuleException>(() => request.ConfirmPayment(second, Learner, Now.AddMinutes(2)));
+        var ex = Assert.Throws<HireRuleException>(() => request.ReportTransfer(second, Learner, Now.AddMinutes(2)));
 
         Assert.Equal("already_paid", ex.Code);
         Assert.Equal("PENDING", second.StatusCode);
@@ -129,13 +142,13 @@ public sealed class HirePaymentAndReviewTests
     [Theory]
     [InlineData("FAILED")]
     [InlineData("CANCELLED")]
-    public void ConfirmPayment_NonPendingPayment_ThrowsStateConflict(string paymentStatus)
+    public void ReportTransfer_NonPendingPayment_ThrowsStateConflict(string paymentStatus)
     {
         var request = CreateAcceptedRequest();
-        var payment = request.InitiatePayment(Learner, Guid.NewGuid(), Now);
+        var payment = request.InitiatePayment(Learner, Guid.NewGuid(), Bank, Now);
         payment.StatusCode = paymentStatus;
 
-        var ex = Assert.Throws<HireRuleException>(() => request.ConfirmPayment(payment, Learner, Now.AddMinutes(1)));
+        var ex = Assert.Throws<HireRuleException>(() => request.ReportTransfer(payment, Learner, Now.AddMinutes(1)));
 
         Assert.Equal("state_conflict", ex.Code);
         Assert.NotEqual("PAID", request.PaymentStatusCode);
@@ -159,11 +172,16 @@ public sealed class HirePaymentAndReviewTests
     }
 
     [Fact]
-    public void Complete_WhenPaymentIsPaid_TransitionsToCompleted()
+    public void Complete_WhenPaidAndEverySessionConfirmed_TransitionsToCompleted()
     {
         var request = CreateAcceptedRequest();
-        var payment = request.InitiatePayment(Learner, Guid.NewGuid(), Now.AddMinutes(-10));
-        request.ConfirmPayment(payment, Learner, Now.AddMinutes(-5));
+        var payment = request.InitiatePayment(Learner, Guid.NewGuid(), Bank, Now.AddMinutes(-10));
+        Pay(request, payment, Now.AddMinutes(-5));
+
+        Assert.Equal("sessions_incomplete", Assert.Throws<HireRuleException>(() =>
+            request.Complete(Learner, TutorUser, confirmed: true, reason: null, now: Now)).Code);
+        Assert.Equal("ACCEPTED", request.StatusCode);
+        FinishSessions(request);
 
         Assert.True(request.CanComplete(Learner, TutorUser));
         Assert.True(request.CanComplete(TutorUser, TutorUser));
@@ -293,11 +311,25 @@ public sealed class HirePaymentAndReviewTests
         Assert.Equal(0.00m, profile.AverageRating);
     }
 
+    private static readonly TutorBankAccount Bank = new("VCB", "0123456789", "SYNTHETIC TUTOR");
+
+    private static void Pay(HireRequest request, HirePayment payment, DateTimeOffset at)
+    {
+        request.ReportTransfer(payment, Learner, at);
+        request.ResolveTransfer(payment, TutorUser, TutorUser, received: true, at);
+    }
+
+    private static void FinishSessions(HireRequest request)
+    {
+        foreach (var session in request.Sessions) session.StatusCode = "CONFIRMED";
+    }
+
     private static HireRequest CreateCompletedPaidRequest()
     {
         var request = CreateAcceptedRequest();
-        var payment = request.InitiatePayment(Learner, Guid.NewGuid(), Now.AddHours(-1));
-        request.ConfirmPayment(payment, Learner, Now.AddMinutes(-30));
+        var payment = request.InitiatePayment(Learner, Guid.NewGuid(), Bank, Now.AddHours(-1));
+        Pay(request, payment, Now.AddMinutes(-30));
+        FinishSessions(request);
         request.Complete(Learner, TutorUser, confirmed: true, reason: "Hoàn thành", now: Now.AddMinutes(-10));
         return request;
     }

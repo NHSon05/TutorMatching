@@ -33,6 +33,7 @@ public sealed class ApplicationDbContext(
     public DbSet<HireCreateOperation> HireCreateOperations => Set<HireCreateOperation>();
     public DbSet<HireRequest> HireRequests => Set<HireRequest>();
     public DbSet<HirePayment> HirePayments => Set<HirePayment>();
+    public DbSet<HireSession> HireSessions => Set<HireSession>();
     public DbSet<HireReview> HireReviews => Set<HireReview>();
     public DbSet<RequestSchedule> RequestSchedules => Set<RequestSchedule>();
     public DbSet<Negotiation> Negotiations => Set<Negotiation>();
@@ -49,6 +50,7 @@ public sealed class ApplicationDbContext(
     public DbSet<ExtractedDemandDetail> ExtractedDemandDetails => Set<ExtractedDemandDetail>();
     public DbSet<TutorMatchingProfile> TutorMatchingProfiles => Set<TutorMatchingProfile>();
     public DbSet<PostMatchNotification> PostMatchNotifications => Set<PostMatchNotification>();
+    public DbSet<DemandApplication> DemandApplications => Set<DemandApplication>();
     public DbSet<RetentionCleanupLog> RetentionCleanupLogs => Set<RetentionCleanupLog>();
 
     protected override void OnModelCreating(ModelBuilder builder)
@@ -67,6 +69,7 @@ public sealed class ApplicationDbContext(
         builder.ApplyConfiguration(new TutorProfileReviewConfiguration());
         builder.ApplyConfiguration(new HireRequestConfiguration());
         builder.ApplyConfiguration(new HirePaymentConfiguration());
+        builder.ApplyConfiguration(new HireSessionConfiguration());
         builder.ApplyConfiguration(new HireReviewConfiguration());
         builder.ApplyConfiguration(new SavedTutorConfiguration());
         builder.ApplyConfiguration(new HireCreateOperationConfiguration());
@@ -84,6 +87,7 @@ public sealed class ApplicationDbContext(
         builder.ApplyConfiguration(new ExtractedDemandDetailConfiguration());
         builder.ApplyConfiguration(new TutorMatchingProfileConfiguration());
         builder.ApplyConfiguration(new PostMatchNotificationConfiguration());
+        builder.ApplyConfiguration(new DemandApplicationConfiguration());
         builder.ApplyConfiguration(new RetentionCleanupLogConfiguration());
         builder.Entity<TokenSession>(entity =>
         {
@@ -181,11 +185,12 @@ public sealed class ApplicationDbContext(
                 continue;
             }
 
-            // Review-driven rating aggregates are derived data, not tutor edits:
+            // Review-driven rating aggregates and the payout account are not edits of the reviewed profile:
             // leave the concurrency version and UpdatedAt untouched for them.
             if (entry.State == EntityState.Modified && entry.Properties
                     .Where(p => p.IsModified)
-                    .All(p => p.Metadata.Name is nameof(TutorProfile.AverageRating) or nameof(TutorProfile.ReviewCount)))
+                    .All(p => p.Metadata.Name is nameof(TutorProfile.AverageRating) or nameof(TutorProfile.ReviewCount) or
+                        nameof(TutorProfile.BankCode) or nameof(TutorProfile.BankAccountNumber) or nameof(TutorProfile.BankAccountName)))
             {
                 continue;
             }

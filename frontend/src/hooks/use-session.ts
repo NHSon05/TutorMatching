@@ -22,6 +22,9 @@ export function useSession() {
     // observers reuse the cached account instead of calling /users/me on every component mount.
     staleTime: 0,
     refetchOnMount: false,
+    // A failed check (e.g. 429) must not re-run when a guard mounts: SiteShell swaps guards on
+    // loading/error, so a retry on mount flips it back to loading and loops /users/me forever.
+    retryOnMount: false,
     retry: false,
   });
 }

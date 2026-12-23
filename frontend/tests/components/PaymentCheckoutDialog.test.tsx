@@ -10,7 +10,7 @@ const samplePayment: HirePaymentDto = {
   unitPriceVnd: 150000,
   billingSessions: 8,
   amountVnd: 1200000,
-  providerCode: "VIETQR_SANDBOX",
+  providerCode: "VIETQR",
   transferReference: "TM 1234ABCD",
   qrPayload: "https://img.vietqr.io/image/MB-0000123456789-compact2.png?amount=1200000&addInfo=TM%201234ABCD",
   status: "PENDING",
@@ -50,7 +50,7 @@ const acceptedUnpaidDetail: HireDetail = {
 };
 
 describe("PaymentCheckoutDialog & HireRequestDetail payment gate", () => {
-  it("renders VietQR details and triggers sandbox confirmation", async () => {
+  it("renders VietQR details and reports the transfer", async () => {
     const onConfirmPayment = vi.fn().mockResolvedValue(undefined);
     const onClose = vi.fn();
 
@@ -73,7 +73,7 @@ describe("PaymentCheckoutDialog & HireRequestDetail payment gate", () => {
     expect(screen.getByText("8 buổi")).toBeInTheDocument();
 
     const confirmBtn = screen.getByRole("button", {
-      name: /Xác nhận đã chuyển khoản \(Sandbox\)/i,
+      name: "Tôi đã chuyển khoản",
     });
     fireEvent.click(confirmBtn);
 
@@ -114,5 +114,88 @@ describe("PaymentCheckoutDialog & HireRequestDetail payment gate", () => {
     expect(
       await screen.findByText("Thanh toán học phí VietQR")
     ).toBeInTheDocument();
+  });
+
+  it("lets the tutor answer a reported transfer and hides the learner's button", () => {
+    const reported = { ...samplePayment, status: "AWAITING_CONFIRMATION" };
+    const onTrack = vi.fn();
+    render(
+      <HireRequestDetail
+        detail={{
+          ...acceptedUnpaidDetail,
+          allowedActions: ["confirmTransfer"],
+          paymentStatus: "AWAITING_CONFIRMATION",
+          latestPayment: reported,
+        }}
+        onTrack={onTrack}
+      />
+    );
+    expect(screen.getByText(/báo đã chuyển 1\.200\.000 đ/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Hoàn tất" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Đã nhận được tiền" }));
+    fireEvent.click(screen.getByRole("button", { name: "Chưa nhận được" }));
+    expect(onTrack.mock.calls.map(([action]) => action)).toEqual([
+      { kind: "resolveTransfer", paymentId: "pay-1", received: true },
+      { kind: "resolveTransfer", paymentId: "pay-1", received: false },
+    ]);
+
+    render(
+      <PaymentCheckoutDialog isOpen onClose={vi.fn()} payment={reported} onConfirmPayment={vi.fn()} />
+    );
+    expect(
+      screen.queryByRole("button", { name: "Tôi đã chuyển khoản" })
+    ).not.toBeInTheDocument();
+  });
+
+  it("tracks lessons, previews the refund and confirms it after cancelling", () => {
+    const onTrack = vi.fn();
+    const base = {
+      date: "2026-11-17",
+      startTime: "18:00",
+      endTime: "19:30",
+      canMarkTaught: false,
+      canConfirm: false,
+    };
+    const paid: HireDetail = {
+      ...acceptedUnpaidDetail,
+      allowedActions: ["cancel"],
+      paymentStatus: "PAID",
+      latestPayment: { ...samplePayment, status: "PAID" },
+      sessions: [
+        { ...base, id: "s1", sequence: 1, status: "CONFIRMED" },
+        { ...base, id: "s2", sequence: 2, status: "TAUGHT", canConfirm: true },
+        { ...base, id: "s3", sequence: 3, status: "SCHEDULED", canMarkTaught: true },
+        { ...base, id: "s4", sequence: 4, status: "SCHEDULED" },
+      ],
+    };
+    const { rerender } = render(
+      <HireRequestDetail detail={paid} onTrack={onTrack} />
+    );
+    expect(screen.getByText(/1\/4 đã xác nhận/)).toBeInTheDocument();
+    expect(screen.getByText(/tất cả buổi học đã dạy/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Báo chưa học buổi 2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Điểm danh buổi 3" }));
+    expect(onTrack.mock.calls.map(([action]) => action)).toEqual([
+      { kind: "confirmSession", sessionId: "s2", attended: false },
+      { kind: "markTaught", sessionId: "s3" },
+    ]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Hủy" }));
+    expect(screen.getByText(/cần hoàn 300\.000 đ/)).toBeInTheDocument();
+
+    rerender(
+      <HireRequestDetail
+        detail={{
+          ...paid,
+          status: "CANCELLED",
+          allowedActions: ["confirmRefund"],
+          paymentStatus: "REFUND_PENDING",
+          refundAmountVnd: 300000,
+        }}
+        onTrack={onTrack}
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Đã nhận tiền hoàn" }));
+    expect(onTrack).toHaveBeenLastCalledWith({ kind: "confirmRefund" });
   });
 });

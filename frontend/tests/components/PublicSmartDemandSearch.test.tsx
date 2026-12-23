@@ -16,6 +16,7 @@ describe("PublicSmartDemandSearch", () => {
     vi.mocked(tutorDemandsApi.submitPublicTutorDemand).mockResolvedValueOnce({
       demandPostId: "11111111-1111-1111-1111-111111111111",
       isDeduplicatedHit: false,
+      isPosted: false,
       extractedCriteria: {
         subjectId: "22222222-2222-2222-2222-222222222222",
         subjectName: "Toán",
@@ -76,12 +77,16 @@ describe("PublicSmartDemandSearch", () => {
     expect(screen.getByText("Lớp 9")).toBeInTheDocument();
     expect(screen.getByText("Nguyễn Minh Tuấn")).toBeInTheDocument();
     expect(screen.getByText("Đúng môn Toán")).toBeInTheDocument();
+    // A guest search is not published; the dialog says how to publish it.
+    expect(screen.getByText(/Nhu cầu này chưa được đăng/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Đăng nhập" })).toHaveAttribute("href", "/login");
   });
 
   it("shows location ambiguity warning when district could not be resolved", async () => {
     vi.mocked(tutorDemandsApi.submitPublicTutorDemand).mockResolvedValueOnce({
       demandPostId: "11111111-1111-1111-1111-111111111111",
       isDeduplicatedHit: false,
+      isPosted: true,
       extractedCriteria: {
         subjectId: "22222222-2222-2222-2222-222222222222",
         subjectName: "Hóa học",
@@ -117,6 +122,9 @@ describe("PublicSmartDemandSearch", () => {
 
     expect(
       await screen.findByText(/chưa xác định rõ quận\/huyện/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/chọn một gia sư trong danh sách/i)
     ).toBeInTheDocument();
   });
 });

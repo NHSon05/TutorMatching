@@ -74,15 +74,35 @@ export interface HirePaymentDto {
   providerCode: string;
   transferReference: string;
   qrPayload: string;
-  status: "PENDING" | "PAID" | "CANCELLED" | string;
+  status: "PENDING" | "AWAITING_CONFIRMATION" | "PAID" | "CANCELLED" | string;
   paidAt?: string | null;
   createdAt: string;
   requestVersion?: string | null;
 }
 
+export type HirePaymentStatus =
+  | "UNPAID"
+  | "PENDING"
+  | "AWAITING_CONFIRMATION"
+  | "PAID"
+  | "REFUND_PENDING"
+  | "REFUNDED"
+  | string;
+
+export interface HireSessionDto {
+  id: string;
+  sequence: number;
+  date: string;
+  startTime: string;
+  endTime: string;
+  status: "SCHEDULED" | "TAUGHT" | "CONFIRMED" | string;
+  canMarkTaught: boolean;
+  canConfirm: boolean;
+}
+
 export interface HirePaymentsResponse {
   hireRequestId: string;
-  paymentStatus: "UNPAID" | "PENDING" | "PAID" | string;
+  paymentStatus: HirePaymentStatus;
   paidAt?: string | null;
   unitPriceVnd: number;
   billingSessions: number;
@@ -140,14 +160,18 @@ export interface HireDetail {
     | "complete"
     | "pay"
     | "confirmCash"
+    | "confirmTransfer"
+    | "confirmRefund"
     | "review"
     | "replyReview"
     | string
   >;
-  paymentStatus?: "UNPAID" | "PENDING" | "PAID" | string;
+  paymentStatus?: HirePaymentStatus;
   paymentMethod?: PaymentMethod;
   paidAt?: string | null;
   latestPayment?: HirePaymentDto | null;
+  sessions?: HireSessionDto[];
+  refundAmountVnd?: number | null;
   review?: HireReviewDto | null;
 }
 
@@ -312,6 +336,7 @@ export async function initiateHirePayment(
   ).data;
 }
 
+/** Learner reports the transfer; only the tutor can turn it into PAID. */
 export async function confirmHirePayment(
   id: string,
   paymentId: string
@@ -322,6 +347,38 @@ export async function confirmHirePayment(
       {}
     )
   ).data;
+}
+
+/** Tutor answers a reported transfer: received, or not in the account yet. */
+export async function resolveHireTransfer(
+  id: string,
+  paymentId: string,
+  received: boolean
+): Promise<void> {
+  await http.post(`/hire-requests/${id}/payments/${paymentId}/receipt`, {
+    received,
+  });
+}
+
+export async function markHireSessionTaught(
+  id: string,
+  sessionId: string
+): Promise<void> {
+  await http.post(`/hire-requests/${id}/sessions/${sessionId}/taught`);
+}
+
+export async function confirmHireSession(
+  id: string,
+  sessionId: string,
+  attended: boolean
+): Promise<void> {
+  await http.post(`/hire-requests/${id}/sessions/${sessionId}/confirmation`, {
+    attended,
+  });
+}
+
+export async function confirmHireRefund(id: string): Promise<void> {
+  await http.post(`/hire-requests/${id}/refund-confirmation`);
 }
 
 /** Tutor confirms the learner paid the package in cash. */

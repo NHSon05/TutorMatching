@@ -82,7 +82,6 @@ function ProfessionalEditor({ initial, accountId }: { initial: TutorOnboardingRe
         <h2 className="text-lg font-bold text-content-primary">Hồ sơ giảng dạy</h2>
         <p className="text-sm text-content-secondary">Chuyên môn, giới thiệu và học phí từ hồ sơ gia sư của bạn.</p>
       </CardHeader>
-      <p>Trạng thái hồ sơ: {saved.status}</p>
       <TutorReviewHistory accountId={accountId} />
       {draft.version && !draft.discovery?.subjects?.length && !!draft.about.subjects?.length && <p className="text-status-warning">Môn đã nhập trước đây: {draft.about.subjects.join(", ")}. Vui lòng chọn lại từ danh mục môn/lớp.</p>}
       <form onSubmit={submit} className="space-y-6">

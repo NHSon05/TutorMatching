@@ -203,6 +203,7 @@ The development seeder provides test accounts:
 | :------------------- | :---------------------------- | :-------------------------- | :------------------------------------- |
 | **Admin**            | `admin@tutormatching.local`   | Set in `SeedAdmin:Password` | Enabled when `SeedAdmin__Enabled=true` |
 | **Tutor** (Approved) | `tutor.hn.hust@tutormatch.vn` | `Password123!`              | Demo profile: Math, CS, Physics        |
+| **Learner**          | `hocvien.demo@tutormatch.vn`  | `Password123!`              | Paid class in progress with the tutor above |
 | **Learner**          | Register at `/register`       | User defined                | Create a learner account via UI        |
 
 ---

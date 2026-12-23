@@ -1,9 +1,12 @@
+using System.Collections.Immutable;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using TutorMatching.Domain.Catalog;
 using TutorMatching.Domain.Courses;
+using TutorMatching.Domain.Hiring;
 using TutorMatching.Domain.Locations;
+using TutorMatching.Domain.Messaging;
 using TutorMatching.Domain.Tutors;
 using TutorMatching.Domain.Users;
 
@@ -14,6 +17,9 @@ public sealed class DevelopmentDataSeeder(
     ApplicationDbContext dbContext,
     IConfiguration configuration)
 {
+    private const string DemoPassword = "Password123!";
+    public const string DemoLearnerEmail = "hocvien.demo@tutormatch.vn";
+
     public async Task SeedAsync()
     {
         await SeedProvincesAndDistrictsAsync();
@@ -22,6 +28,7 @@ public sealed class DevelopmentDataSeeder(
         if (!bool.TryParse(configuration["Seed:DemoTutors"], out var demoTutors) || demoTutors)
         {
             await SeedTutorsAsync();
+            await SeedClassInProgressAsync();
         }
     }
 
@@ -154,8 +161,6 @@ public sealed class DevelopmentDataSeeder(
 
     private async Task SeedTutorsAsync()
     {
-        const string defaultPassword = "Password123!";
-
         var tutors = GetDemoTutors();
 
         foreach (var item in tutors)
@@ -209,7 +214,7 @@ public sealed class DevelopmentDataSeeder(
                 UpdatedAt = DateTimeOffset.UtcNow
             };
 
-            var createResult = await userManager.CreateAsync(user, defaultPassword);
+            var createResult = await userManager.CreateAsync(user, DemoPassword);
             EnsureSucceeded(createResult, $"create tutor user account {item.Email}");
 
             var now = DateTimeOffset.UtcNow;
@@ -252,6 +257,96 @@ public sealed class DevelopmentDataSeeder(
         }
 
         await dbContext.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// One paid class two weeks in, so a demo can mark, confirm and cancel lessons at once: new requests must start
+    /// in the future. Lessons that ended are confirmed, except one waiting for the learner and one for the tutor.
+    /// </summary>
+    private async Task SeedClassInProgressAsync()
+    {
+        const string tutorEmail = "tutor.hn.hust@tutormatch.vn";
+        const string subjectName = "Toán học";
+        if (await userManager.FindByEmailAsync(DemoLearnerEmail) is not null) return;
+
+        var profile = await dbContext.TutorProfiles.SingleOrDefaultAsync(p => p.Status == TutorProfileStatus.APPROVED &&
+            dbContext.Users.Any(u => u.Id == p.UserId && u.Email == tutorEmail && u.Role == AccountRole.TUTOR));
+        var subject = await dbContext.Subjects.SingleOrDefaultAsync(s => s.Name == subjectName);
+        // Skip when real demo use already changed the tutor, so the class never double-books them.
+        if (profile is not { SessionRateVnd: > 0 } || subject is null ||
+            await dbContext.HireRequests.AnyAsync(r => r.TutorProfileId == profile.Id && r.StatusCode == "ACCEPTED")) return;
+
+        var now = DateTimeOffset.UtcNow;
+        await using var transaction = await dbContext.Database.BeginTransactionAsync();
+        var learner = new ApplicationUser
+        {
+            Id = Guid.NewGuid(),
+            Email = DemoLearnerEmail,
+            UserName = DemoLearnerEmail,
+            FullName = "Lê Minh Anh",
+            Role = AccountRole.LEARNER,
+            EmailConfirmed = true,
+            Status = AccountStatus.ACTIVE,
+            CreatedAt = now,
+            UpdatedAt = now
+        };
+        EnsureSucceeded(await userManager.CreateAsync(learner, DemoPassword), "create the demo learner account");
+
+        var requestedAt = now.AddDays(-16);
+        var agreedAt = now.AddDays(-15);
+        ImmutableArray<WeeklyWindow> windows =
+            [new(1, new TimeOnly(18, 0), new TimeOnly(19, 30)), new(3, new TimeOnly(18, 0), new TimeOnly(19, 30))];
+        var terms = new HireTerms(DateOnly.FromDateTime(HireSession.VietnamNow(now)).AddDays(-14), 2, 90, "ONLINE",
+            null, null, null, profile.SessionRateVnd.Value, windows);
+        var request = new HireRequest
+        {
+            Id = Guid.NewGuid(),
+            RequesterUserId = learner.Id,
+            TutorProfileId = profile.Id,
+            SubjectId = subject.Id,
+            InitialTerms = terms,
+            ListedPriceVnd = terms.PriceVnd,
+            StartDate = terms.StartDate,
+            SessionsPerWeek = terms.SessionsPerWeek,
+            DurationMinutes = terms.DurationMinutes,
+            TeachingModeCode = terms.TeachingMode,
+            ProposedPriceVnd = terms.PriceVnd,
+            PaymentMethodCode = "CASH", // A bank transfer would need an invented account number in a scannable QR.
+            CreatedAt = requestedAt,
+            UpdatedAt = requestedAt
+        };
+        foreach (var window in windows)
+            request.Schedules.Add(new RequestSchedule
+            {
+                Id = Guid.NewGuid(),
+                HireRequestId = request.Id,
+                DayOfWeek = window.DayOfWeek,
+                StartTime = window.StartTime,
+                EndTime = window.EndTime,
+                CreatedAt = requestedAt
+            });
+
+        // The domain methods create the lessons, payment and history exactly as the API does.
+        RequestStatusHistory[] events =
+        [
+            new() { Id = Guid.NewGuid(), HireRequestId = request.Id, ActorUserId = learner.Id, ToStatusCode = "PENDING", CreatedAt = requestedAt },
+            request.AcceptInitial(profile.UserId, profile.UserId, agreedAt, null, null),
+            request.ConfirmCashPayment(profile.UserId, profile.UserId, agreedAt).History,
+        ];
+        foreach (var entry in events)
+        {
+            entry.Sequence = request.NextEventSequence++;
+            request.StatusHistories.Add(entry);
+        }
+
+        var ended = request.Sessions.Where(s => s.HasEnded(now)).OrderBy(s => s.Sequence).SkipLast(1).ToList();
+        foreach (var session in ended) request.MarkTaught(session.Id, profile.UserId, profile.UserId, now);
+        foreach (var session in ended.SkipLast(1)) request.ConfirmSession(session.Id, learner.Id, true, now);
+
+        dbContext.HireRequests.Add(request);
+        dbContext.Conversations.Add(new Conversation { Id = Guid.NewGuid(), HireRequestId = request.Id, CreatedAt = requestedAt });
+        await dbContext.SaveChangesAsync();
+        await transaction.CommitAsync();
     }
 
     private async Task NormalizeDemoProfile(TutorProfile profile, SeedTutorItem item)

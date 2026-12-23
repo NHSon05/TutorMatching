@@ -9,7 +9,7 @@ public sealed class HirePayment
     public int UnitPriceVnd { get; set; }
     public int BillingSessions { get; set; }
     public int AmountVnd { get; set; }
-    public string ProviderCode { get; set; } = "VIETQR_SANDBOX";
+    public string ProviderCode { get; set; } = "VIETQR";
     public string TransferReference { get; set; } = string.Empty;
     public string QrPayload { get; set; } = string.Empty;
     public string StatusCode { get; set; } = "PENDING";

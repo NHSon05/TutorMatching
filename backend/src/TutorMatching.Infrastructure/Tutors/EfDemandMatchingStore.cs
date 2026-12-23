@@ -139,14 +139,37 @@ public sealed class EfDemandMatchingStore(ApplicationDbContext dbContext) : IDem
     public async Task<IReadOnlyList<TutorMatchingProfile>> LoadActiveTutorMatchingProfilesAsync(
         CancellationToken cancellationToken = default)
     {
-        return await (
-            from mp in dbContext.TutorMatchingProfiles.AsNoTracking()
-            join tp in dbContext.TutorProfiles.AsNoTracking() on mp.TutorProfileId equals tp.Id
+        var tutors = await (
+            from tp in dbContext.TutorProfiles.AsNoTracking()
             join u in dbContext.Users.AsNoTracking() on tp.UserId equals u.Id
-            where mp.IsActive && tp.Status == TutorProfileStatus.APPROVED && u.Status == AccountStatus.ACTIVE
-            select mp)
+            where tp.Status == TutorProfileStatus.APPROVED && u.Status == AccountStatus.ACTIVE
+            select new
+            {
+                Tutor = tp,
+                Settings = dbContext.TutorMatchingProfiles.FirstOrDefault(mp => mp.TutorProfileId == tp.Id),
+                SubjectIds = dbContext.TutorSubjects.Where(ts => ts.TutorProfileId == tp.Id).Select(ts => ts.SubjectId).ToList(),
+            })
+            .AsNoTracking()
             .ToListAsync(cancellationToken);
+
+        // Tutors who never saved settings are matched on their public profile. No subject would mean "any subject".
+        return tutors.Where(t => t.Settings?.IsActive ?? t.SubjectIds.Count > 0)
+            .Select(t => t.Settings ?? DefaultMatchingProfile(t.Tutor, t.SubjectIds))
+            .ToList();
     }
+
+    private static TutorMatchingProfile DefaultMatchingProfile(TutorProfile tutor, IEnumerable<Guid> subjectIds) =>
+        TutorMatchingProfile.Create(
+            tutorProfileId: tutor.Id,
+            preferredSubjects: subjectIds,
+            preferredGrades: [6, 7, 8, 9, 10, 11, 12],
+            minTuitionFeeVnd: Math.Max(0, tutor.SessionRateVnd ?? 0),
+            maxTuitionFeeVnd: null,
+            preferredProvinceCode: tutor.ProvinceCode,
+            preferredDistrictCodes: string.IsNullOrWhiteSpace(tutor.DistrictCode) ? [] : [tutor.DistrictCode],
+            receiveAllDistricts: false,
+            teachingModes: tutor.TeachingModes.Count > 0 ? tutor.TeachingModes : ["OFFLINE", "ONLINE"],
+            isActive: true);
 
     public async Task SaveDemandAndNotificationsAsync(
         DemandPost post,
@@ -202,17 +225,7 @@ public sealed class EfDemandMatchingStore(ApplicationDbContext dbContext) : IDem
             .Select(x => x.SubjectId)
             .ToListAsync(cancellationToken);
 
-        var created = TutorMatchingProfile.Create(
-            tutorProfileId: tutorProfileId,
-            preferredSubjects: subjectIds,
-            preferredGrades: [6, 7, 8, 9, 10, 11, 12],
-            minTuitionFeeVnd: Math.Max(0, tutorProfile.SessionRateVnd ?? 0),
-            maxTuitionFeeVnd: null,
-            preferredProvinceCode: tutorProfile.ProvinceCode,
-            preferredDistrictCodes: string.IsNullOrWhiteSpace(tutorProfile.DistrictCode) ? [] : [tutorProfile.DistrictCode],
-            receiveAllDistricts: false,
-            teachingModes: tutorProfile.TeachingModes.Count > 0 ? tutorProfile.TeachingModes : ["OFFLINE", "ONLINE"],
-            isActive: true);
+        var created = DefaultMatchingProfile(tutorProfile, subjectIds);
 
         dbContext.TutorMatchingProfiles.Add(created);
         try
@@ -297,17 +310,21 @@ public sealed class EfDemandMatchingStore(ApplicationDbContext dbContext) : IDem
         var safePage = Math.Max(1, page);
         var safePageSize = Math.Clamp(pageSize, 1, 100);
 
+        var now = DateTimeOffset.UtcNow;
         var baseQuery =
             from n in dbContext.PostMatchNotifications.AsNoTracking()
             join d in dbContext.ExtractedDemandDetails.AsNoTracking() on n.ExtractedDemandDetailId equals d.Id
             join p in dbContext.DemandPosts.AsNoTracking() on d.DemandPostId equals p.Id
-            where n.TutorProfileId == tutorProfileId && (!unreadOnly || !n.IsRead)
+            where n.TutorProfileId == tutorProfileId && (!unreadOnly || !n.IsRead) &&
+                  // Only posts a tutor can still answer: open and owned by a learner.
+                  p.ExpiresAt > now && p.RequesterUserId != null
             orderby n.CreatedAt descending
             select new
             {
                 Notification = n,
                 Detail = d,
                 Post = p,
+                HasApplied = dbContext.DemandApplications.Any(a => a.DemandPostId == p.Id && a.TutorProfileId == tutorProfileId),
             };
 
         var totalCount = await baseQuery.CountAsync(cancellationToken);
@@ -348,7 +365,8 @@ public sealed class EfDemandMatchingStore(ApplicationDbContext dbContext) : IDem
                 IsLocationAmbiguous: r.Detail.IsLocationAmbiguous,
                 MatchScore: r.Notification.MatchScore,
                 CreatedAt: r.Notification.CreatedAt,
-                IsRead: r.Notification.IsRead);
+                IsRead: r.Notification.IsRead,
+                HasApplied: r.HasApplied);
         }).ToList();
 
         return new PaginatedMatchedPostsDto(

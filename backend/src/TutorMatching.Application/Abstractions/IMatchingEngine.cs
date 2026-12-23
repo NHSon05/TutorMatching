@@ -82,7 +82,9 @@ public sealed record SubmitTutorDemandResponseDto(
     Guid DemandPostId,
     bool IsDeduplicatedHit,
     ExtractedDemandSummaryDto ExtractedCriteria,
-    IReadOnlyList<MatchedTutorCardDto> MatchedTutors);
+    IReadOnlyList<MatchedTutorCardDto> MatchedTutors,
+    // False for searches by guests and tutors: they get results, but nothing is stored or sent to tutors.
+    bool IsPosted = false);
 
 public sealed record ExtractedDemandSummaryDto(
     Guid? SubjectId,
@@ -139,7 +141,8 @@ public sealed record MatchedPostNotificationItemDto(
     bool IsLocationAmbiguous,
     decimal MatchScore,
     DateTimeOffset CreatedAt,
-    bool IsRead);
+    bool IsRead,
+    bool HasApplied = false);
 
 public sealed record PaginatedMatchedPostsDto(
     IReadOnlyList<MatchedPostNotificationItemDto> Items,

@@ -30,6 +30,7 @@ export function PaymentCheckoutDialog({
   if (!isOpen || !payment) return null;
 
   const isPaid = payment.status === "PAID";
+  const isReported = payment.status === "AWAITING_CONFIRMATION";
 
   return (
     <Dialog
@@ -61,11 +62,12 @@ export function PaymentCheckoutDialog({
               appearance="solid"
               shape="pill"
             >
-              {isPaid ? "Đã thanh toán" : "Chờ xác nhận thanh toán"}
+              {isPaid
+                ? "Đã thanh toán"
+                : isReported
+                  ? "Chờ gia sư xác nhận đã nhận tiền"
+                  : "Chưa chuyển khoản"}
             </Badge>
-            <span className="text-xs text-content-secondary">
-              ({payment.providerCode})
-            </span>
           </div>
         </div>
 
@@ -104,6 +106,13 @@ export function PaymentCheckoutDialog({
           </div>
         </div>
 
+        {!isPaid && (
+          <p className="text-sm text-content-secondary">
+            Tiền chuyển thẳng vào tài khoản của gia sư. Học phí chỉ được ghi nhận
+            khi gia sư xác nhận đã nhận đủ.
+          </p>
+        )}
+
         <div className="flex items-center justify-end gap-3 pt-3 border-t border-border-default">
           <Button
             type="button"
@@ -114,7 +123,7 @@ export function PaymentCheckoutDialog({
           >
             Đóng
           </Button>
-          {!isPaid && (
+          {!isPaid && !isReported && (
             <Button
               type="button"
               variant="success"
@@ -123,7 +132,7 @@ export function PaymentCheckoutDialog({
               disabled={isConfirming}
               onClick={() => void onConfirmPayment(payment.id)}
             >
-              Xác nhận đã chuyển khoản (Sandbox)
+              Tôi đã chuyển khoản
             </Button>
           )}
         </div>

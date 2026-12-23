@@ -1,5 +1,6 @@
 using TutorMatching.Application.Abstractions;
 using TutorMatching.Domain.Hiring;
+using TutorMatching.Domain.Tutors;
 using TutorMatching.Domain.Users;
 
 namespace TutorMatching.Application.Hiring;
@@ -29,6 +30,7 @@ public sealed class PayHireRequest(IHireRequestStore store, ICurrentUser user, I
                         throw new HireStoreException("idempotency_conflict");
                     }
 
+                    RefreshQr(existing, session.Offering.BankAccount);
                     result = existing;
                     return;
                 }
@@ -41,6 +43,7 @@ public sealed class PayHireRequest(IHireRequestStore store, ICurrentUser user, I
                     : null;
                 if (pending is not null)
                 {
+                    RefreshQr(pending, session.Offering.BankAccount);
                     result = pending;
                     return;
                 }
@@ -48,7 +51,7 @@ public sealed class PayHireRequest(IHireRequestStore store, ICurrentUser user, I
                 var now = clock.UtcNow;
                 try
                 {
-                    var payment = request.InitiatePayment(actor, idempotencyKey, now, session.Offering.CourseSessionCount);
+                    var payment = request.InitiatePayment(actor, idempotencyKey, session.Offering.BankAccount, now, session.Offering.CourseSessionCount);
                     session.AddPayment(payment);
                     result = payment;
                 }
@@ -63,10 +66,25 @@ public sealed class PayHireRequest(IHireRequestStore store, ICurrentUser user, I
         return Map(result!, updatedRequest?.Version);
     }
 
-    public async Task<HirePaymentDto> ConfirmAsync(Guid requestId, Guid paymentId, CancellationToken ct)
+    /// <summary>Learner: "I sent the transfer". The money counts as paid only after the tutor confirms receipt.</summary>
+    public Task<HirePaymentDto> ReportTransferAsync(Guid requestId, Guid paymentId, CancellationToken ct) =>
+        UpdateTransferAsync(requestId, paymentId, AccountRole.LEARNER, (request, payment, actor, _, now) =>
+            (request.ReportTransfer(payment, actor, now), "HIRE_PAYMENT_UPDATED",
+                "Học viên báo đã chuyển khoản học phí. Vui lòng kiểm tra tài khoản và xác nhận."), ct);
+
+    public Task<HirePaymentDto> ResolveTransferAsync(Guid requestId, Guid paymentId, bool received, CancellationToken ct) =>
+        UpdateTransferAsync(requestId, paymentId, AccountRole.TUTOR, (request, payment, actor, tutor, now) =>
+            (request.ResolveTransfer(payment, actor, tutor, received, now),
+                received ? "HIRE_PAYMENT_COMPLETED" : "HIRE_PAYMENT_UPDATED",
+                received ? "Gia sư đã xác nhận nhận được học phí."
+                    : "Gia sư báo chưa nhận được học phí. Vui lòng kiểm tra lại giao dịch chuyển khoản."), ct);
+
+    private async Task<HirePaymentDto> UpdateTransferAsync(Guid requestId, Guid paymentId, AccountRole role,
+        Func<HireRequest, HirePayment, Guid, Guid, DateTimeOffset, (RequestStatusHistory History, string Type, string Title)> update,
+        CancellationToken ct)
     {
         if (user.UserId is not { } actor) throw new HireStoreException("unauthorized");
-        if (user.Role is not AccountRole.LEARNER) throw new HireStoreException("forbidden");
+        if (user.Role != role) throw new HireStoreException("forbidden");
 
         HirePayment? result = null;
         HireRequest? updatedRequest = null;
@@ -74,23 +92,14 @@ public sealed class PayHireRequest(IHireRequestStore store, ICurrentUser user, I
             new(actor, Guid.Empty, Guid.Empty, RequestId: requestId, RequireOffering: false, RequireExpectedVersion: false),
             async (session, token) =>
             {
-                var request = session.Request ?? throw new HireStoreException("not_found");
-                if (request.RequesterUserId != actor) throw new HireStoreException("forbidden");
-
-                var payment = await session.FindPaymentByIdAsync(paymentId, token)
-                    ?? throw new HireStoreException("not_found");
-
+                updatedRequest = session.Request ?? throw new HireStoreException("not_found");
+                result = await session.FindPaymentByIdAsync(paymentId, token) ?? throw new HireStoreException("not_found");
                 var now = clock.UtcNow;
                 try
                 {
-                    var history = request.ConfirmPayment(payment, actor, now);
+                    var (history, type, title) = update(updatedRequest, result, actor, session.Offering.TutorUserId, now);
                     session.AddStatusEvent(history);
-                    session.NotifyOtherParticipant(
-                        "HIRE_PAYMENT_COMPLETED",
-                        "Học viên đã hoàn tất thanh toán học phí.",
-                        now);
-                    result = payment;
-                    updatedRequest = request;
+                    session.NotifyOtherParticipant(type, title, now);
                 }
                 catch (HireRuleException e)
                 {
@@ -99,7 +108,15 @@ public sealed class PayHireRequest(IHireRequestStore store, ICurrentUser user, I
             },
             ct);
 
-        return Map(result!, updatedRequest?.Version);
+        return Map(result!, updatedRequest!.Version);
+    }
+
+    // An open checkout must always point at the tutor's current account.
+    private static void RefreshQr(HirePayment payment, TutorBankAccount? account)
+    {
+        if (payment.StatusCode != "PENDING") return;
+        if (account is null) throw new HireStoreException("tutor_bank_missing");
+        payment.QrPayload = account.QrUrl(payment.AmountVnd, payment.TransferReference);
     }
 
     public async Task<HirePaymentDto> ConfirmCashAsync(Guid requestId, CancellationToken ct)

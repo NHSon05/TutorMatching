@@ -110,7 +110,7 @@ test("public natural-language demand → matched tutors → tutor receives realt
     expect(body.extractedCriteria.tuitionFeeVnd).toBe(500_000);
     const raw = JSON.stringify(body);
     expect(raw).not.toMatch(/"(email|phoneNumber|dateOfBirth)"/i);
-    await expect(publicPage.getByRole("status")).toBeVisible();
+    await expect(publicPage.getByText("Nhu cầu của bạn đã được gửi", { exact: false })).toBeVisible();
 
     // 3b. Tutor dashboard: the same demand arrives over SSE without reload (< 2 s target, 5 s CI budget).
     await expect(tutorPage.getByText(marker, { exact: false })).toBeVisible({ timeout: 5_000 });

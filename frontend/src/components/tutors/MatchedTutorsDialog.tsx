@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Dialog } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { TutorCard } from "./TutorCard";
@@ -155,6 +156,26 @@ export function MatchedTutorsDialog({
           )}
         </div>
 
+        <p
+          role="note"
+          className="rounded-xl border border-border-default bg-surface-card px-3.5 py-2.5 text-sm text-content-primary"
+        >
+          {result.isPosted ? (
+            <>
+              Nhu cầu của bạn đã được gửi tới các gia sư phù hợp. Chọn một gia
+              sư trong danh sách để gửi yêu cầu thuê.
+            </>
+          ) : (
+            <>
+              Nhu cầu này chưa được đăng.{" "}
+              <Link href="/login" className="font-semibold text-brand">
+                Đăng nhập
+              </Link>{" "}
+              bằng tài khoản học viên rồi tìm lại để gia sư thấy và ứng tuyển.
+            </>
+          )}
+        </p>
+
         {/* Matched Tutors using standard TutorCard with suitable percent */}
         {matchedTutors.length > 0 ? (
           <div className="space-y-4">
@@ -182,8 +203,7 @@ export function MatchedTutorsDialog({
               Chưa có gia sư khớp trực tiếp ngay lúc này
             </p>
             <p className="text-sm text-neutral-900 dark:text-gray-400">
-              Yêu cầu của bạn đã được lưu và gửi thông báo thời gian thực tới
-              các gia sư phù hợp trong hệ thống.
+              Hãy thử mở rộng khu vực, mức học phí hoặc hình thức học.
             </p>
           </div>
         )}

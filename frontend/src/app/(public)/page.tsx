@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { getLearnerDashboardData } from "@/data/mockLearnerDashboard";
 import { HomeClientView } from "@/components/home/HomeClientView";
 import { getServerSessionRole } from "@/lib/auth/server-session";
 
@@ -27,11 +26,5 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [initialRole, dashboardData] = await Promise.all([
-    getServerSessionRole(),
-    getLearnerDashboardData(),
-  ]);
-  return (
-    <HomeClientView initialRole={initialRole} dashboardData={dashboardData} />
-  );
+  return <HomeClientView initialRole={await getServerSessionRole()} />;
 }

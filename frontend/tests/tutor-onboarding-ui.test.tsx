@@ -190,13 +190,11 @@ describe("Tutor Onboarding & Sidebar Visibility Guards", () => {
         </TutorLayoutShell>
       );
 
-      // Same controls as the learner bar: toggle, search, role pill, theme, avatar, logout.
+      // Same controls as the learner bar: toggle, role pill, theme, avatar, logout (no dead search box).
       expect(
         screen.getByRole("button", { name: "Thu gọn thanh điều hướng" })
       ).toBeInTheDocument();
-      expect(
-        screen.getByPlaceholderText("Search projects")
-      ).toBeInTheDocument();
+      expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
       // Scope to the top bar: the sidebar card now shows the same user and role on purpose.
       const topBar = screen.getByRole("main");
       expect(within(topBar).getByText("Gia sư")).toBeInTheDocument();

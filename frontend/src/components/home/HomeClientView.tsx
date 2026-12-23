@@ -6,14 +6,11 @@ import { useSession } from "@/hooks/use-session";
 import LandingView from "@/components/landing/LandingView";
 import { LearnerDashboardClient } from "@/components/learner/LearnerDashboardClient";
 import { TutorDashboardClient } from "@/components/tutor/dashboard/TutorDashboardClient";
-import type { LearnerDashboardData } from "@/components/learner/types";
 
 export function HomeClientView({
   initialRole,
-  dashboardData,
 }: {
   initialRole?: string | null;
-  dashboardData: LearnerDashboardData;
 }) {
   const router = useRouter();
   const { data: account, isLoading } = useSession();
@@ -49,7 +46,7 @@ export function HomeClientView({
   }
 
   if (role === "LEARNER") {
-    return <LearnerDashboardClient data={dashboardData} />;
+    return <LearnerDashboardClient />;
   }
 
   return <LandingView />;
