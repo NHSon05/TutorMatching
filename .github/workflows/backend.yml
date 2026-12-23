@@ -15,16 +15,8 @@ concurrency:
 
 jobs:
   ci:
-    name: ${{ matrix.name }}
+    name: Build & Test
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: Build
-            run: dotnet build TutorMatching.slnx --no-restore --configuration Release
-          - name: Test
-            run: dotnet test TutorMatching.slnx --no-restore --configuration Release --verbosity normal
 
     defaults:
       run:
@@ -42,5 +34,6 @@ jobs:
       - name: Restore NuGet packages
         run: dotnet restore TutorMatching.slnx
 
-      - name: ${{ matrix.name }}
-        run: ${{ matrix.run }}
+      # dotnet test builds every project in the solution, so a separate build job is redundant.
+      - name: Build and run unit/integration tests
+        run: dotnet test TutorMatching.slnx --no-restore --configuration Release --verbosity normal

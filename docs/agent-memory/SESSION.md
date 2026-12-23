@@ -3,7 +3,7 @@
 - **Latest work**: `011-paid-lessons-and-applications`, implemented and verified on 2026-12-22, branch `feat/report`, nothing committed. The same working tree also holds an earlier dead-code cleanup.
 - **Evidence**: Domain 145, Application 117, API integration 349, Vitest 364, tsc/eslint/`next build` clean, two Playwright journeys on a throwaway database.
 - **Demo data**: Development startup seeds one paid class; accounts are in `README.md`. The dev database already has the migration.
-- **Report**: updated copy is `docs/report/BaoCao_PBL3_Edora_TutorMatching_capnhat.docx`; the original is untouched. Current diagrams are the `.svg`/`.png` files; three `.puml` files are marked as old.
+- **Report**: updated copy is `docs/report/BaoCao_PBL3_He-Thong-Tim-Kiem-Gia-Su.docx` (the only report copy kept). Current diagrams are the `.svg`/`.png` files; three `.puml` files are marked as old.
 - **Next steps**: start the updated API; in Word, refresh the table of contents and check page breaks.
 - **E2E note**: the API allows 120 requests/minute per IP, so run Playwright journeys about a minute apart. The browser fixture in `backend/tests/performance/tutor-discovery` does not register the payment/lesson handlers.
 

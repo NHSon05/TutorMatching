@@ -41,3 +41,6 @@ graphify-out/
 # Per-machine agent settings and temporary worktrees.
 .claude/settings.local.json
 .claude/worktrees/
+
+# Office lock files
+~$*
