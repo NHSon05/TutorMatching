@@ -326,22 +326,28 @@ public sealed class DevelopmentDataSeeder(
                 CreatedAt = requestedAt
             });
 
-        // The domain methods create the lessons, payment and history exactly as the API does.
-        RequestStatusHistory[] events =
+        // The domain methods create the payment, history and lessons exactly as the API does.
+        List<RequestStatusHistory> events =
         [
             new() { Id = Guid.NewGuid(), HireRequestId = request.Id, ActorUserId = learner.Id, ToStatusCode = "PENDING", CreatedAt = requestedAt },
             request.AcceptInitial(profile.UserId, profile.UserId, agreedAt, null, null),
-            request.ConfirmCashPayment(profile.UserId, profile.UserId, agreedAt).History,
         ];
+        // Two weeks of past lessons plus the coming week.
+        for (var date = terms.StartDate; date <= terms.StartDate.AddDays(21); date = date.AddDays(1))
+            if (date.DayOfWeek is DayOfWeek.Monday or DayOfWeek.Wednesday)
+                request.AddSession(profile.UserId, profile.UserId, date, windows[0].StartTime, agreedAt);
+
+        var ended = request.Sessions.Where(s => s.HasEnded(now)).OrderBy(s => s.Sequence).SkipLast(1).ToList();
+        foreach (var session in ended) request.MarkTaught(session.Id, profile.UserId, profile.UserId, now);
+        // The first attended lesson is paid in cash; later ones are left for the tutor to bill.
+        request.ConfirmSession(ended[0].Id, learner.Id, true, now);
+        events.Add(request.ConfirmCashPayment(profile.UserId, profile.UserId, now).History);
+        foreach (var session in ended.Skip(1).SkipLast(1)) request.ConfirmSession(session.Id, learner.Id, true, now);
         foreach (var entry in events)
         {
             entry.Sequence = request.NextEventSequence++;
             request.StatusHistories.Add(entry);
         }
-
-        var ended = request.Sessions.Where(s => s.HasEnded(now)).OrderBy(s => s.Sequence).SkipLast(1).ToList();
-        foreach (var session in ended) request.MarkTaught(session.Id, profile.UserId, profile.UserId, now);
-        foreach (var session in ended.SkipLast(1)) request.ConfirmSession(session.Id, learner.Id, true, now);
 
         dbContext.HireRequests.Add(request);
         dbContext.Conversations.Add(new Conversation { Id = Guid.NewGuid(), HireRequestId = request.Id, CreatedAt = requestedAt });

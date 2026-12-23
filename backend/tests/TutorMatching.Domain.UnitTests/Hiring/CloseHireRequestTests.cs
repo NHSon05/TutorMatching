@@ -16,7 +16,8 @@ public sealed class CloseHireRequestTests
         {
             request.AcceptInitial(Tutor, Tutor, Now.AddDays(-1), null, null);
             request.PaymentStatusCode = "PAID";
-            foreach (var session in request.Sessions) session.StatusCode = "CONFIRMED";
+            request.Payments.Add(new HirePayment { StatusCode = "PAID", BillingSessions = 1 });
+            request.Sessions.Add(new HireSession { StatusCode = "CONFIRMED" });
         }
         request.StatusCode = status;
         return request;

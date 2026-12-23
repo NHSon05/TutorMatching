@@ -17,8 +17,8 @@ const modeNames: Record<string, string> = {
 };
 const sessionStatuses: Record<string, { label: string; variant: BadgeVariant }> =
   {
-    SCHEDULED: { label: "Chưa điểm danh", variant: "gray" },
-    TAUGHT: { label: "Chờ học viên xác nhận", variant: "warning" },
+    SCHEDULED: { label: "Chưa kết thúc", variant: "gray" },
+    TAUGHT: { label: "Chờ học viên điểm danh", variant: "warning" },
     CONFIRMED: { label: "Đã học", variant: "success" },
   };
 const linkClass =
@@ -104,7 +104,7 @@ function Overview({ data }: { data: TutorOverview }) {
       href: "/teaching-classes",
     },
     data.sessionsToMark > 0 && {
-      text: `Điểm danh ${data.sessionsToMark} buổi đã dạy`,
+      text: `Xác nhận kết thúc ${data.sessionsToMark} buổi đã dạy`,
       href: "/teaching-classes",
     },
   ].filter((todo) => todo !== false);

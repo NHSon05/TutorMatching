@@ -38,7 +38,7 @@ public sealed class HirePaymentEndpointTests(PostgreSqlFixture postgres)
         using var learner = await f.CreateClientAsync(f.Learner);
         using var tutor = await f.CreateClientAsync(f.Tutor);
 
-        var payload = CreateHireRequestTests.Payload(f);
+        var payload = CreateHireRequestTests.CoursePayload(f);
         using var createdResp = await CreateHireRequestTests.Send(learner, payload, Guid.NewGuid());
         Assert.Equal(HttpStatusCode.Created, createdResp.StatusCode);
         var created = (await createdResp.Content.ReadFromJsonAsync<JsonObject>())!;
@@ -79,9 +79,9 @@ public sealed class HirePaymentEndpointTests(PostgreSqlFixture postgres)
         var payment = (await initResp.Content.ReadFromJsonAsync<JsonObject>())!;
         var paymentId = payment["id"]!.GetValue<string>();
         Assert.Equal("PENDING", payment["status"]!.GetValue<string>());
-        Assert.Equal(150000, payment["unitPriceVnd"]!.GetValue<int>());
-        Assert.Equal(4, payment["billingSessions"]!.GetValue<int>());
-        Assert.Equal(600000, payment["amountVnd"]!.GetValue<int>());
+        Assert.Equal(180000, payment["unitPriceVnd"]!.GetValue<int>());
+        Assert.Equal(8, payment["billingSessions"]!.GetValue<int>());
+        Assert.Equal(1440000, payment["amountVnd"]!.GetValue<int>());
         Assert.Equal("VIETQR", payment["providerCode"]!.GetValue<string>());
         Assert.Contains("https://img.vietqr.io/image/VCB-0123456789-", payment["qrPayload"]!.GetValue<string>());
 
@@ -254,8 +254,6 @@ public sealed class HirePaymentEndpointTests(PostgreSqlFixture postgres)
         var learnerDetail = await learner.GetFromJsonAsync<JsonObject>($"/api/v1/hire-requests/{requestId}");
         Assert.Equal("CASH", learnerDetail!["paymentMethod"]!.GetValue<string>());
         Assert.DoesNotContain(learnerDetail["allowedActions"]!.AsArray(), a => a!.GetValue<string>() is "pay" or "confirmCash");
-        var tutorDetail = await tutor.GetFromJsonAsync<JsonObject>($"/api/v1/hire-requests/{requestId}");
-        Assert.Contains(tutorDetail!["allowedActions"]!.AsArray(), a => a!.GetValue<string>() == "confirmCash");
 
         // Cash has no VietQR checkout, and only the tutor (who receives the money) may confirm it.
         using var qrResp = await PostJsonWithCsrfAsync(learner, $"/api/v1/hire-requests/{requestId}/payments",
@@ -264,19 +262,76 @@ public sealed class HirePaymentEndpointTests(PostgreSqlFixture postgres)
         using var learnerCash = await PostJsonWithCsrfAsync(learner, $"/api/v1/hire-requests/{requestId}/payments/cash-confirmation");
         Assert.Equal(HttpStatusCode.Forbidden, learnerCash.StatusCode);
 
+        // Nothing is owed until a lesson was attended; three lessons then add up to one receipt.
+        using var tooEarly = await PostJsonWithCsrfAsync(tutor, $"/api/v1/hire-requests/{requestId}/payments/cash-confirmation");
+        Assert.Equal("nothing_to_bill", (await tooEarly.Content.ReadFromJsonAsync<JsonObject>())!["code"]!.GetValue<string>());
+        await f.AddAttendedLessonsAsync(3);
+        var tutorDetail = await tutor.GetFromJsonAsync<JsonObject>($"/api/v1/hire-requests/{requestId}");
+        Assert.Equal(3, tutorDetail!["unpaidLessons"]!.GetValue<int>());
+        Assert.Contains(tutorDetail["allowedActions"]!.AsArray(), a => a!.GetValue<string>() == "confirmCash");
+        Assert.DoesNotContain(tutorDetail["allowedActions"]!.AsArray(), a => a!.GetValue<string>() is "complete" or "issueBill");
         using var cashResp = await PostJsonWithCsrfAsync(tutor, $"/api/v1/hire-requests/{requestId}/payments/cash-confirmation");
         Assert.Equal(HttpStatusCode.OK, cashResp.StatusCode);
         var cash = (await cashResp.Content.ReadFromJsonAsync<JsonObject>())!;
         Assert.Equal("PAID", cash["status"]!.GetValue<string>());
         Assert.Equal("CASH", cash["providerCode"]!.GetValue<string>());
-        Assert.Equal(600000, cash["amountVnd"]!.GetValue<int>());
+        Assert.Equal(450000, cash["amountVnd"]!.GetValue<int>());
 
         using var again = await PostJsonWithCsrfAsync(tutor, $"/api/v1/hire-requests/{requestId}/payments/cash-confirmation");
         Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
 
-        await f.SettleSessionsAsync();
         var paid = await learner.GetFromJsonAsync<JsonObject>($"/api/v1/hire-requests/{requestId}");
         Assert.Equal("PAID", paid!["paymentStatus"]!.GetValue<string>());
         Assert.Contains(paid["allowedActions"]!.AsArray(), a => a!.GetValue<string>() == "complete");
+    }
+
+    [Fact]
+    public async Task TutorIssuesOneBillForTheLessonsThatAddedUp()
+    {
+        await using var f = await HiringFixture.CreateAsync(postgres);
+        using var learner = await f.CreateClientAsync(f.Learner);
+        using var tutor = await f.CreateClientAsync(f.Tutor);
+        using var createdResp = await CreateHireRequestTests.Send(learner, CreateHireRequestTests.Payload(f), Guid.NewGuid());
+        var created = (await createdResp.Content.ReadFromJsonAsync<JsonObject>())!;
+        var url = $"/api/v1/hire-requests/{created["id"]}";
+        using var acceptResp = await PostJsonWithCsrfAsync(tutor, url + "/accept",
+            new JsonObject { ["expectedVersion"] = created["version"]!.GetValue<string>(), ["proposalSequence"] = null });
+        Assert.Equal(HttpStatusCode.OK, acceptResp.StatusCode);
+        async Task<JsonObject> Post(HttpClient client, string path, HttpStatusCode expected, JsonObject? body = null, bool key = false)
+        {
+            using var response = await PostJsonWithCsrfAsync(client, url + path, body, key ? Guid.NewGuid() : null);
+            Assert.Equal(expected, response.StatusCode);
+            return (await response.Content.ReadFromJsonAsync<JsonObject>())!;
+        }
+        async Task<(int Unpaid, string[] Actions)> View(HttpClient client)
+        {
+            var detail = (await client.GetFromJsonAsync<JsonObject>(url))!;
+            return (detail["unpaidLessons"]!.GetValue<int>(), detail["allowedActions"]!.AsArray().Select(a => a!.GetValue<string>()).ToArray());
+        }
+
+        await f.AddAttendedLessonsAsync(2);
+        Assert.Equal("bill_not_issued", (await Post(learner, "/payments", HttpStatusCode.Conflict, key: true))["code"]!.GetValue<string>());
+        Assert.DoesNotContain("pay", (await View(learner)).Actions);
+        Assert.Contains("issueBill", (await View(tutor)).Actions);
+        using (var stranger = await f.CreateClientAsync(f.OtherTutor)) await Post(stranger, "/payments", HttpStatusCode.NotFound, key: true);
+
+        var bill = await Post(tutor, "/payments", HttpStatusCode.Created, key: true);
+        Assert.Equal((2, 300000), (bill["billingSessions"]!.GetValue<int>(), bill["amountVnd"]!.GetValue<int>()));
+        Assert.True(await f.WithDbAsync(db => db.Notifications.AnyAsync(n => n.UserId == f.Learner.Id && n.TypeCode == "HIRE_PAYMENT_UPDATED")));
+        // Both sides reopen the same bill.
+        foreach (var client in new[] { tutor, learner })
+            Assert.Equal(bill["id"]!.GetValue<string>(), (await Post(client, "/payments", HttpStatusCode.Created, key: true))["id"]!.GetValue<string>());
+        Assert.Contains("pay", (await View(learner)).Actions);
+
+        await Post(learner, $"/payments/{bill["id"]}/confirm", HttpStatusCode.OK);
+        Assert.DoesNotContain("issueBill", (await View(tutor)).Actions);
+        await Post(tutor, $"/payments/{bill["id"]}/receipt", HttpStatusCode.OK, new JsonObject { ["received"] = true });
+        Assert.Equal(0, (await View(tutor)).Unpaid);
+        Assert.Contains("complete", (await View(learner)).Actions);
+        Assert.Equal("nothing_to_bill", (await Post(tutor, "/payments", HttpStatusCode.Conflict, key: true))["code"]!.GetValue<string>());
+
+        await f.AddAttendedLessonsAsync(1);
+        var next = await Post(tutor, "/payments", HttpStatusCode.Created, key: true);
+        Assert.Equal((1, bill["transferReference"] + " L2"), (next["billingSessions"]!.GetValue<int>(), next["transferReference"]!.GetValue<string>()));
     }
 }

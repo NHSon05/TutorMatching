@@ -21,7 +21,9 @@ export class ApiError extends Error {
     title: string,
     readonly errors: Record<string, string[]> | undefined,
     readonly retryAfter: string | null,
-    readonly path: string
+    readonly path: string,
+    /** Machine-readable reason, e.g. `session_unmarked`. */
+    readonly code?: string
   ) {
     super(title);
     this.name = "ApiError";
@@ -41,7 +43,8 @@ function normalizeError(error: unknown): unknown {
       : "Không thể xử lý yêu cầu. Vui lòng thử lại.",
     problem.errors,
     error.response.headers["retry-after"] ?? null,
-    error.config?.url?.split("?")[0] ?? ""
+    error.config?.url?.split("?")[0] ?? "",
+    problem.code
   );
 }
 

@@ -65,20 +65,27 @@ export function TeachingClassesClient() {
                         <p className="text-sm text-content-secondary">
                           {detail.currentTerms.priceVnd.toLocaleString("vi-VN")}{" "}
                           đ/buổi
-                          {sessions.length > 0 &&
-                            ` · Đã học ${sessions.filter((s) => s.status === "CONFIRMED").length}/${sessions.length} buổi`}
+                          {(sessions.length > 0 || detail.paidSessions > 0) &&
+                            ` · Đã học ${sessions.filter((s) => s.status === "CONFIRMED").length} buổi · Đã thanh toán ${detail.paidSessions} buổi`}
                         </p>
                         <div className="flex flex-wrap gap-2">
                           {detail.allowedActions.some(
-                            (a) => a === "confirmTransfer" || a === "confirmCash"
+                            (a) =>
+                              a === "confirmTransfer" ||
+                              (a === "confirmCash" && !detail.billsPerLesson)
                           ) && (
                             <Badge variant="warning">
                               Cần xác nhận đã nhận tiền
                             </Badge>
                           )}
+                          {detail.unpaidLessons > 0 && (
+                            <Badge variant="warning">
+                              {`${detail.unpaidLessons} buổi chưa thanh toán`}
+                            </Badge>
+                          )}
                           {toMark > 0 && (
                             <Badge variant="warning">
-                              {`${toMark} buổi cần điểm danh`}
+                              {`${toMark} buổi cần xác nhận kết thúc`}
                             </Badge>
                           )}
                         </div>

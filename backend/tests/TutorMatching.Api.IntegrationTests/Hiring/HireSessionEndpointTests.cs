@@ -35,7 +35,7 @@ public sealed class HireSessionEndpointTests(PostgreSqlFixture postgres)
 
     private static async Task<(string Url, JsonObject Accepted)> AcceptedAsync(HiringFixture f, HttpClient learner, HttpClient tutor)
     {
-        using var created = await CreateHireRequestTests.Send(learner, CreateHireRequestTests.Payload(f), Guid.NewGuid());
+        using var created = await CreateHireRequestTests.Send(learner, CreateHireRequestTests.CoursePayload(f), Guid.NewGuid());
         var request = (await created.Content.ReadFromJsonAsync<JsonObject>())!;
         var url = $"hire-requests/{request["id"]}";
         return (url, await Ok(tutor, url + "/accept",
@@ -43,7 +43,7 @@ public sealed class HireSessionEndpointTests(PostgreSqlFixture postgres)
     }
 
     [Fact]
-    public async Task LessonsAreAttendedThenCancellationOwesTheRest()
+    public async Task TutorCreatesAndEndsLessonsLearnerAttendsThenCancellationOwesTheRest()
     {
         await using var f = await HiringFixture.CreateAsync(postgres);
         var learner = await f.CreateClientAsync(f.Learner);
@@ -51,21 +51,37 @@ public sealed class HireSessionEndpointTests(PostgreSqlFixture postgres)
         var (url, _) = await AcceptedAsync(f, learner, tutor);
 
         var detail = (await learner.GetFromJsonAsync<JsonObject>("/api/v1/" + url))!;
-        var sessions = detail["sessions"]!.AsArray();
-        Assert.Equal(4, sessions.Count); // 1 lesson/week × 4 weeks, as billed
-        Assert.All(sessions, s => Assert.Equal(DayOfWeek.Monday, DateOnly.Parse(s!["date"]!.GetValue<string>()).DayOfWeek));
-        var first = $"{url}/sessions/{sessions[0]!["id"]}";
-        await Conflict("payment_required", tutor, first + "/taught");
+        Assert.Null(detail["sessions"]);
+        var lesson = DateOnly.Parse(detail["currentTerms"]!["startDate"]!.GetValue<string>()).AddDays(1);
+        JsonObject Lesson(int plusDays, string start = "18:00") => new() { ["date"] = lesson.AddDays(plusDays).ToString("yyyy-MM-dd"), ["startTime"] = start };
+        await Conflict("payment_required", tutor, url + "/sessions", Lesson(0));
 
         var payment = await Ok(learner, url + "/payments", key: true);
         await Ok(learner, $"{url}/payments/{payment["id"]}/confirm");
         Assert.Equal(1, (await tutor.GetFromJsonAsync<JsonObject>("/api/v1/tutor/overview"))!["paymentsToConfirm"]!.GetValue<int>());
         await Conflict("payment_unresolved", learner, url + "/cancel", await Close(learner, url));
         await Ok(tutor, $"{url}/payments/{payment["id"]}/receipt", new JsonObject { ["received"] = true });
-        await Conflict("session_not_ended", tutor, first + "/taught");
+
+        using (var byLearner = await Send(learner, HttpMethod.Post, url + "/sessions", Lesson(0)))
+            Assert.Equal(HttpStatusCode.Forbidden, byLearner.StatusCode);
+        await Conflict("session_invalid", tutor, url + "/sessions", Lesson(0, "25:00"));
+        await Ok(tutor, url + "/sessions", Lesson(7));
+        await Ok(tutor, url + "/sessions", Lesson(0));
+        await Conflict("session_overlap", tutor, url + "/sessions", Lesson(0, "18:30"));
+        detail = (await tutor.GetFromJsonAsync<JsonObject>("/api/v1/" + url))!;
+        Assert.Equal(8, detail["paidSessions"]!.GetValue<int>());
+        Assert.Contains(detail["allowedActions"]!.AsArray(), a => a!.GetValue<string>() == "addSession");
+        var sessions = detail["sessions"]!.AsArray(); // Numbered by date, whatever order they were created in.
+        Assert.Equal([(1, lesson.ToString("yyyy-MM-dd")), (2, lesson.AddDays(7).ToString("yyyy-MM-dd"))],
+            sessions.Select(s => (s!["sequence"]!.GetValue<int>(), s["date"]!.GetValue<string>())));
+        Assert.Equal("19:00", sessions[0]!["endTime"]!.GetValue<string>());
+        using (var removed = await Send(tutor, HttpMethod.Delete, $"{url}/sessions/{sessions[1]!["id"]}"))
+            Assert.Equal(HttpStatusCode.OK, removed.StatusCode);
+        Assert.Equal(1, await f.WithDbAsync(db => db.HireSessions.CountAsync()));
+        var first = $"{url}/sessions/{sessions[0]!["id"]}";
+        await Conflict("session_not_started", tutor, first + "/taught");
 
         // Land on the evening of the first lesson (19:00 in Vietnam is 12:00 UTC); old sign-ins have expired by then.
-        var lesson = DateOnly.Parse(sessions[0]!["date"]!.GetValue<string>());
         f.Factory.Clock.Advance(new DateTimeOffset(lesson.ToDateTime(new TimeOnly(12, 0)), TimeSpan.Zero) - f.Factory.Clock.GetUtcNow());
         learner.Dispose(); tutor.Dispose();
         using var learnerLater = await f.CreateClientAsync(f.Learner);
@@ -83,17 +99,19 @@ public sealed class HireSessionEndpointTests(PostgreSqlFixture postgres)
         using (var missing = await Send(tutorLater, HttpMethod.Post, $"{url}/sessions/{Guid.NewGuid()}/taught"))
             Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
 
+        await Conflict("session_unmarked", learnerLater, url + "/cancel", await Close(learnerLater, url));
         await Ok(tutorLater, first + "/taught");
         await Conflict("session_unconfirmed", tutorLater, url + "/cancel", await Close(tutorLater, url));
         await Ok(learnerLater, first + "/confirmation", new JsonObject { ["attended"] = false });
         await Ok(tutorLater, first + "/taught");
         await Ok(learnerLater, first + "/confirmation", new JsonObject { ["attended"] = true });
+        await Ok(tutorLater, url + "/sessions", Lesson(1));
         await Conflict("sessions_incomplete", learnerLater, url + "/complete", await Close(learnerLater, url));
 
         await Ok(tutorLater, url + "/cancel", await Close(tutorLater, url));
         var cancelled = (await learnerLater.GetFromJsonAsync<JsonObject>("/api/v1/" + url))!;
         Assert.Equal("REFUND_PENDING", cancelled["paymentStatus"]!.GetValue<string>());
-        Assert.Equal(3 * HiringFixture.ListedPriceVnd, cancelled["refundAmountVnd"]!.GetValue<int>());
+        Assert.Equal(7 * HiringFixture.CoursePriceVnd, cancelled["refundAmountVnd"]!.GetValue<int>());
         Assert.Contains(cancelled["allowedActions"]!.AsArray(), a => a!.GetValue<string>() == "confirmRefund");
         await Ok(learnerLater, url + "/refund-confirmation");
         await Conflict("state_conflict", learnerLater, url + "/refund-confirmation");

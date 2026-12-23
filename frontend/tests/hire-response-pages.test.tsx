@@ -6,7 +6,7 @@ import TutorRequestDetailPage from "@/app/(tutor)/request/[id]/page";
 import { ApiError } from "@/lib/api/http";
 
 const mocks = vi.hoisted(() => ({
-  list: vi.fn(), detail: vi.fn(), accept: vi.fn(), reject: vi.fn(), refresh: vi.fn(),
+  list: vi.fn(), detail: vi.fn(), accept: vi.fn(), reject: vi.fn(), cancel: vi.fn(), refresh: vi.fn(),
   account: { id: "tutor-1" },
 }));
 vi.mock("@/hooks/use-session", () => ({ useSession: () => ({ data: mocks.account }) }));
@@ -15,7 +15,7 @@ vi.mock("@/hooks/use-hire-requests", () => ({
   useHireRequestDetail: () => mocks.detail(),
   useAcceptHireRequest: () => ({ mutateAsync: mocks.accept, isPending: false }),
   useRejectHireRequest: () => ({ mutateAsync: mocks.reject, isPending: false }),
-  useCancelHireRequest: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useCancelHireRequest: () => ({ mutateAsync: mocks.cancel, isPending: false }),
   useCompleteHireRequest: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useInitiateHirePayment: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useConfirmHirePayment: () => ({ mutateAsync: vi.fn(), isPending: false }),
@@ -30,7 +30,7 @@ const terms = { startDate: "2030-01-01", sessionsPerWeek: 1, durationMinutes: 60
 const detail = { id: "request-1", version: "v1", status: "PENDING",
   learner: { id: "learner", displayName: "Học viên" }, tutor: { id: "tutor", displayName: "Gia sư" },
   initialTerms: terms, currentTerms: terms, finalAgreement: null, proposals: [], history: [],
-  allowedActions: ["accept", "reject"] };
+  allowedActions: ["accept", "reject"], paidSessions: 0, billsPerLesson: false, unpaidLessons: 0 };
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -75,6 +75,20 @@ describe("Tutor request pages", () => {
     await waitFor(() => expect(screen.queryByText("Dữ liệu yêu cầu đã được cập nhật bởi thao tác khác.")).not.toBeInTheDocument());
     expect(screen.getByRole("textbox")).toHaveValue("Bận lịch");
     expect(mocks.reject).toHaveBeenCalledTimes(1);
+  });
+
+  it("explains why a cancellation is refused instead of calling the data stale", async () => {
+    mocks.detail.mockReturnValue({ data: { ...detail, status: "ACCEPTED", allowedActions: ["cancel"] },
+      isLoading: false, refetch: mocks.refresh });
+    mocks.cancel.mockRejectedValue(new ApiError(409, "Gia sư chưa điểm danh.", undefined, null, "/hire-requests", "session_unmarked"));
+    const params = Promise.resolve({ id: "request-1" });
+    await act(async () => { render(<Suspense><TutorRequestDetailPage params={params} /></Suspense>); });
+    fireEvent.click(screen.getByRole("button", { name: /^Hủy/ }));
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Đổi ý" } });
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: "Xác nhận hủy" }));
+    expect(await screen.findByText("Gia sư chưa điểm danh.")).toBeInTheDocument();
+    expect(screen.queryByText("Dữ liệu yêu cầu đã được cập nhật bởi thao tác khác.")).not.toBeInTheDocument();
   });
 
   it("clears private drafts when the account changes", async () => {

@@ -10,7 +10,8 @@ export interface PaymentCheckoutDialogProps {
   isOpen: boolean;
   onClose: () => void;
   payment: HirePaymentDto | null;
-  onConfirmPayment: (paymentId: string) => void | Promise<void>;
+  /** Left out for the tutor, who shows the code but cannot report the transfer. */
+  onConfirmPayment?: (paymentId: string) => void | Promise<void>;
   isConfirming?: boolean;
   errorMessage?: string | null;
 }
@@ -37,7 +38,7 @@ export function PaymentCheckoutDialog({
       isOpen={isOpen}
       onClose={isConfirming ? () => {} : onClose}
       title="Thanh toán học phí VietQR"
-      description="Quét mã QR hoặc chuyển khoản đúng nội dung tham chiếu bên dưới để thanh toán gói học."
+      description="Quét mã QR hoặc chuyển khoản đúng nội dung tham chiếu bên dưới để thanh toán học phí."
       maxWidth="md"
     >
       <div className="space-y-4">
@@ -123,7 +124,7 @@ export function PaymentCheckoutDialog({
           >
             Đóng
           </Button>
-          {!isPaid && !isReported && (
+          {onConfirmPayment && !isPaid && !isReported && (
             <Button
               type="button"
               variant="success"

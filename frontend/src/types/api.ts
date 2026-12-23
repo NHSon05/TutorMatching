@@ -2,6 +2,7 @@
  * Cấu trúc lỗi RFC 7807 trả về từ Backend API
  */
 export interface ApiProblemDetails {
+  code?: string;
   type?: string;
   title?: string;
   status?: number;

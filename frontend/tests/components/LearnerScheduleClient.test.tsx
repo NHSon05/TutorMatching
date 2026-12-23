@@ -62,6 +62,7 @@ function hire(
       history: [],
       conversationId: `${id}-conv`,
       allowedActions: [],
+      paidSessions: 0, billsPerLesson: false, unpaidLessons: 0,
       paymentStatus,
     } as HireDetail,
   };

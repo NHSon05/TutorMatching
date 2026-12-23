@@ -1,9 +1,10 @@
 # Current Session Handoff
 
-- **Latest work**: `011-paid-lessons-and-applications`, implemented and verified on 2026-12-22, branch `feat/report`, nothing committed. The same working tree also holds an earlier dead-code cleanup.
-- **Evidence**: Domain 145, Application 117, API integration 349, Vitest 364, tsc/eslint/`next build` clean, two Playwright journeys on a throwaway database.
+- **Latest work**: tutor-created lessons with per-lesson or per-course billing (ADR-018, spec 011) on 2026-12-24, branch `main`, together with the `session_unmarked` cancel rule.
+- **Evidence**: see the latest run of Domain, Application, API integration and Vitest suites; Playwright was not run.
+- **Report**: the Word report still describes auto-generated lessons and prepaid packages.
 - **Demo data**: Development startup seeds one paid class; accounts are in `README.md`. The dev database already has the migration.
-- **Report**: updated copy is `docs/report/BaoCao_PBL3_He-Thong-Tim-Kiem-Gia-Su.docx` (the only report copy kept). Current diagrams are the `.svg`/`.png` files; three `.puml` files are marked as old.
+- **Report file**: updated copy is `docs/report/BaoCao_PBL3_He-Thong-Tim-Kiem-Gia-Su.docx` (the only report copy kept). Current diagrams are the `.svg`/`.png` files; three `.puml` files are marked as old.
 - **Next steps**: start the updated API; in Word, refresh the table of contents and check page breaks.
 - **E2E note**: the API allows 120 requests/minute per IP, so run Playwright journeys about a minute apart. The browser fixture in `backend/tests/performance/tutor-discovery` does not register the payment/lesson handlers.
 

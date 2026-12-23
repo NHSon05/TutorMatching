@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using TutorMatching.Api.IntegrationTests.Fixtures;
+using TutorMatching.Domain.Hiring;
 using TutorMatching.Domain.Tutors;
 
 namespace TutorMatching.Api.IntegrationTests.Hiring;
@@ -26,6 +27,9 @@ public sealed class CloseHireRequestTests(PostgreSqlFixture postgres)
         await f.WithDbAsync(async db => {
             var entity = await db.HireRequests.SingleAsync(r => r.Id == Guid.Parse(request["id"]!.GetValue<string>()));
             entity.PaymentStatusCode = "PAID";
+            db.HirePayments.Add(new HirePayment { Id = Guid.NewGuid(), HireRequestId = entity.Id, PayerUserId = entity.RequesterUserId,
+                IdempotencyKey = Guid.NewGuid(), UnitPriceVnd = 1, BillingSessions = 1, AmountVnd = 1, ProviderCode = "VIETQR",
+                TransferReference = "TM", StatusCode = "PAID" });
             if (status != "ACCEPTED")
             {
                 // Terminal fixtures exercise invalid actions independently of their creation path.

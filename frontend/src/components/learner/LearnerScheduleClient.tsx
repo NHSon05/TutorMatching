@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useInProgressHires } from "@/hooks/use-in-progress-hires";
-import type { HireDetail } from "@/lib/api/hire-requests";
+import { isTuitionPaid, type HireDetail } from "@/lib/api/hire-requests";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -51,7 +51,7 @@ function toEvents(detail: HireDetail): LessonEvent[] {
     title: `GS. ${detail.tutor.displayName}`,
     subtitle: mode,
     // Unpaid lessons are shown as pending until tuition is paid.
-    status: detail.paymentStatus === "PAID" ? "confirmed" : "pending",
+    status: isTuitionPaid(detail) ? "confirmed" : "pending",
   }));
 }
 

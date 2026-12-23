@@ -12,7 +12,8 @@ const samplePayment: HirePaymentDto = {
   amountVnd: 1200000,
   providerCode: "VIETQR",
   transferReference: "TM 1234ABCD",
-  qrPayload: "https://img.vietqr.io/image/MB-0000123456789-compact2.png?amount=1200000&addInfo=TM%201234ABCD",
+  qrPayload:
+    "https://img.vietqr.io/image/MB-0000123456789-compact2.png?amount=1200000&addInfo=TM%201234ABCD",
   status: "PENDING",
   createdAt: "2026-11-08T10:00:00Z",
 };
@@ -46,6 +47,9 @@ const acceptedUnpaidDetail: HireDetail = {
   // Mirrors the backend: "complete" is withheld until the request is paid.
   allowedActions: ["pay", "cancel"],
   paymentStatus: "UNPAID",
+  paidSessions: 0,
+  billsPerLesson: false,
+  unpaidLessons: 0,
   latestPayment: null,
 };
 
@@ -99,7 +103,9 @@ describe("PaymentCheckoutDialog & HireRequestDetail payment gate", () => {
     });
     expect(completeBtn).toBeDisabled();
     expect(
-      screen.getByText("Cần thanh toán học phí trước khi xác nhận hoàn tất việc học.")
+      screen.getByText(
+        "Cần thanh toán học phí trước khi xác nhận hoàn tất việc học."
+      )
     ).toBeInTheDocument();
 
     const payBtn = screen.getByRole("button", {
@@ -140,7 +146,12 @@ describe("PaymentCheckoutDialog & HireRequestDetail payment gate", () => {
     ]);
 
     render(
-      <PaymentCheckoutDialog isOpen onClose={vi.fn()} payment={reported} onConfirmPayment={vi.fn()} />
+      <PaymentCheckoutDialog
+        isOpen
+        onClose={vi.fn()}
+        payment={reported}
+        onConfirmPayment={vi.fn()}
+      />
     );
     expect(
       screen.queryByRole("button", { name: "Tôi đã chuyển khoản" })
@@ -155,33 +166,57 @@ describe("PaymentCheckoutDialog & HireRequestDetail payment gate", () => {
       endTime: "19:30",
       canMarkTaught: false,
       canConfirm: false,
+      canRemove: false,
     };
     const paid: HireDetail = {
       ...acceptedUnpaidDetail,
-      allowedActions: ["cancel"],
+      allowedActions: ["cancel", "addSession"],
       paymentStatus: "PAID",
+      paidSessions: 5,
+      finalAgreement: { terms: acceptedUnpaidDetail.initialTerms, acceptedAt: "2026-11-08T17:30:00Z", acceptedBy: "tutor-1" },
       latestPayment: { ...samplePayment, status: "PAID" },
       sessions: [
         { ...base, id: "s1", sequence: 1, status: "CONFIRMED" },
         { ...base, id: "s2", sequence: 2, status: "TAUGHT", canConfirm: true },
-        { ...base, id: "s3", sequence: 3, status: "SCHEDULED", canMarkTaught: true },
+        {
+          ...base,
+          id: "s3",
+          sequence: 3,
+          status: "SCHEDULED",
+          canMarkTaught: true,
+          canRemove: true,
+        },
         { ...base, id: "s4", sequence: 4, status: "SCHEDULED" },
       ],
     };
     const { rerender } = render(
       <HireRequestDetail detail={paid} onTrack={onTrack} />
     );
-    expect(screen.getByText(/1\/4 đã xác nhận/)).toBeInTheDocument();
-    expect(screen.getByText(/tất cả buổi học đã dạy/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Báo chưa học buổi 2" }));
-    fireEvent.click(screen.getByRole("button", { name: "Điểm danh buổi 3" }));
+    expect(screen.getByText(/1 đã học \/ 5 đã thanh toán/)).toBeInTheDocument();
+    expect(screen.getByText(/ít nhất một buổi đã học/)).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Báo chưa học buổi 2" })
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Xác nhận kết thúc buổi 3" })
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Xóa buổi 3" }));
+    // Accepted just after midnight in Vietnam: that day is allowed although the agreed start is later.
+    expect(screen.getByLabelText("Ngày học")).toHaveAttribute("min", "2026-11-09");
+    fireEvent.change(screen.getByLabelText("Ngày học"), {
+      target: { value: "2026-12-01" },
+    });
+    expect(screen.getByLabelText("Giờ bắt đầu")).toHaveValue("18:00");
+    fireEvent.submit(screen.getByRole("form", { name: "Tạo buổi học" }));
     expect(onTrack.mock.calls.map(([action]) => action)).toEqual([
       { kind: "confirmSession", sessionId: "s2", attended: false },
       { kind: "markTaught", sessionId: "s3" },
+      { kind: "removeSession", sessionId: "s3" },
+      { kind: "addSession", date: "2026-12-01", startTime: "18:00" },
     ]);
 
     fireEvent.click(screen.getByRole("button", { name: "Hủy" }));
-    expect(screen.getByText(/cần hoàn 300\.000 đ/)).toBeInTheDocument();
+    expect(screen.getByText(/cần hoàn 450\.000 đ/)).toBeInTheDocument();
 
     rerender(
       <HireRequestDetail
@@ -190,12 +225,64 @@ describe("PaymentCheckoutDialog & HireRequestDetail payment gate", () => {
           status: "CANCELLED",
           allowedActions: ["confirmRefund"],
           paymentStatus: "REFUND_PENDING",
-          refundAmountVnd: 300000,
+          refundAmountVnd: 450000,
         }}
         onTrack={onTrack}
       />
     );
     fireEvent.click(screen.getByRole("button", { name: "Đã nhận tiền hoàn" }));
     expect(onTrack).toHaveBeenLastCalledWith({ kind: "confirmRefund" });
+  });
+
+  it("lets the tutor bill the lessons that added up, and only show the code", async () => {
+    const perLesson: HireDetail = {
+      ...acceptedUnpaidDetail,
+      billsPerLesson: true,
+      unpaidLessons: 3,
+      allowedActions: ["cancel", "addSession", "issueBill"],
+    };
+    const onInitiatePayment = vi
+      .fn()
+      .mockResolvedValue({
+        ...samplePayment,
+        billingSessions: 3,
+        amountVnd: 450000,
+      });
+    const { rerender } = render(
+      <HireRequestDetail
+        detail={perLesson}
+        onInitiatePayment={onInitiatePayment}
+      />
+    );
+    expect(screen.getByText(/3 buổi chưa thanh toán/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Cần thanh toán 3 buổi · 450\.000 đ/)
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Tạo mã thanh toán (3 buổi · 450.000 đ)",
+      })
+    );
+    expect(await screen.findByTestId("payment-amount-vnd")).toHaveTextContent(
+      "450.000 đ"
+    );
+    expect(
+      screen.queryByRole("button", { name: "Tôi đã chuyển khoản" })
+    ).not.toBeInTheDocument();
+
+    // Nothing attended yet: nothing is owed, so no "unpaid" badge and no code to create.
+    rerender(
+      <HireRequestDetail
+        detail={{
+          ...perLesson,
+          unpaidLessons: 0,
+          allowedActions: ["cancel", "addSession"],
+        }}
+      />
+    );
+    expect(screen.queryByText(/hưa thanh toán/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /mã thanh toán/ })
+    ).not.toBeInTheDocument();
   });
 });

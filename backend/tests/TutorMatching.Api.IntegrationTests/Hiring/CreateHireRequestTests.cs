@@ -17,6 +17,13 @@ public sealed class CreateHireRequestTests(PostgreSqlFixture postgres)
         ["expectedListedPriceVnd"] = course ? 180000 : 150000,
         ["schedules"] = new JsonArray(new JsonObject { ["dayOfWeek"] = 1, ["startTime"] = "18:00", ["endTime"] = "19:00" })
     };
+    /// <summary>A course is paid up front; a request without one is billed per lesson.</summary>
+    internal static JsonObject CoursePayload(HiringFixture f)
+    {
+        var body = Payload(f, course: true);
+        body["courseId"] = f.CourseId.ToString();
+        return body;
+    }
     internal static async Task<HttpResponseMessage> Send(HttpClient client, JsonObject body, Guid key, bool csrf = true)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/hire-requests") { Content = JsonContent.Create(body) };

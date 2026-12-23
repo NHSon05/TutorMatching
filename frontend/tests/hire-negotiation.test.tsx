@@ -31,6 +31,7 @@ const detail: HireDetail = {
   history: [],
   conversationId: "conversation",
   allowedActions: ["propose"],
+  paidSessions: 0, billsPerLesson: false, unpaidLessons: 0,
 };
 const send = () =>
   fireEvent.click(screen.getByRole("button", { name: "Gửi đề xuất" }));

@@ -45,6 +45,7 @@ const detail = {
   history: [],
   conversationId: "conv-1",
   allowedActions: [],
+  paidSessions: 0, billsPerLesson: false, unpaidLessons: 0,
   paymentStatus: "UNPAID",
 } as HireDetail;
 

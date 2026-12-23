@@ -45,6 +45,7 @@ const sampleDetail: HireDetail = {
   ],
   conversationId: "conv-456",
   allowedActions: ["accept", "reject"],
+  paidSessions: 0, billsPerLesson: false, unpaidLessons: 0,
 };
 
 describe("HireRequestDetail component", () => {

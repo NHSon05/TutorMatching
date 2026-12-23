@@ -39,6 +39,15 @@ export function HireRequestPage({
   );
 }
 
+// A 409 with one of these codes explains why the request cannot be closed yet; the form is not stale.
+const closingRules = new Set([
+  "payment_unresolved",
+  "payment_required",
+  "session_unconfirmed",
+  "session_unmarked",
+  "sessions_incomplete",
+]);
+
 function HireRequestPageContent({
   id,
   backHref,
@@ -76,7 +85,11 @@ function HireRequestPageContent({
   };
 
   const extractError = (err: unknown) => {
-    if (err instanceof ApiError && err.status === 409) {
+    if (
+      err instanceof ApiError &&
+      err.status === 409 &&
+      !closingRules.has(err.code ?? "")
+    ) {
       setIsConflict(true);
       return;
     }

@@ -92,7 +92,8 @@ public sealed class HireRequestQueries(ApplicationDbContext db, ICurrentUser use
         var conversation = await db.Conversations.Where(c => c.HireRequestId == id).Select(c => c.Id).SingleAsync(ct);
         var actions = new List<string>();
         request.Negotiations = proposals;
-        request.Sessions = await db.HireSessions.AsNoTracking().Where(s => s.HireRequestId == id).OrderBy(s => s.Sequence).ToListAsync(ct);
+        request.Sessions = await db.HireSessions.AsNoTracking().Where(s => s.HireRequestId == id).OrderBy(s => s.Date).ThenBy(s => s.StartTime).ToListAsync(ct);
+        request.Payments = await db.HirePayments.AsNoTracking().Where(p => p.HireRequestId == id).ToListAsync(ct);
         var now = clock.UtcNow;
         if (request.CanRespond(actor.Id, profile.UserId)) actions.Add("reject");
         if (request.CanPropose(actor.Id, profile.UserId))
@@ -105,11 +106,14 @@ public sealed class HireRequestQueries(ApplicationDbContext db, ICurrentUser use
             }
         }
         if (request.CanCancel(actor.Id, profile.UserId)) actions.Add("cancel");
-        if (request.CanComplete(actor.Id, profile.UserId) && !request.RequiresPaymentBeforeComplete &&
+        if (request.CanComplete(actor.Id, profile.UserId) && !request.RequiresPaymentBeforeComplete(now) &&
+            request.PaymentStatusCode != "AWAITING_CONFIRMATION" &&
             !request.HasUnfinishedSessions(now)) actions.Add("complete");
         if (request.CanPay(actor.Id)) actions.Add("pay");
-        if (request.CanConfirmCash(actor.Id, profile.UserId)) actions.Add("confirmCash");
+        if (request.CanConfirmCash(actor.Id, profile.UserId, now)) actions.Add("confirmCash");
+        if (request.CanIssueBill(actor.Id, profile.UserId, now)) actions.Add("issueBill");
         if (request.CanConfirmTransfer(actor.Id, profile.UserId)) actions.Add("confirmTransfer");
+        if (request.CanAddSession(actor.Id, profile.UserId)) actions.Add("addSession");
         if (request.CanConfirmRefund(actor.Id)) actions.Add("confirmRefund");
         var reviewState = await db.HireReviews.AsNoTracking()
             .Where(r => r.HireRequestId == id)
@@ -169,15 +173,19 @@ public sealed class HireRequestQueries(ApplicationDbContext db, ICurrentUser use
             PaidAt = request.PaidAt,
             LatestPayment = latestPayment,
             Review = review,
+            PaidSessions = request.PaidSessions,
+            BillsPerLesson = request.BillsPerLesson,
+            UnpaidLessons = request.UnpaidLessons(now),
             RefundAmountVnd = request.RefundAmountVnd,
-            Sessions = request.Sessions.Count == 0 ? null : request.Sessions.Select(s => new HireSessionDto
+            Sessions = request.Sessions.Count == 0 ? null : request.Sessions.Select((s, index) => new HireSessionDto
             {
-                Id = s.Id, Sequence = s.Sequence, Date = s.Date,
+                Id = s.Id, Sequence = index + 1, Date = s.Date,
                 StartTime = s.StartTime.ToString("HH:mm", CultureInfo.InvariantCulture),
                 EndTime = s.EndTime.ToString("HH:mm", CultureInfo.InvariantCulture),
                 Status = s.IsSettled(now) ? "CONFIRMED" : s.StatusCode,
                 CanMarkTaught = request.CanMarkTaught(s, actor.Id, profile.UserId, now),
                 CanConfirm = request.CanConfirmSession(s, actor.Id, now),
+                CanRemove = request.CanRemoveSession(s, actor.Id, profile.UserId),
             }).ToArray(),
         };
         await tx.CommitAsync(ct);
@@ -188,9 +196,9 @@ public sealed class HireRequestQueries(ApplicationDbContext db, ICurrentUser use
     {
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
         var actor = await Actor(ct);
-        var request = await Scoped(actor).Include(r => r.Course).Include(r => r.Sessions).SingleOrDefaultAsync(r => r.Id == id, ct)
+        var request = await Scoped(actor).Include(r => r.Course).Include(r => r.Sessions).Include(r => r.Payments).AsSplitQuery().SingleOrDefaultAsync(r => r.Id == id, ct)
             ?? throw new HireStoreException("not_found");
-        var (unitPrice, billingSessions, amountVnd) = request.CalculatePackageBilling();
+        var (unitPrice, billingSessions, amountVnd) = request.CalculateBilling(clock.UtcNow);
         var items = await db.HirePayments.AsNoTracking()
             .Where(p => p.HireRequestId == id)
             .OrderByDescending(p => p.CreatedAt)

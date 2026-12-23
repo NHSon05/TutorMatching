@@ -170,3 +170,13 @@ Search by ADR ID, subsystem, or keyword. Add only durable decisions; keep each A
 - Cancelling after payment records `refund_amount_vnd` = untaught lessons x unit price (`REFUND_PENDING` -> `REFUNDED` by the learner). The system never moves money.
 - Demand posts are stored only for signed-in learners; matched tutors apply once per post (`demand_applications`).
 - Evidence: `HireSessionTests`, `HireSessionEndpointTests`, `TutorMatchingProfileApiTests`, `hire-payment-and-review.spec.ts`.
+
+## ADR-018 - Tutor-created lessons, billed per lesson or per course
+
+- Date: 2026-12-24; requested by user. Supersedes the generated lessons, billing, completion and refund rules in ADR-017.
+- Accepting or paying creates no lessons. The tutor creates each one and ends it once it has started; the learner attends or disputes (3 days of silence counts).
+- No course = `BillsPerLesson`: open-ended, taught first. The tutor bills every attended unpaid lesson, after each one or accumulated (`issueBill`, or `confirmCash`). One open bill at a time.
+- With a course: the whole course is paid up front and caps the lessons (split chosen by the agent, not the user).
+- Completing needs no debt, at least one lesson and none open. Cancelling keeps attended lessons payable. Paid but untaught lessons are owed back.
+- Migration `RemoveGeneratedLessons` deletes generated lessons nobody taught. Old prepaid packages without a course become credit.
+- Evidence: `HireSessionTests`, `HireSessionEndpointTests`, `HirePaymentEndpointTests`, `PaymentCheckoutDialog.test.tsx`.

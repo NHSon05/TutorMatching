@@ -139,9 +139,19 @@ function TutorHireCard({
   isDetailError: boolean;
 }) {
   const terms = detail?.finalAgreement?.terms ?? detail?.currentTerms;
-  const payment = detail?.paymentStatus
-    ? paymentInfo[detail.paymentStatus]
-    : undefined;
+  // Per lesson nothing is owed before the first lesson was attended.
+  const owesNothingYet =
+    detail?.billsPerLesson &&
+    detail.paymentStatus === "UNPAID" &&
+    detail.unpaidLessons === 0;
+  const payment =
+    detail?.paymentStatus && !owesNothingYet
+      ? paymentInfo[
+          detail.unpaidLessons > 0 && detail.paymentStatus === "PAID"
+            ? "UNPAID"
+            : detail.paymentStatus
+        ]
+      : undefined;
 
   return (
     <Card className="flex h-full flex-col justify-between gap-4">

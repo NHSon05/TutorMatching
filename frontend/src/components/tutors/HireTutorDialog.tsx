@@ -387,8 +387,12 @@ function HireForm({
             error={fieldError("paymentMethod")}
             helperText={
               paymentMethod === "CASH"
-                ? "Trả tiền mặt trực tiếp cho gia sư sau khi gia sư nhận lớp; gia sư xác nhận đã nhận tiền trên hệ thống."
-                : "Sau khi gia sư nhận lớp, quét mã VietQR và chuyển khoản đúng nội dung để thanh toán."
+                ? course
+                  ? "Trả tiền mặt cho gia sư trước khi bắt đầu khóa học; gia sư xác nhận đã nhận tiền trên hệ thống."
+                  : "Học trước, trả tiền mặt sau từng buổi hoặc cộng dồn nhiều buổi; gia sư xác nhận đã nhận tiền trên hệ thống."
+                : course
+                  ? "Sau khi gia sư nhận lớp, quét mã VietQR để thanh toán trọn khóa học."
+                  : "Học trước, trả sau: gia sư tạo mã VietQR sau từng buổi hoặc cộng dồn nhiều buổi rồi thu một lần."
             }
           >
             <Radio value="BANK_TRANSFER" label="Chuyển khoản (VietQR)" />

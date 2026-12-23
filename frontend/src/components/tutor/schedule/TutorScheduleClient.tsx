@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useInProgressHires } from "@/hooks/use-in-progress-hires";
-import type { HireDetail } from "@/lib/api/hire-requests";
+import { isTuitionPaid, type HireDetail } from "@/lib/api/hire-requests";
 import {
   getAvailability,
   type Availability,
@@ -65,7 +65,7 @@ function lessonEvents(detail: HireDetail): CalendarItem[] {
     endTime: slot.endTime,
     title: `HV. ${detail.learner.displayName}`,
     subtitle: mode,
-    status: detail.paymentStatus === "PAID" ? "confirmed" : "pending",
+    status: isTuitionPaid(detail) ? "confirmed" : "pending",
   }));
 }
 

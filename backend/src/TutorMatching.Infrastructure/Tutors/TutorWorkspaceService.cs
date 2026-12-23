@@ -40,8 +40,8 @@ public sealed class TutorWorkspaceService(ApplicationDbContext db, IClock clock)
                 n.ExtractedDemandDetail.DemandPost.RequesterUserId != null &&
                 !db.DemandApplications.Any(a => a.TutorProfileId == profile.Id &&
                     a.DemandPostId == n.ExtractedDemandDetail.DemandPostId), cancellationToken),
-            PaymentsToConfirm: await accepted.CountAsync(r => r.PaymentStatusCode == "AWAITING_CONFIRMATION", cancellationToken),
-            SessionsToMark: await accepted.Where(r => r.PaymentStatusCode == "PAID" || r.IsLegacy).SelectMany(r => r.Sessions)
+            PaymentsToConfirm: await requests.CountAsync(r => r.PaymentStatusCode == "AWAITING_CONFIRMATION", cancellationToken),
+            SessionsToMark: await accepted.Where(r => r.IsLegacy || r.CourseId == null || r.Payments.Any(p => p.StatusCode == "PAID")).SelectMany(r => r.Sessions)
                 .CountAsync(s => s.StatusCode == "SCHEDULED" && (s.Date < today || (s.Date == today && s.EndTime <= time)), cancellationToken),
             HasBankAccount: profile.BankAccount is not null,
             TodaySessions: todaySessions.Select(x => new TodaySessionDto(x.Session.Id, x.Session.HireRequestId, x.FullName, x.Subject,

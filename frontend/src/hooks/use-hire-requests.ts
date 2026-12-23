@@ -18,6 +18,8 @@ import {
   submitHireReview,
   replyHireReview,
   resolveHireTransfer,
+  addHireSession,
+  removeHireSession,
   markHireSessionTaught,
   confirmHireSession,
   confirmHireRefund,
@@ -242,6 +244,8 @@ export function useReplyHireReview(id: string) {
 
 export type HireTrackingAction =
   | { kind: "resolveTransfer"; paymentId: string; received: boolean }
+  | { kind: "addSession"; date: string; startTime: string }
+  | { kind: "removeSession"; sessionId: string }
   | { kind: "markTaught"; sessionId: string }
   | { kind: "confirmSession"; sessionId: string; attended: boolean }
   | { kind: "confirmRefund" };
@@ -257,6 +261,10 @@ export function useTrackHireRequest(id: string) {
       switch (action.kind) {
         case "resolveTransfer":
           return resolveHireTransfer(id, action.paymentId, action.received);
+        case "addSession":
+          return addHireSession(id, action.date, action.startTime);
+        case "removeSession":
+          return removeHireSession(id, action.sessionId);
         case "markTaught":
           return markHireSessionTaught(id, action.sessionId);
         case "confirmSession":

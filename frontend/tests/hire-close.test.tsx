@@ -58,6 +58,7 @@ const baseAcceptedDetail: HireDetail = {
   ],
   conversationId: "conv-1",
   allowedActions: ["cancel", "complete"],
+  paidSessions: 0, billsPerLesson: false, unpaidLessons: 0,
 };
 
 describe("CloseRequestDialog & Terminal Controls (T042)", () => {

@@ -98,6 +98,7 @@ export interface HireSessionDto {
   status: "SCHEDULED" | "TAUGHT" | "CONFIRMED" | string;
   canMarkTaught: boolean;
   canConfirm: boolean;
+  canRemove: boolean;
 }
 
 export interface HirePaymentsResponse {
@@ -160,8 +161,10 @@ export interface HireDetail {
     | "complete"
     | "pay"
     | "confirmCash"
+    | "issueBill"
     | "confirmTransfer"
     | "confirmRefund"
+    | "addSession"
     | "review"
     | "replyReview"
     | string
@@ -171,9 +174,21 @@ export interface HireDetail {
   paidAt?: string | null;
   latestPayment?: HirePaymentDto | null;
   sessions?: HireSessionDto[];
+  /** Lessons covered by every payment received so far. */
+  paidSessions: number;
+  /** Taught first and billed by the tutor, instead of paying for a whole course up front. */
+  billsPerLesson: boolean;
+  /** Attended lessons not paid yet (per-lesson classes only), including those on an open bill. */
+  unpaidLessons: number;
   refundAmountVnd?: number | null;
   review?: HireReviewDto | null;
 }
+
+/** Nothing is owed right now: the course is paid, or every attended lesson is. */
+export const isTuitionPaid = (detail: HireDetail) =>
+  detail.billsPerLesson
+    ? detail.unpaidLessons === 0
+    : detail.paymentStatus === "PAID";
 
 export interface HirePage {
   items: HireSummary[];
@@ -358,6 +373,22 @@ export async function resolveHireTransfer(
   await http.post(`/hire-requests/${id}/payments/${paymentId}/receipt`, {
     received,
   });
+}
+
+/** The end time follows from the agreed lesson length. */
+export async function addHireSession(
+  id: string,
+  date: string,
+  startTime: string
+): Promise<void> {
+  await http.post(`/hire-requests/${id}/sessions`, { date, startTime });
+}
+
+export async function removeHireSession(
+  id: string,
+  sessionId: string
+): Promise<void> {
+  await http.delete(`/hire-requests/${id}/sessions/${sessionId}`);
 }
 
 export async function markHireSessionTaught(

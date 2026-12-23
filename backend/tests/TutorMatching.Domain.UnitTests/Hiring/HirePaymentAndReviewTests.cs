@@ -15,7 +15,7 @@ public sealed class HirePaymentAndReviewTests
     private static HireRequest CreateAcceptedRequest(
         int sessionsPerWeek = 2,
         int pricePerSessionVnd = 300_000,
-        int? courseSessionCount = null)
+        int? courseSessionCount = 8)
     {
         var courseId = courseSessionCount.HasValue ? Guid.NewGuid() : (Guid?)null;
         var request = new HireRequest
@@ -55,23 +55,20 @@ public sealed class HirePaymentAndReviewTests
     }
 
     [Fact]
-    public void CalculatePackageBilling_WithoutCourse_UsesFourWeeksMultiplier()
+    public void CalculateBilling_WithoutCourse_CountsOnlyAttendedUnpaidLessons()
     {
         var request = CreateAcceptedRequest(sessionsPerWeek: 3, pricePerSessionVnd: 250_000, courseSessionCount: null);
-
-        var (unitPriceVnd, billingSessions, amountVnd) = request.CalculatePackageBilling();
-
-        Assert.Equal(250_000, unitPriceVnd);
-        Assert.Equal(12, billingSessions); // 3 sessions/week * 4 weeks
-        Assert.Equal(3_000_000, amountVnd);
+        Assert.Equal((250_000, 0, 0), request.CalculateBilling(Now));
+        foreach (var status in new[] { "CONFIRMED", "CONFIRMED", "SCHEDULED" }) request.Sessions.Add(new HireSession { StatusCode = status });
+        Assert.Equal((250_000, 2, 500_000), request.CalculateBilling(Now));
     }
 
     [Fact]
-    public void CalculatePackageBilling_WithCourseSessionCount_UsesCourseSessionCount()
+    public void CalculateBilling_WithCourseSessionCount_UsesCourseSessionCount()
     {
         var request = CreateAcceptedRequest(sessionsPerWeek: 2, pricePerSessionVnd: 350_000, courseSessionCount: 10);
 
-        var (unitPriceVnd, billingSessions, amountVnd) = request.CalculatePackageBilling();
+        var (unitPriceVnd, billingSessions, amountVnd) = request.CalculateBilling(Now);
 
         Assert.Equal(350_000, unitPriceVnd);
         Assert.Equal(10, billingSessions);
@@ -321,7 +318,7 @@ public sealed class HirePaymentAndReviewTests
 
     private static void FinishSessions(HireRequest request)
     {
-        foreach (var session in request.Sessions) session.StatusCode = "CONFIRMED";
+        while (request.Sessions.Count < request.PaidSessions) request.Sessions.Add(new HireSession { StatusCode = "CONFIRMED" });
     }
 
     private static HireRequest CreateCompletedPaidRequest()

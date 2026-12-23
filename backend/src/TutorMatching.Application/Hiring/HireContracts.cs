@@ -295,6 +295,15 @@ public sealed class HireDetail
     public HireReviewDto? Review { get; init; }
     [JsonPropertyName("sessions"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public HireSessionDto[]? Sessions { get; init; }
+    /// <summary>Lessons covered by every payment received so far.</summary>
+    [JsonPropertyName("paidSessions"), JsonRequired, Required]
+    public int PaidSessions { get; init; }
+    /// <summary>Taught first and billed by the tutor, instead of paying for a whole course up front.</summary>
+    [JsonPropertyName("billsPerLesson"), JsonRequired, Required]
+    public bool BillsPerLesson { get; init; }
+    /// <summary>Attended lessons of a per-lesson class not paid yet, including those on an open bill.</summary>
+    [JsonPropertyName("unpaidLessons"), JsonRequired, Required]
+    public int UnpaidLessons { get; init; }
     [JsonPropertyName("refundAmountVnd"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? RefundAmountVnd { get; init; }
 }
@@ -320,6 +329,18 @@ public sealed class HireSessionDto
     public bool CanMarkTaught { get; init; }
     [JsonPropertyName("canConfirm"), JsonRequired, Required]
     public bool CanConfirm { get; init; }
+    [JsonPropertyName("canRemove"), JsonRequired, Required]
+    public bool CanRemove { get; init; }
+}
+
+/// <summary>The end time follows from the agreed lesson length.</summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed class AddHireSessionCommand
+{
+    [JsonPropertyName("date"), JsonRequired, Required]
+    public DateOnly Date { get; init; }
+    [JsonPropertyName("startTime"), JsonRequired, Required]
+    public string StartTime { get; init; } = null!;
 }
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]

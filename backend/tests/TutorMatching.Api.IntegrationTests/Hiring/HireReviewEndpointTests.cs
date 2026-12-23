@@ -40,7 +40,7 @@ public sealed class HireReviewEndpointTests(PostgreSqlFixture postgres)
         using var anonymous = f.Factory.CreateApiClient();
 
         // 1. Create and accept hire request
-        var payload = CreateHireRequestTests.Payload(f);
+        var payload = CreateHireRequestTests.CoursePayload(f);
         using var createdResp = await CreateHireRequestTests.Send(learner, payload, Guid.NewGuid());
         Assert.Equal(HttpStatusCode.Created, createdResp.StatusCode);
         var created = (await createdResp.Content.ReadFromJsonAsync<JsonObject>())!;

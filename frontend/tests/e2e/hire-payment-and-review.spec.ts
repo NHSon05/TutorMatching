@@ -1,8 +1,8 @@
 import { test, expect } from "@playwright/test";
 
-// Attendance, completion and review need lessons in the past, so they are covered by
-// HireSessionEndpointTests and HireReviewEndpointTests (backend) with a controlled clock.
-test("tutor confirms the transfer, completion waits for lessons, and cancelling records the refund", async ({
+// Attendance, billing, completion and review need lessons in the past, so they are covered by
+// HireSessionEndpointTests, HirePaymentEndpointTests and HireReviewEndpointTests (backend).
+test("a per-lesson class needs no payment up front and can be cancelled without a refund", async ({
   page,
   context,
 }) => {
@@ -73,44 +73,37 @@ test("tutor confirms the transfer, completion waits for lessons, and cancelling 
   await expect(
     page.getByRole("status", { name: "Trạng thái yêu cầu" })
   ).toHaveText("Đã chấp nhận");
+
+
+  // 3. The tutor creates a lesson without waiting for a payment; there is nothing to bill yet
+  await page.getByLabel("Ngày học").fill(futureDate);
+  await page.getByRole("button", { name: "Tạo buổi học" }).click();
   const lessons = page
     .getByRole("list", { name: "Danh sách buổi học" })
     .getByRole("listitem");
-  await expect(lessons.first()).toBeVisible();
-
-  // 3. Learner reports the transfer; that alone must not count as paid
-  await login("learner@example.test");
-  await page.goto("/learner/requests");
-  await page.getByRole("link", { name: "Xem chi tiết →" }).first().click();
-  const completeBtn = page.getByRole("button", { name: "Hoàn tất", exact: true });
-  await expect(completeBtn).toBeDisabled();
-  await page.getByRole("button", { name: "Thanh toán học phí" }).click();
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Tôi đã chuyển khoản" })
-    .click();
+  await expect(lessons).toHaveCount(1);
   await expect(
-    page.getByText("Đã báo chuyển khoản. Đang chờ gia sư xác nhận đã nhận tiền.")
-  ).toBeVisible();
+    page.getByRole("button", { name: /Tạo mã thanh toán/ })
+  ).toHaveCount(0);
 
-  // 4. Tutor confirms the money arrived; completion still waits for the lessons
-  await login("tutor@example.test");
-  await page.goto("/request");
-  await page.getByRole("link", { name: "Xem chi tiết →" }).first().click();
-  await page.getByRole("button", { name: "Đã nhận được tiền" }).click();
-  await expect(page.getByText(/Đã thanh toán học phí/)).toBeVisible();
-  await expect(completeBtn).toBeDisabled();
-
-  // 5. Learner cancels: every lesson is untaught, so the whole package is owed back
+  // 4. The learner owes nothing, cannot complete before a lesson took place, and may cancel
   await login("learner@example.test");
   await page.goto("/learner/requests");
   await page.getByRole("link", { name: "Xem chi tiết →" }).first().click();
+  await expect(lessons).toHaveCount(1);
+  await expect(
+    page.getByRole("button", { name: "Hoàn tất", exact: true })
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Thanh toán học phí" })
+  ).toHaveCount(0);
   await page.getByRole("button", { name: "Hủy", exact: true }).click();
   const closeDialog = page.getByRole("dialog");
   await closeDialog.getByLabel(/Lý do hủy/).fill("Đổi lịch học");
   await closeDialog.getByText(/Tôi xác nhận muốn hủy/).click();
   await closeDialog.getByRole("button", { name: "Xác nhận hủy" }).click();
-  await expect(page.getByText(/Gia sư cần hoàn/)).toBeVisible();
-  await page.getByRole("button", { name: "Đã nhận tiền hoàn" }).click();
-  await expect(page.getByText(/Gia sư đã hoàn/)).toBeVisible();
+  await expect(
+    page.getByRole("status", { name: "Trạng thái yêu cầu" })
+  ).toHaveText("Đã hủy");
+  await expect(page.getByText(/Gia sư cần hoàn/)).toHaveCount(0);
 });

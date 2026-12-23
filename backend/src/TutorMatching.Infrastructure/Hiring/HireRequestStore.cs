@@ -137,6 +137,7 @@ public sealed class HireRequestStore(ApplicationDbContext db, IEventPublisher? e
                     throw new HireStoreException("version_conflict");
                 await db.Entry(request).Collection(r => r.Negotiations).LoadAsync(cancellationToken);
                 await db.Entry(request).Collection(r => r.Sessions).LoadAsync(cancellationToken);
+                await db.Entry(request).Collection(r => r.Payments).LoadAsync(cancellationToken);
             }
             // The tutor profile row is locked FOR UPDATE above, so two writers cannot both claim the same window.
             var busy = await TutorBusySchedule.LoadAsync(db, profile.Id, request?.Id, cancellationToken);

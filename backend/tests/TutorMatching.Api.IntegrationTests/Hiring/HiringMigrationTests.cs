@@ -24,6 +24,28 @@ public sealed class HiringMigrationTests(PostgreSqlFixture postgres)
     }
 
     [Fact]
+    public async Task GeneratedLessonsAreRemovedButTaughtOnesStay()
+    {
+        await using var f = await HiringFixture.CreateAsync(postgres);
+        using var learner = await f.CreateClientAsync(f.Learner);
+        using var created = await CreateHireRequestTests.Send(learner, CreateHireRequestTests.Payload(f), Guid.NewGuid());
+        created.EnsureSuccessStatusCode();
+        await f.WithDbAsync(async db =>
+        {
+            await DatabaseMigrationRunner.MigrateAsync(db, "20261221180920_AddSessionsRefundsAndDemandApplications");
+            var id = await db.HireRequests.Select(r => r.Id).SingleAsync();
+            foreach (var (status, sequence) in new[] { ("CONFIRMED", 1), ("TAUGHT", 2), ("SCHEDULED", 3) })
+                db.HireSessions.Add(new() { Id = Guid.NewGuid(), HireRequestId = id, Sequence = sequence, Date = new DateOnly(2026, 12, sequence),
+                    StartTime = new TimeOnly(18, 0), EndTime = new TimeOnly(19, 0), StatusCode = status,
+                    TaughtAt = status == "SCHEDULED" ? null : DateTimeOffset.UtcNow, ConfirmedAt = status == "CONFIRMED" ? DateTimeOffset.UtcNow : null });
+            await db.SaveChangesAsync();
+            await DatabaseMigrationRunner.MigrateAsync(db);
+            Assert.Equal(new[] { "CONFIRMED", "TAUGHT" }, await db.HireSessions.OrderBy(x => x.Sequence).Select(x => x.StatusCode).ToArrayAsync());
+            return true;
+        });
+    }
+
+    [Fact]
     public async Task LegacyRowsKeepUnknownActorAndGetDeterministicSequencesAndSnapshots()
     {
         await using var factory = await postgres.CreateFactoryAsync(Previous);

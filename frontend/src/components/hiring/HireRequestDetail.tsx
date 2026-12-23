@@ -69,18 +69,20 @@ const modeNames: Record<string, string> = {
   HYBRID: "Kết hợp (Hybrid)",
 };
 
-const paymentStatuses: Record<string, { label: string; variant: BadgeVariant }> =
-  {
-    UNPAID: { label: "Chưa thanh toán học phí", variant: "warning" },
-    PENDING: { label: "Chưa thanh toán học phí", variant: "warning" },
-    AWAITING_CONFIRMATION: {
-      label: "Chờ gia sư xác nhận đã nhận tiền",
-      variant: "warning",
-    },
-    PAID: { label: "Đã thanh toán học phí", variant: "success" },
-    REFUND_PENDING: { label: "Chờ hoàn tiền", variant: "warning" },
-    REFUNDED: { label: "Đã hoàn tiền", variant: "success" },
-  };
+const paymentStatuses: Record<
+  string,
+  { label: string; variant: BadgeVariant }
+> = {
+  UNPAID: { label: "Chưa thanh toán học phí", variant: "warning" },
+  PENDING: { label: "Chưa thanh toán học phí", variant: "warning" },
+  AWAITING_CONFIRMATION: {
+    label: "Chờ gia sư xác nhận đã nhận tiền",
+    variant: "warning",
+  },
+  PAID: { label: "Đã thanh toán học phí", variant: "success" },
+  REFUND_PENDING: { label: "Chờ hoàn tiền", variant: "warning" },
+  REFUNDED: { label: "Đã hoàn tiền", variant: "success" },
+};
 
 /** "2026-12-08" -> "08/12/2026", same format as the session list. */
 const formatDate = (isoDate: string) => isoDate.split("-").reverse().join("/");
@@ -165,33 +167,55 @@ export function HireRequestDetail({
   const canConfirmTransfer =
     detail.allowedActions.includes("confirmTransfer") && detail.latestPayment;
   const canConfirmRefund = detail.allowedActions.includes("confirmRefund");
-  const paymentStatus = detail.paymentStatus
-    ? paymentStatuses[detail.paymentStatus]
-    : undefined;
+  const canIssueBill = detail.allowedActions.includes("issueBill");
+  const hasPaid = detail.paidSessions > 0;
+  const { billsPerLesson, unpaidLessons } = detail;
+  const unpaidVnd =
+    unpaidLessons *
+    (detail.finalAgreement?.terms ?? detail.currentTerms).priceVnd;
+  const unpaidText = `${unpaidLessons} buổi · ${formatVnd(unpaidVnd)}`;
+  // Per lesson, "unpaid" and "paid" only mean something once lessons were attended.
+  const paymentStatus =
+    billsPerLesson &&
+    unpaidLessons > 0 &&
+    detail.paymentStatus !== "AWAITING_CONFIRMATION"
+      ? {
+          label: `${unpaidLessons} buổi chưa thanh toán`,
+          variant: "warning" as const,
+        }
+      : (billsPerLesson && detail.paymentStatus === "UNPAID") ||
+          !detail.paymentStatus
+        ? undefined
+        : paymentStatuses[detail.paymentStatus];
   const hasRefund =
     detail.paymentStatus === "REFUND_PENDING" ||
     detail.paymentStatus === "REFUNDED";
   const sessions = detail.sessions ?? [];
-  // The backend withholds "complete" until tuition is paid and every lesson is settled.
+  // The backend withholds "complete" until tuition is paid, a lesson took place and none is open.
   const completeBlockedReason =
     detail.status !== "ACCEPTED" || canComplete || !detail.paymentStatus
       ? null
-      : detail.paymentStatus === "PAID"
-        ? "Chỉ hoàn tất được khi tất cả buổi học đã dạy và được xác nhận."
-        : detail.paymentStatus === "AWAITING_CONFIRMATION"
-          ? canConfirmTransfer
-            ? `Học viên báo đã chuyển ${formatVnd(canConfirmTransfer.amountVnd)} với nội dung ${canConfirmTransfer.transferReference}. Kiểm tra tài khoản trước khi xác nhận.`
-            : "Đã báo chuyển khoản. Đang chờ gia sư xác nhận đã nhận tiền."
-          : isCash
-            ? canConfirmCash
-              ? "Xác nhận đã nhận tiền mặt từ học viên trước khi hoàn tất."
-              : "Thanh toán tiền mặt trực tiếp cho gia sư; gia sư sẽ xác nhận đã nhận."
-            : "Cần thanh toán học phí trước khi xác nhận hoàn tất việc học.";
+      : detail.paymentStatus === "AWAITING_CONFIRMATION"
+        ? canConfirmTransfer
+          ? `Học viên báo đã chuyển ${formatVnd(canConfirmTransfer.amountVnd)} với nội dung ${canConfirmTransfer.transferReference}. Kiểm tra tài khoản trước khi xác nhận.`
+          : "Đã báo chuyển khoản. Đang chờ gia sư xác nhận đã nhận tiền."
+        : unpaidLessons > 0
+          ? `Cần thanh toán ${unpaidText} đã học trước khi hoàn tất.`
+          : hasPaid || billsPerLesson
+            ? "Chỉ hoàn tất được khi có ít nhất một buổi đã học và không còn buổi nào chưa kết thúc hoặc chưa điểm danh."
+            : isCash
+              ? canConfirmCash
+                ? "Xác nhận đã nhận tiền mặt từ học viên trước khi hoàn tất."
+                : "Thanh toán tiền mặt trực tiếp cho gia sư; gia sư sẽ xác nhận đã nhận."
+              : "Cần thanh toán học phí trước khi xác nhận hoàn tất việc học.";
   // Preview only; the backend calculates the recorded amount.
   const refundPreviewVnd =
-    detail.paymentStatus === "PAID" && detail.latestPayment
-      ? sessions.filter((s) => s.status === "SCHEDULED").length *
-        detail.latestPayment.unitPriceVnd
+    hasPaid && detail.latestPayment
+      ? Math.max(
+          0,
+          detail.paidSessions -
+            sessions.filter((s) => s.status !== "SCHEDULED").length
+        ) * detail.latestPayment.unitPriceVnd
       : 0;
 
   const handleOpenPayment = async () => {
@@ -313,7 +337,8 @@ export function HireRequestDetail({
                 </Badge>
                 {(detail.status === "ACCEPTED" ||
                   detail.status === "COMPLETED" ||
-                  hasRefund) &&
+                  hasRefund ||
+                  unpaidLessons > 0) &&
                   paymentStatus && (
                     <Badge variant={paymentStatus.variant} shape="pill">
                       {isCash ? "Tiền mặt · " : "Chuyển khoản · "}
@@ -351,6 +376,7 @@ export function HireRequestDetail({
 
           {/* Action buttons (pay/review/cancel/complete) when permitted */}
           {(canPay ||
+            canIssueBill ||
             canConfirmCash ||
             canConfirmTransfer ||
             canReview ||
@@ -359,6 +385,19 @@ export function HireRequestDetail({
             completeBlockedReason) && (
             <div className="space-y-2 mt-4">
               <div className="flex flex-wrap justify-end gap-2">
+                {canIssueBill && (
+                  <Button
+                    variant="brand"
+                    size="medium"
+                    onClick={() => void handleOpenPayment()}
+                    isLoading={isInitiatingPayment}
+                    disabled={isInitiatingPayment}
+                  >
+                    {detail.paymentStatus === "PENDING"
+                      ? "Xem mã thanh toán"
+                      : `Tạo mã thanh toán (${unpaidText})`}
+                  </Button>
+                )}
                 {canPay && (
                   <Button
                     variant="brand"
@@ -378,7 +417,9 @@ export function HireRequestDetail({
                     isLoading={isConfirmingPayment}
                     disabled={isConfirmingPayment}
                   >
-                    Xác nhận đã nhận tiền mặt
+                    {billsPerLesson
+                      ? `Đã nhận tiền mặt (${unpaidText})`
+                      : "Xác nhận đã nhận tiền mặt"}
                   </Button>
                 )}
                 {canConfirmTransfer && (
@@ -458,6 +499,13 @@ export function HireRequestDetail({
                   </Button>
                 )}
               </div>
+              {(canIssueBill && detail.paymentStatus !== "PENDING") ||
+              (canConfirmCash && billsPerLesson) ? (
+                <p className="text-sm text-content-secondary text-end">
+                  Thu ngay sau buổi học, hoặc để cộng dồn rồi thu một lần cho
+                  mọi buổi chưa trả.
+                </p>
+              ) : null}
               {completeBlockedReason && (
                 <p className="text-sm text-status-warning font-medium text-end">
                   {completeBlockedReason}
@@ -536,6 +584,11 @@ export function HireRequestDetail({
 
       <HireSessionsCard
         sessions={sessions}
+        paidSessions={detail.paidSessions}
+        billsPerLesson={billsPerLesson}
+        terms={detail.finalAgreement?.terms ?? detail.currentTerms}
+        acceptedAt={detail.finalAgreement?.acceptedAt}
+        canAdd={detail.allowedActions.includes("addSession")}
         onTrack={onTrack}
         isTracking={isTracking}
       />
@@ -558,7 +611,9 @@ export function HireRequestDetail({
             </p>
           </CardHeader>
           <CardContent className="space-y-2">
-            <p>Ngày bắt đầu: {formatDate(detail.finalAgreement.terms.startDate)}</p>
+            <p>
+              Ngày bắt đầu: {formatDate(detail.finalAgreement.terms.startDate)}
+            </p>
             <p>
               {detail.finalAgreement.terms.sessionsPerWeek} buổi/tuần •{" "}
               {detail.finalAgreement.terms.durationMinutes} phút/buổi
@@ -725,6 +780,7 @@ export function HireRequestDetail({
         action={closeDialogAction}
         isAccepted={detail.status === "ACCEPTED"}
         refundVnd={refundPreviewVnd}
+        unpaidVnd={unpaidVnd}
         isLoading={isCancelling || isCompleending}
         onConfirm={async ({ reason }) => {
           if (closeDialogAction === "cancel") {
@@ -741,10 +797,14 @@ export function HireRequestDetail({
         onClose={() => setIsPaymentOpen(false)}
         payment={activePayment}
         isConfirming={isConfirmingPayment}
-        onConfirmPayment={async (paymentId) => {
-          await onConfirmPayment?.(paymentId);
-          setIsPaymentOpen(false);
-        }}
+        onConfirmPayment={
+          canIssueBill
+            ? undefined // The tutor only shows the code; the learner reports the transfer.
+            : async (paymentId) => {
+                await onConfirmPayment?.(paymentId);
+                setIsPaymentOpen(false);
+              }
+        }
       />
 
       <LeaveReviewDialog

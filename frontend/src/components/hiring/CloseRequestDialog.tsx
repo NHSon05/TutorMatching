@@ -11,8 +11,10 @@ export interface CloseRequestDialogProps {
   onClose: () => void;
   action: "cancel" | "complete" | null;
   isAccepted: boolean;
-  /** Tuition for lessons not taught yet, owed back when a paid request is cancelled. */
+  /** Tuition for lessons not taught yet, owed back when a paid request is closed. */
   refundVnd?: number;
+  /** Tuition for attended lessons, still payable after closing. */
+  unpaidVnd?: number;
   onConfirm: (payload: { confirmed: true; reason?: string }) => void | Promise<void>;
   isLoading?: boolean;
   externalError?: string | null;
@@ -24,6 +26,7 @@ export function CloseRequestDialog({
   action,
   isAccepted,
   refundVnd = 0,
+  unpaidVnd = 0,
   onConfirm,
   isLoading = false,
   externalError = null,
@@ -38,6 +41,7 @@ export function CloseRequestDialog({
       action={action}
       isAccepted={isAccepted}
       refundVnd={refundVnd}
+      unpaidVnd={unpaidVnd}
       onConfirm={onConfirm}
       isLoading={isLoading}
       externalError={externalError}
@@ -51,6 +55,7 @@ function CloseRequestDialogContent({
   action,
   isAccepted,
   refundVnd = 0,
+  unpaidVnd = 0,
   onConfirm,
   isLoading,
   externalError,
@@ -72,13 +77,13 @@ function CloseRequestDialogContent({
     ? isAccepted
       ? "Yêu cầu đã được thống nhất trước đó. Việc hủy sau khi đồng ý sẽ thông báo đến bên còn lại và yêu cầu cung cấp lý do cụ thể."
       : "Bạn có chắc chắn muốn hủy yêu cầu thuê gia sư này? Thao tác này sẽ kết thúc quá trình gửi yêu cầu."
-    : "Xác nhận rằng toàn bộ các buổi học theo thỏa thuận thuê gia sư này đã được thực hiện và kết thúc hoàn tất.";
+    : "Kết thúc lớp học tại đây. Sau khi hoàn tất, gia sư không thể tạo thêm buổi học cho yêu cầu này.";
 
   const checkboxLabel = isCancel
     ? isAccepted
       ? "Tôi xác nhận muốn hủy thỏa thuận đã chốt này và chịu trách nhiệm về lý do cung cấp."
       : "Tôi xác nhận muốn hủy yêu cầu này."
-    : "Tôi xác nhận việc học đã kết thúc hoàn tất theo đúng thỏa thuận.";
+    : "Tôi xác nhận việc học đã kết thúc.";
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -119,10 +124,17 @@ function CloseRequestDialogContent({
       <form onSubmit={handleSubmit} className="space-y-4 pt-1">
         <p className="text-sm text-content-secondary">{description}</p>
 
-        {isCancel && refundVnd > 0 && (
+        {refundVnd > 0 && (
           <p className="rounded-xl border border-border-default bg-surface-card p-3 text-sm font-medium text-content-primary">
             Gia sư sẽ cần hoàn {refundVnd.toLocaleString("vi-VN")} đ cho các buổi
             chưa học. Hai bên tự chuyển khoản, hệ thống chỉ ghi nhận.
+          </p>
+        )}
+
+        {unpaidVnd > 0 && (
+          <p className="rounded-xl border border-border-default bg-surface-card p-3 text-sm font-medium text-content-primary">
+            Học viên vẫn cần thanh toán {unpaidVnd.toLocaleString("vi-VN")} đ cho
+            các buổi đã học sau khi hủy.
           </p>
         )}
 

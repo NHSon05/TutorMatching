@@ -124,7 +124,7 @@ describe("TutorDashboardClient - Conditional UI Rendering", () => {
     expect(
       screen.getByRole("link", { name: /cho 2 khoản học phí/ })
     ).toBeInTheDocument();
-    expect(screen.queryByText(/Điểm danh/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Xác nhận kết thúc/)).not.toBeInTheDocument();
     expect(screen.queryByText("Hoàng Nam")).not.toBeInTheDocument();
   });
 });

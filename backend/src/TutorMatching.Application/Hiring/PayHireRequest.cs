@@ -7,10 +7,11 @@ namespace TutorMatching.Application.Hiring;
 
 public sealed class PayHireRequest(IHireRequestStore store, ICurrentUser user, IClock clock)
 {
+    /// <summary>Learner: pay for the course, or open the tutor's bill. Tutor: issue (or reopen) the bill of a per-lesson class.</summary>
     public async Task<HirePaymentDto> CreateAsync(Guid requestId, Guid idempotencyKey, CancellationToken ct)
     {
         if (user.UserId is not { } actor) throw new HireStoreException("unauthorized");
-        if (user.Role is not AccountRole.LEARNER) throw new HireStoreException("forbidden");
+        if (user.Role is not (AccountRole.LEARNER or AccountRole.TUTOR)) throw new HireStoreException("forbidden");
 
         HirePayment? result = null;
         HireRequest? updatedRequest = null;
@@ -19,7 +20,9 @@ public sealed class PayHireRequest(IHireRequestStore store, ICurrentUser user, I
             async (session, token) =>
             {
                 var request = session.Request ?? throw new HireStoreException("not_found");
-                if (request.RequesterUserId != actor) throw new HireStoreException("forbidden");
+                var isLearner = request.RequesterUserId == actor;
+                if (!isLearner && !(actor == session.Offering.TutorUserId && request.BillsPerLesson))
+                    throw new HireStoreException("forbidden");
                 updatedRequest = request;
 
                 var existing = await session.FindPaymentByIdempotencyAsync(idempotencyKey, token);
@@ -35,10 +38,8 @@ public sealed class PayHireRequest(IHireRequestStore store, ICurrentUser user, I
                     return;
                 }
 
-                if (request.PaymentStatusCode == "PAID") throw new HireStoreException("already_paid");
-
                 // Reuse the outstanding checkout instead of opening a second PENDING payment.
-                var pending = request.StatusCode == "ACCEPTED"
+                var pending = request.PaymentStatusCode == "PENDING"
                     ? await session.FindPendingPaymentAsync(token)
                     : null;
                 if (pending is not null)
@@ -51,8 +52,13 @@ public sealed class PayHireRequest(IHireRequestStore store, ICurrentUser user, I
                 var now = clock.UtcNow;
                 try
                 {
-                    var payment = request.InitiatePayment(actor, idempotencyKey, session.Offering.BankAccount, now, session.Offering.CourseSessionCount);
+                    var payment = isLearner
+                        ? request.InitiatePayment(actor, idempotencyKey, session.Offering.BankAccount, now, session.Offering.CourseSessionCount)
+                        : request.IssueBill(actor, session.Offering.TutorUserId, idempotencyKey, session.Offering.BankAccount, now);
                     session.AddPayment(payment);
+                    if (!isLearner)
+                        session.NotifyOtherParticipant("HIRE_PAYMENT_UPDATED",
+                            $"Gia sư đã tạo mã thanh toán {payment.BillingSessions} buổi học.", now);
                     result = payment;
                 }
                 catch (HireRuleException e)

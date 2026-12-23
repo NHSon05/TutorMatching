@@ -48,7 +48,9 @@ public sealed class DevelopmentTutorSeedTests(PostgreSqlFixture fixture)
         var detail = await client.GetFromJsonAsync<JsonElement>($"/api/v1/hire-requests/{id}");
         Assert.Equal("PAID", detail.GetProperty("paymentStatus").GetString());
         var sessions = detail.GetProperty("sessions").EnumerateArray().ToList();
-        Assert.Equal(8, sessions.Count);
+        Assert.InRange(sessions.Count, 5, 7);
+        Assert.Equal(1, detail.GetProperty("paidSessions").GetInt32());
+        Assert.True(detail.GetProperty("unpaidLessons").GetInt32() > 0);
         Assert.Contains(sessions, s => s.GetProperty("status").GetString() == "CONFIRMED");
         Assert.Single(sessions, s => s.GetProperty("canConfirm").GetBoolean());
 

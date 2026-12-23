@@ -39,8 +39,8 @@ public sealed class RespondToHireRequest(IHireRequestStore store, ICurrentUser u
             {
                 var history = accept
                     ? proposalSequence is { } acceptedSequence
-                        ? request.AcceptProposal(actor, session.Offering.TutorUserId, acceptedSequence, now, session.Offering.ProvinceName, session.Offering.DistrictName, session.Offering.CourseSessionCount)
-                        : request.AcceptInitial(actor, session.Offering.TutorUserId, now, session.Offering.ProvinceName, session.Offering.DistrictName, session.Offering.CourseSessionCount)
+                        ? request.AcceptProposal(actor, session.Offering.TutorUserId, acceptedSequence, now, session.Offering.ProvinceName, session.Offering.DistrictName)
+                        : request.AcceptInitial(actor, session.Offering.TutorUserId, now, session.Offering.ProvinceName, session.Offering.DistrictName)
                     : request.Reject(actor, session.Offering.TutorUserId, reason, now);
                 session.AddStatusEvent(history);
                 session.NotifyOtherParticipant(accept ? "HIRE_REQUEST_ACCEPTED" : "HIRE_REQUEST_REJECTED",
