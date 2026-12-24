@@ -49,6 +49,15 @@ export const PromptField = React.forwardRef<
       () => textareaRef.current as HTMLTextAreaElement
     );
 
+    // Grow with the text; past the CSS max height the field scrolls.
+    // shortcut: not re-measured when only the width changes, add a ResizeObserver if that matters.
+    React.useLayoutEffect(() => {
+      const textarea = textareaRef.current;
+      if (!textarea) return;
+      textarea.style.height = "auto";
+      textarea.style.height = `${textarea.scrollHeight}px`;
+    }, [resolvedValue]);
+
     const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       const nextVal = e.target.value;
       if (!isControlled) {
@@ -92,7 +101,7 @@ export const PromptField = React.forwardRef<
           aria-label={ariaLabel}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
-          className="w-full resize-none bg-transparent px-2 pt-1 text-base text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-neutral-700 focus:outline-none"
+          className="max-h-80 w-full resize-none overflow-y-auto bg-transparent px-2 pt-1 text-base text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-neutral-700 focus:outline-none"
         />
 
         <div className="flex items-center justify-between pt-2 px-1">
