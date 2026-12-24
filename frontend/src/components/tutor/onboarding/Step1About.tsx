@@ -28,7 +28,7 @@ export function Step1About({ data, onChange, errors }: Step1AboutProps) {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-gray-900">1. Thông tin cá nhân & Chuyên môn dạy</h2>
+        <h2 className="text-lg font-bold text-gray-900">1. Thông tin cá nhân & Chuyên môn dạy</h2>
         <p className="text-sm text-gray-500 mt-1">
           Cung cấp thông tin cơ bản giúp học viên và phụ huynh dễ dàng tìm thấy và liên hệ với bạn.
         </p>

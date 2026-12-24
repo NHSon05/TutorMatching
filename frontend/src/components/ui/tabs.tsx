@@ -201,7 +201,7 @@ const sizeStyles: Record<
     buttonStacked: "text-xs py-1 px-2 gap-1",
     icon: "w-3.5 h-3.5",
     iconStacked: "w-4 h-4",
-    badge: "text-[10px] px-1.5 py-0.2",
+    badge: "text-xs px-1.5 py-0.2",
   },
   medium: {
     button: "text-base py-2.5 px-3.5 gap-2",

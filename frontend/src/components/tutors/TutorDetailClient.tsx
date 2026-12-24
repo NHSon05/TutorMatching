@@ -109,7 +109,7 @@ export default function TutorDetailClient({
       return (
         <div className="mx-auto w-full max-w-[1776px]">
           <Card className="space-y-4">
-            <h1 className="text-xl font-bold">
+            <h1 className="text-2xl font-bold">
               {query.error instanceof ApiError && query.error.status === 404
                 ? "Hồ sơ gia sư không còn khả dụng"
                 : "Không thể tải hồ sơ gia sư"}
@@ -315,7 +315,7 @@ export default function TutorDetailClient({
           </aside>
           <div className="space-y-6 lg:col-span-2">
             <Card className="space-y-3">
-              <h2 className="text-xl font-bold">Chuyên môn và kinh nghiệm</h2>
+              <h2 className="text-lg font-bold">Chuyên môn và kinh nghiệm</h2>
               <dl className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <dt className="font-semibold">Bằng cấp</dt>
@@ -352,7 +352,7 @@ export default function TutorDetailClient({
               </dl>
             </Card>
             <Card className="space-y-3">
-              <h2 className="text-xl font-bold">Môn học và cấp học</h2>
+              <h2 className="text-lg font-bold">Môn học và cấp học</h2>
               {p.subjects.length ? (
                 <ul className="space-y-2">
                   {p.subjects.map((s) => (
@@ -367,7 +367,7 @@ export default function TutorDetailClient({
               )}
             </Card>
             <Card className="space-y-3">
-              <h2 className="text-xl font-bold">Lịch rảnh hằng tuần</h2>
+              <h2 className="text-lg font-bold">Lịch rảnh hằng tuần</h2>
               <p className="text-sm text-content-secondary">
                 Múi giờ Asia/Ho_Chi_Minh. Khung giờ đánh dấu &quot;Đã có
                 lịch&quot; đã được học viên khác đặt.
@@ -403,7 +403,7 @@ export default function TutorDetailClient({
               )}
             </Card>
             <Card className="space-y-4">
-              <h2 className="text-xl font-bold">Khóa học đang mở</h2>
+              <h2 className="text-lg font-bold">Khóa học đang mở</h2>
               {p.courses.length ? (
                 <ul className="space-y-4">
                   {p.courses.map((c) => (
@@ -426,7 +426,7 @@ export default function TutorDetailClient({
             </Card>
             <Card className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-xl font-bold">Đánh giá từ học viên</h2>
+                <h2 className="text-lg font-bold">Đánh giá từ học viên</h2>
                 {(p.reviewCount ?? 0) > 0 && p.averageRating != null && (
                   <Badge variant="warning" appearance="solid" shape="pill">
                     {`${Number(p.averageRating).toFixed(1)} / 5 ★ (${p.reviewCount} đánh giá)`}

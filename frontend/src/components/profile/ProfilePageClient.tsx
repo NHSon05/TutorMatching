@@ -53,7 +53,7 @@ export function ProfilePageClient() {
   return (
     <div className="mx-auto w-full space-y-6 text-content-primary">
       <header className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+        <h1 className="text-2xl font-bold tracking-tight">
           Hồ sơ của tôi
         </h1>
         <p className="text-base text-content-secondary">
@@ -101,7 +101,7 @@ export function ProfilePageClient() {
             </div>
           </Card>
           <Card padding="small">
-            <h2 className="mb-2 text-base font-semibold">
+            <h2 className="mb-2 text-lg font-bold">
               Bạn kiểm soát thông tin của mình
             </h2>
             <p className="text-sm leading-5 text-content-secondary">

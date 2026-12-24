@@ -472,7 +472,7 @@ export default function LandingView() {
                       {prog.subjects.map((subj) => (
                         <span
                           key={subj}
-                          className="rounded-full bg-surface-card border border-border-default px-2.5 py-1 text-[11px] font-semibold text-brand-950"
+                          className="rounded-full bg-surface-card border border-border-default px-2.5 py-1 text-xs font-semibold text-brand-950"
                         >
                           {subj}
                         </span>

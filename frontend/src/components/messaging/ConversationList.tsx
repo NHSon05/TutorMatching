@@ -32,7 +32,7 @@ export function ConversationList({
       {/* Header hộp thư */}
       <div className="p-4 border-b border-gray-100 flex items-center justify-between">
         <div>
-          <h2 className="font-bold text-neutral-900 text-xl">Hộp Thư</h2>
+          <h2 className="font-bold text-neutral-900 text-lg">Hộp Thư</h2>
           <div className="flex items-center gap-1.5 mt-0.5">
             <span
               className={`w-2 h-2 rounded-full ${
@@ -123,7 +123,7 @@ export function ConversationList({
                       <Badge
                         appearance="outline"
                         variant="gray"
-                        className="text-[10px]"
+                        className="text-xs"
                       >
                         Đã đóng
                       </Badge>

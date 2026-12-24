@@ -80,7 +80,7 @@ export function Step3Certifications({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-gray-900">3. Chứng chỉ & Bằng cấp chuyên môn</h2>
+        <h2 className="text-lg font-bold text-gray-900">3. Chứng chỉ & Bằng cấp chuyên môn</h2>
         <p className="text-sm text-gray-500 mt-1">
           Tải lên chứng chỉ ngoại ngữ (IELTS, TOEIC, HSK, JLPT...) hoặc chứng chỉ nghiệp vụ sư phạm để tăng độ tin cậy.
         </p>

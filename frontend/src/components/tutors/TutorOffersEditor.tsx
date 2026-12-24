@@ -100,7 +100,7 @@ export function TutorOffersEditorForm({ accountId }: { accountId: string }) {
       className="space-y-4 text-content-primary"
       aria-labelledby="tutor-courses-heading"
     >
-      <h2 id="tutor-courses-heading" className="text-xl font-bold">
+      <h2 id="tutor-courses-heading" className="text-lg font-bold">
         Khóa học
       </h2>
       {mutation.isPending && <p role="status">Đang lưu thay đổi…</p>}

@@ -36,7 +36,7 @@ const sizeConfig: Record<
     container: "h-9 text-xs",
     icon: "w-3.5 h-3.5",
     label: "text-xs mb-1",
-    helper: "text-[11px] mt-1",
+    helper: "text-xs mt-1",
   },
   medium: {
     input: "h-11 text-sm px-3.5",

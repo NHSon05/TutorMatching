@@ -27,7 +27,7 @@ Search by ADR ID, subsystem, or keyword. Add only durable decisions; keep each A
 - Date: 2026-10-05
 - Status: Accepted
 - Context: Frontend UI lacked unified typography, role colors, and reusable component primitives.
-- Decision: Enforce single Montserrat font globally, Photonix-aligned button primitive in `components/button.tsx`, and semantic Tailwind v4 tokens in `globals.css`.
+- Decision: Enforce one font globally (Montserrat; since 2026-12-24 Poppins + Be Vietnam Pro for Vietnamese letters), Photonix-aligned button primitive in `components/button.tsx`, and semantic Tailwind v4 tokens in `globals.css`.
 - Decision: Role color convention: Blue for Learner/Brand, Amber for Tutor, Crimson for Admin, Indigo for Shared/Messaging.
 - Decision: Single source of design system truth is maintained under `frontend/docs/design-system/`.
 - Consequence: All frontend pages and future components must use design system tokens and primitives without raw hex codes.

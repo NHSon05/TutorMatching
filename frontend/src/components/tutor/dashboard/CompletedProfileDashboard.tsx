@@ -136,7 +136,7 @@ function Overview({ data }: { data: TutorOverview }) {
           <div className="flex items-center justify-between">
             <h2
               id="today-heading"
-              className="text-xl font-bold text-content-primary"
+              className="text-lg font-bold text-content-primary"
             >
               Lịch dạy hôm nay
             </h2>
@@ -193,7 +193,7 @@ function Overview({ data }: { data: TutorOverview }) {
         <section aria-labelledby="todo-heading" className="space-y-4">
           <h2
             id="todo-heading"
-            className="text-xl font-bold text-content-primary"
+            className="text-lg font-bold text-content-primary"
           >
             Việc cần làm
           </h2>

@@ -230,7 +230,7 @@ export function Dropdown({
                       <div className="truncate">
                         <div>{opt.label}</div>
                         {opt.description && (
-                          <p className="text-[11px] text-gray-400 dark:text-gray-500 font-normal truncate">
+                          <p className="text-xs text-gray-400 dark:text-gray-500 font-normal truncate">
                             {opt.description}
                           </p>
                         )}

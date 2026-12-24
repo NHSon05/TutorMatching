@@ -11,7 +11,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 # Frontend Design System Guidelines
 
 - **Source of Truth:** Always inspect `docs/design-system/` before creating or editing UI components.
-- **Typography:** Montserrat is enforced globally in `src/app/globals.css`. Do not declare alternative fonts.
+- **Typography:** Poppins, with Be Vietnam Pro for the Vietnamese letters it lacks, is loaded in `src/app/layout.tsx` and enforced globally in `src/app/globals.css`. Do not declare alternative fonts.
 - **Color Tokens:** Never hardcode raw hex values in JSX or CSS. Always use design system semantic tokens:
   - Brand / Learner: `brand-*`, `bg-brand`, `text-brand`
   - Tutor: same as Learner — use `brand-*` tokens and `variant="brand"` (no `tutor-*` palette)

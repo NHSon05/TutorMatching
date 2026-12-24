@@ -20,7 +20,7 @@ Stable, compact facts for agents. Search by heading or keyword and read only the
 
 - Frontend: Next.js 16.3.6, React 19.2.8, TypeScript, Tailwind CSS 4 in `frontend/`.
 - API state: TanStack Query v5 `QueryProvider` wraps the root layout; `useSession`/`useLogin`/`useRegister`/`useLogout` call Axios services. Private queries default to private (`meta.public: true` opts out); logout/expiry/login cancel private reads and clear old data. Session revalidates on route/focus, retry is disabled, credential mutations reset after form handling; cache is not persisted.
-- Frontend design system: single Montserrat font, semantic role tokens (Blue Learner, Amber Tutor, Crimson Admin, Indigo Shared) in `globals.css`, and primitives documented in `frontend/docs/design-system/`.
+- Frontend design system: Poppins font (Be Vietnam Pro for Vietnamese letters it lacks), semantic role tokens (Blue Learner, Amber Tutor, Crimson Admin, Indigo Shared) in `globals.css`, and primitives documented in `frontend/docs/design-system/`.
 - Backend: ASP.NET Core targeting .NET 10 in `backend/`.
 - Backend solution projects: `TutorMatching.Api`, `TutorMatching.Application`, `TutorMatching.Domain`, and `TutorMatching.Infrastructure`.
 - Layered backend project references and Domain/Application/API test projects are registered in the solution.

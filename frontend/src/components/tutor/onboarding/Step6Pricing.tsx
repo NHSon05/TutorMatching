@@ -21,7 +21,7 @@ export function Step6Pricing({ data, onChange, errors, fullState }: Step6Pricing
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-gray-900">6. Thiết lập mức giá học phí</h2>
+        <h2 className="text-lg font-bold text-gray-900">6. Thiết lập mức giá học phí</h2>
         <p className="text-sm text-gray-500 mt-1">
           Thiết lập mức học phí mong muốn. Bạn có thể điều chỉnh linh hoạt theo từng buổi học hoặc gói tháng.
         </p>

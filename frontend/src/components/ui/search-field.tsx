@@ -14,7 +14,7 @@ const sizeStyles = {
   small: {
     container: "h-9 text-xs",
     icon: "w-3.5 h-3.5",
-    kbd: "text-[10px] px-1 py-0.5",
+    kbd: "text-xs px-1 py-0.5",
   },
   medium: {
     container: "h-11 text-sm",

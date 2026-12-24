@@ -123,7 +123,7 @@ export function FileUpload({
         <p className="text-xs font-semibold text-gray-900 dark:text-gray-100 text-center">
           Nhấn để tải lên <span className="font-normal text-gray-500">hoặc kéo thả tệp vào đây</span>
         </p>
-        <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-1">
+        <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
           Hỗ trợ định dạng {accept} (Tối đa {maxSizeMB}MB)
         </p>
       </div>
@@ -151,7 +151,7 @@ export function FileUpload({
                 <span className="font-medium text-gray-800 dark:text-gray-200 truncate">
                   {file.name}
                 </span>
-                <span className="text-[11px] text-gray-400 shrink-0">
+                <span className="text-xs text-gray-400 shrink-0">
                   ({(file.size / (1024 * 1024)).toFixed(2)} MB)
                 </span>
               </div>

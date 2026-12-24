@@ -92,7 +92,7 @@ export function ChipBar({
               <span>{chip.label}</span>
               {chip.count !== undefined && (
                 <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                  className={`text-xs px-1.5 py-0.2 rounded-full font-bold ${
                     isSelected
                       ? "bg-white/20 text-white dark:bg-gray-900/20 dark:text-gray-900"
                       : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400"

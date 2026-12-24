@@ -53,7 +53,7 @@ export function Step2Photo({ avatarUrl, onUploaded, error, onUploadingChange }: 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-gray-900">2. Ảnh đại diện hồ sơ</h2>
+        <h2 className="text-lg font-bold text-gray-900">2. Ảnh đại diện hồ sơ</h2>
         <p className="text-sm text-gray-500 mt-1">
           Hồ sơ có ảnh chân dung rõ nét, chuyên nghiệp nhận được nhiều hơn 85% lời mời dạy từ phụ huynh.
         </p>

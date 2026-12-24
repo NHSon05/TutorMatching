@@ -108,7 +108,7 @@ export function LearnerScheduleClient() {
         </Card>
       ) : events.length === 0 && failedCount === 0 ? (
         <Card className="space-y-3 text-center">
-          <h2 className="font-semibold text-content-primary">
+          <h2 className="text-lg font-bold text-content-primary">
             Bạn chưa có lịch học nào
           </h2>
           <p className="text-content-secondary">
@@ -168,7 +168,7 @@ export function LearnerScheduleClient() {
               if (dayEvents.length === 0) return null;
               return (
                 <li key={day.key} className="space-y-2">
-                  <h2 className="text-sm font-semibold text-content-primary">
+                  <h2 className="text-lg font-bold text-content-primary">
                     {day.label}
                   </h2>
                   <ul className="space-y-2">

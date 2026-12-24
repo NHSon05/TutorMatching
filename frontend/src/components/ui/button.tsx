@@ -116,7 +116,7 @@ const sizeStyles: Record<
     button: "h-9 px-3.5 text-xs gap-1.5",
     icon: "w-4 h-4 text-xs",
     spinner: "w-3.5 h-3.5",
-    badge: "text-[10px] px-1.5 py-0.5 min-w-[18px]",
+    badge: "text-xs px-1.5 py-0.5 min-w-[18px]",
   },
   medium: {
     button: "h-11 px-4 text-sm gap-2",

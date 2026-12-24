@@ -84,7 +84,7 @@ export function MyTutorsClient() {
         </Card>
       ) : items.length === 0 ? (
         <Card className="space-y-3 text-center">
-          <h2 className="font-semibold text-content-primary">
+          <h2 className="text-lg font-bold text-content-primary">
             Bạn chưa có gia sư nào đang dạy
           </h2>
           <p className="text-content-secondary">
@@ -157,7 +157,7 @@ function TutorHireCard({
     <Card className="flex h-full flex-col justify-between gap-4">
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="text-base font-semibold text-content-primary">
+          <h2 className="text-lg font-bold text-content-primary">
             {summary.tutor.displayName}
           </h2>
           <Badge variant="success" appearance="subtitle" size="small">

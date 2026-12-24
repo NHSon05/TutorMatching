@@ -227,7 +227,7 @@ export default function AdminDashboard() {
           <Card padding="medium">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-default pb-4">
               <div>
-                <h2 className="text-base font-bold text-content-primary">
+                <h2 className="text-lg font-bold text-content-primary">
                   Hồ sơ gia sư mới gửi yêu cầu
                 </h2>
                 <p className="mt-0.5 text-xs text-content-secondary">
@@ -347,7 +347,7 @@ export default function AdminDashboard() {
         </div>
 
         <Card padding="medium" className="h-fit">
-          <h2 className="text-base font-bold text-content-primary">
+          <h2 className="text-lg font-bold text-content-primary">
             Nhu cầu môn học hàng đầu
           </h2>
           <p className="mb-4 mt-0.5 text-xs text-content-secondary">

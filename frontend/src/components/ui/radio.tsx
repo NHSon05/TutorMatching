@@ -138,7 +138,7 @@ const sizeConfig: Record<
     outer: "w-4 h-4",
     dot: "w-1.5 h-1.5",
     label: "text-xs",
-    helper: "text-[11px]",
+    helper: "text-xs",
   },
   medium: {
     outer: "w-5 h-5",

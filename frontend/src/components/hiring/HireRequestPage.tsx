@@ -253,15 +253,6 @@ function HireRequestPageContent({
 
   return (
     <div className="space-y-4">
-      <div>
-        <Link
-          href={backHref}
-          className="inline-flex items-center text-base text-content-secondary hover:text-content-primary transition-colors"
-        >
-          ← Quay lại
-        </Link>
-      </div>
-
       <HireRequestDetail
         detail={detail}
         onAccept={handleAccept}
@@ -296,17 +287,26 @@ function HireRequestPageContent({
 // crypto.randomUUID is missing in non-secure contexts (plain HTTP on a LAN IP),
 // so fall back to a valid RFC 4122 v4 UUID built from getRandomValues/Math.random.
 function createIdempotencyKey(): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
     return crypto.randomUUID();
   }
   const bytes = new Uint8Array(16);
-  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.getRandomValues === "function"
+  ) {
     crypto.getRandomValues(bytes);
   } else {
-    for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    for (let i = 0; i < bytes.length; i++)
+      bytes[i] = Math.floor(Math.random() * 256);
   }
   bytes[6] = (bytes[6] & 0x0f) | 0x40;
   bytes[8] = (bytes[8] & 0x3f) | 0x80;
-  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join(
+    ""
+  );
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }

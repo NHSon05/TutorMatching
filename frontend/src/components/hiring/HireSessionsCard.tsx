@@ -44,7 +44,7 @@ export function HireSessionsCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-lg font-semibold">
+        <CardTitle>
           Các buổi học ({settled} hoàn thành / {paidSessions} đã thanh toán)
         </CardTitle>
         <p className="text-sm text-content-secondary">
@@ -98,7 +98,6 @@ export function HireSessionsCard({
                     {session.canComplete && (
                       <Button
                         variant="brand"
-                        size="small"
                         aria-label={`Xác nhận hoàn thành ${name}`}
                         disabled={isTracking}
                         onClick={() =>
@@ -114,7 +113,6 @@ export function HireSessionsCard({
                     {session.canRemove && (
                       <Button
                         variant="secondary"
-                        size="small"
                         aria-label={`Xóa ${name}`}
                         disabled={isTracking}
                         onClick={() =>
@@ -130,7 +128,6 @@ export function HireSessionsCard({
                     {session.canConfirm && (
                       <Button
                         variant="brand"
-                        size="small"
                         aria-label={`Điểm danh ${name}`}
                         disabled={isTracking}
                         onClick={() =>

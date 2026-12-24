@@ -98,7 +98,7 @@ export function Attachment({
             {fileName}
           </span>
           {fileSize && (
-            <span className="text-[11px] text-gray-400 dark:text-gray-500 font-normal">
+            <span className="text-xs text-gray-400 dark:text-gray-500 font-normal">
               {formatFileSize(fileSize)}
             </span>
           )}

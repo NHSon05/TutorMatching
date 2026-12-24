@@ -31,7 +31,7 @@ const sizeConfig: Record<
     thumb: "w-3.5 h-3.5",
     translate: "translate-x-3.5",
     label: "text-xs",
-    helper: "text-[11px]",
+    helper: "text-xs",
     spinner: "w-2.5 h-2.5",
   },
   medium: {

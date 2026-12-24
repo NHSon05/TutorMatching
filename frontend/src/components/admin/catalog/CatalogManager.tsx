@@ -25,7 +25,7 @@ export default function CatalogManager() {
     {query.data?.length === 0 && <p>Chưa có dữ liệu.</p>}
     <ul className="space-y-2">{query.data?.map(row => <li key={row.code} className="flex items-center justify-between rounded-lg border border-border-default bg-surface-card p-3"><span>{row.name} — {row.isActive ? "Đang sử dụng" : "Ngừng sử dụng"}</span><Button disabled={mutation.isPending} variant="secondary" onClick={() => { setItem(row); setCreate(false); mutation.reset(); }}>Sửa {row.name}</Button></li>)}</ul>
     <form className="space-y-4 rounded-lg bg-surface-card p-4" onSubmit={e => { e.preventDefault(); mutation.mutate({ kind, item: { ...item, name: item.name.trim(), code: item.code.trim() }, create }); }}>
-      <h2 className="font-semibold">{create ? "Thêm danh mục" : "Sửa danh mục"}</h2>
+      <h2 className="text-lg font-bold">{create ? "Thêm danh mục" : "Sửa danh mục"}</h2>
       <TextField label={kind === "subjects" ? "Mã môn (UUID)" : "Mã danh mục"} required disabled={!create || mutation.isPending} value={item.code} onChange={e => setItem({ ...item, code: e.target.value })} />
       {create && kind === "subjects" && <Button type="button" variant="secondary" onClick={() => setItem({ ...item, code: crypto.randomUUID() })}>Tạo mã môn</Button>}
       <TextField label="Tên danh mục" required maxLength={100} value={item.name} disabled={mutation.isPending} onChange={e => setItem({ ...item, name: e.target.value })} />

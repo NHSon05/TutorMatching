@@ -14,7 +14,7 @@ export function Step4Education({ data, onChange, errors }: Step4EducationProps) 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-gray-900">4. Trình độ học vấn & Bằng cấp</h2>
+        <h2 className="text-lg font-bold text-gray-900">4. Trình độ học vấn & Bằng cấp</h2>
         <p className="text-sm text-gray-500 mt-1">
           Học vấn là tiêu chí hàng đầu giúp tạo dựng niềm tin vững chắc đối với phụ huynh và học viên.
         </p>

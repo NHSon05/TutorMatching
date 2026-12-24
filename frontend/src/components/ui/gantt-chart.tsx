@@ -84,7 +84,7 @@ export function GanttChart({
                       {task.name}
                     </span>
                     {task.category && (
-                      <span className="text-[11px] text-gray-400 font-normal">
+                      <span className="text-xs text-gray-400 font-normal">
                         {task.category}
                       </span>
                     )}

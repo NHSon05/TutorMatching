@@ -50,7 +50,7 @@ export function HireReviewCard({
     <Card className="border-amber-200 bg-amber-50/30">
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle className="text-lg font-semibold text-content-primary">
+          <CardTitle>
             Đánh giá sau khóa học
           </CardTitle>
           <Badge variant="warning" appearance="solid" shape="pill">

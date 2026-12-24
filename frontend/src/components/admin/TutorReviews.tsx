@@ -197,7 +197,7 @@ function ReviewDecision({
   }
   return (
     <Card className="space-y-5">
-      <h2 className="text-xl font-bold">{p.about.fullName}</h2>
+      <h2 className="text-lg font-bold">{p.about.fullName}</h2>
       <p>
         Trạng thái: {p.status} · Tài khoản: {detail.accountStatus}
       </p>

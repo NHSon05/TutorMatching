@@ -15,7 +15,7 @@ export function Step5Description({ data, onChange, errors }: Step5DescriptionPro
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-gray-900">5. Giới thiệu & Phương pháp giảng dạy</h2>
+        <h2 className="text-lg font-bold text-gray-900">5. Giới thiệu & Phương pháp giảng dạy</h2>
         <p className="text-sm text-gray-500 mt-1">
           Một bài giới thiệu chỉn chu và tâm huyết là chìa khóa để phụ huynh lựa chọn bạn thay vì hàng trăm gia sư khác.
         </p>

@@ -254,7 +254,7 @@ export function HireRequestDetail({
   const renderTerms = (terms: HireTermsDto, title: string) => (
     <Card className="mb-6">
       <CardHeader>
-        <CardTitle className="text-lg font-semibold">{title}</CardTitle>
+        <CardTitle>{title}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 text-base">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -602,7 +602,7 @@ export function HireRequestDetail({
         <Card className="border-status-success bg-emerald-50/40">
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle className="text-lg font-bold text-neutral-900">
+              <CardTitle>
                 Thỏa thuận đã thống nhất
               </CardTitle>
               <Badge variant="success" appearance="solid">
@@ -686,7 +686,7 @@ export function HireRequestDetail({
       {(canAccept || canReject) && (
         <Card className="border-brand/40">
           <CardHeader>
-            <CardTitle className="text-lg font-semibold text-content-primary">
+            <CardTitle>
               Phản hồi yêu cầu
             </CardTitle>
             <p className="text-xs text-content-secondary">

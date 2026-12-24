@@ -24,7 +24,7 @@ const sizeConfig = {
     container: "p-0.5 rounded-lg text-xs",
     button: "px-2.5 py-1 text-xs gap-1.5",
     icon: "w-3.5 h-3.5",
-    badge: "text-[10px] px-1 py-0.2",
+    badge: "text-xs px-1 py-0.2",
   },
   medium: {
     container: "p-1 rounded-xl text-sm",

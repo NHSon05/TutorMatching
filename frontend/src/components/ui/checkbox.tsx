@@ -64,7 +64,7 @@ const sizeConfig: Record<
     box: "w-4 h-4 rounded text-xs",
     icon: "w-3 h-3",
     label: "text-xs pt-0",
-    helper: "text-[11px]",
+    helper: "text-xs",
   },
   medium: {
     box: "w-5 h-5 rounded-md text-sm",

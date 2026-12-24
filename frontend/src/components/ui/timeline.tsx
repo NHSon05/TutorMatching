@@ -89,7 +89,7 @@ export function Timeline({ items, className = "" }: TimelineProps) {
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
                 <h4 className={`text-sm ${cfg.title}`}>{item.title}</h4>
                 {item.time && (
-                  <time className="text-[11px] text-gray-400 dark:text-gray-500 font-normal">
+                  <time className="text-xs text-gray-400 dark:text-gray-500 font-normal">
                     {item.time}
                   </time>
                 )}

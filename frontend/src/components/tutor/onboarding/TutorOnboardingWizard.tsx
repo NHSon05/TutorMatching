@@ -380,7 +380,7 @@ export function TutorOnboardingWizard() {
         <div className="w-16 h-16 bg-amber-100 text-amber-700 rounded-full flex items-center justify-center mx-auto mb-5 text-2xl font-bold">
           ⏳
         </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-3 tracking-tight">
+        <h1 className="text-2xl font-bold text-gray-900 mb-3 tracking-tight">
           Hồ sơ của bạn đang chờ phê duyệt
         </h1>
         <p className="text-gray-600 text-sm sm:text-base max-w-lg mx-auto mb-6 leading-relaxed">
@@ -429,7 +429,7 @@ export function TutorOnboardingWizard() {
       <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-2xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
           <div>
-            <h1 className="text-2xl font-semibold text-gray-900 tracking-tight">
+            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
               Hoàn thiện hồ sơ
             </h1>
             <p className="text-sm text-neutrla-900 mt-1">
@@ -482,7 +482,7 @@ export function TutorOnboardingWizard() {
                   }`}
                 />
                 <span
-                  className={`text-[11px] font-semibold text-center truncate max-w-full hidden sm:block ${
+                  className={`text-xs font-semibold text-center truncate max-w-full hidden sm:block ${
                     isCurrent
                       ? "text-brand-700"
                       : isPassed

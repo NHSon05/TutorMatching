@@ -122,7 +122,7 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
         </div>
 
         {marks && marks.length > 0 && (
-          <div className="relative flex justify-between text-[11px] text-gray-400 dark:text-gray-500 pt-0.5">
+          <div className="relative flex justify-between text-xs text-gray-400 dark:text-gray-500 pt-0.5">
             {marks.map((m) => {
               const markPercent = ((m.value - min) / (max - min)) * 100;
               return (
