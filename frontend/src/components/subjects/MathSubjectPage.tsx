@@ -136,7 +136,7 @@ export function MathSubjectPage() {
     : null;
 
   return (
-    <div className="pt-20 space-y-16 sm:space-y-20 pb-8">
+    <div className="space-y-16 sm:space-y-20 pb-8">
       {/* Hero */}
       <section className="relative overflow-hidden rounded-[32px] bg-linear-to-br from-brand-50 via-surface-card to-surface-base border border-border-default px-6 py-10 sm:px-12 sm:py-14">
         <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-center">

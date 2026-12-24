@@ -1,17 +1,35 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import Logo from "@assets/logo/Logo";
 import { Button } from "../ui";
 import { AUTH_OPEN_TYPES } from "@/lib/navigation/transition-types";
 import { CourseMegaMenu, CourseMenuMobile } from "./CourseMegaMenu";
 
+const linkClass = (active: boolean) =>
+  `px-4 py-2 rounded-full transition-colors ${
+    active
+      ? "bg-gray-900/5 font-semibold hover:bg-gray-900/10"
+      : "hover:bg-gray-900/5"
+  }`;
+
+const mobileLinkClass = (active: boolean) =>
+  `block text-sm py-2 px-3 rounded-xl ${
+    active
+      ? "font-bold text-brand-950 bg-gray-900/5"
+      : "font-medium text-content-secondary hover:text-brand-950"
+  }`;
+
 export default function PublicNavbar() {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+  const isTutors = pathname === "/tutors" || pathname.startsWith("/tutors/");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="w-full fixed top-2 z-20 px-3 sm:px-6 transition-all">
+    <header className="sticky top-2 z-40 mt-2 w-full px-3 sm:px-6">
       <div className="relative max-w-[1776px] mx-auto h-18 rounded-[36px] bg-surface-card backdrop-blur-2xl border border-border-default shadow-sm px-4 sm:px-7 lg:px-9 flex items-center justify-between gap-4">
         {/* Left: Mobile Toggle & Desktop Pill Navigation Links */}
         <div className="flex items-center gap-2 lg:flex-1">
@@ -58,21 +76,20 @@ export default function PublicNavbar() {
           >
             <Link
               href="/"
-              className="px-4 py-2 rounded-full bg-gray-900/5 text-brand-950 font-semibold hover:bg-gray-900/10 transition-colors"
+              aria-current={isHome ? "page" : undefined}
+              className={linkClass(isHome)}
             >
               Trang chủ
             </Link>
             <Link
               href="/tutors"
-              className="px-4 py-2 rounded-full hover:bg-gray-900/5 transition-colors"
+              aria-current={isTutors ? "page" : undefined}
+              className={linkClass(isTutors)}
             >
               Gia sư
             </Link>
             <CourseMegaMenu />
-            <Link
-              href="#ai-platform"
-              className="px-4 py-2 rounded-full hover:bg-gray-900/5 transition-colors"
-            >
+            <Link href="/#ai-platform" className={linkClass(false)}>
               Nền tảng AI
             </Link>
           </nav>
@@ -125,26 +142,28 @@ export default function PublicNavbar() {
 
       {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
-        <div className="lg:hidden mt-2 rounded-3xl border border-border-default bg-surface-card/95 backdrop-blur-2xl px-5 pt-4 pb-6 space-y-2 shadow-xl">
+        <div className="lg:hidden absolute inset-x-3 sm:inset-x-6 top-full mt-2 rounded-3xl border border-border-default bg-surface-card/95 backdrop-blur-2xl px-5 pt-4 pb-6 space-y-2 shadow-xl">
           <Link
             href="/"
             onClick={() => setMobileMenuOpen(false)}
-            className="block text-sm font-bold text-brand-950 py-2 px-3 rounded-xl bg-gray-900/5"
+            aria-current={isHome ? "page" : undefined}
+            className={mobileLinkClass(isHome)}
           >
             Trang chủ
           </Link>
           <Link
             href="/tutors"
             onClick={() => setMobileMenuOpen(false)}
-            className="block text-sm font-medium text-content-secondary hover:text-brand-950 py-2 px-3 rounded-xl"
+            aria-current={isTutors ? "page" : undefined}
+            className={mobileLinkClass(isTutors)}
           >
             Tìm gia sư
           </Link>
           <CourseMenuMobile onNavigate={() => setMobileMenuOpen(false)} />
           <Link
-            href="#ai-platform"
+            href="/#ai-platform"
             onClick={() => setMobileMenuOpen(false)}
-            className="block text-sm font-medium text-content-secondary hover:text-brand-950 py-2 px-3 rounded-xl"
+            className={mobileLinkClass(false)}
           >
             Nền tảng AI
           </Link>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Image } from "@/components/ui/image";
 import LandingDemandChat from "@/components/landing/LandingDemandChat";
 import {
@@ -30,6 +30,12 @@ export default function LandingView() {
   >("hybrid");
 
   const activePersona = PERSONA_TABS[activePersonaIndex];
+
+  // Next.js drops the hash scroll when loading.tsx renders before this page.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView();
+  }, []);
 
   return (
     <div className="min-h-screen bg-surface-subtle text-brand-950 selection:bg-brand selection:text-white overflow-x-clip">
@@ -208,7 +214,7 @@ export default function LandingView() {
           SECTION 4: WORKDAY DARK NAVY ROUNDED-36 SHOWCASE
           ("Put AI to work for your people" + "Meet Sana")
       ===================================================================== */}
-      <section id="ai-platform" className="px-3 sm:px-6 py-4">
+      <section id="ai-platform" className="scroll-mt-20 px-3 sm:px-6 py-4">
         <div className="max-w-[1776px] mx-auto rounded-[36px] bg-linear text-white px-6 sm:px-12 lg:px-20 py-20 lg:py-28 shadow-xl">
           {/* Part A: Centered H2 + Interactive Persona Pill Tabs */}
           <div className="max-w-3xl mx-auto text-center space-y-8">
