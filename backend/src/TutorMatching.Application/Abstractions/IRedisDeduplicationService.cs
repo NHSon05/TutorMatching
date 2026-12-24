@@ -33,6 +33,13 @@ public interface IRedisDeduplicationService
         int maxRequestsPerMinute = 10,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Counts one use of <paramref name="feature"/>. The count starts again at midnight in Vietnam.</summary>
+    Task<RateLimitCheckResult> CheckDailyLimitAsync(
+        string feature,
+        string actorFingerprint,
+        int maxPerDay,
+        CancellationToken cancellationToken = default);
+
     Task CacheResponseJsonAsync(
         Guid demandPostId,
         string responseJson,

@@ -19,6 +19,7 @@ public sealed class RedisDeduplicationService(IConnectionMultiplexer? multiplexe
     private static readonly TimeSpan SimHashTtl = TimeSpan.FromHours(48);
     private static readonly TimeSpan DefaultCachedResponseTtl = TimeSpan.FromHours(24);
     private static readonly TimeSpan RateLimitWindow = TimeSpan.FromMinutes(1);
+    private static readonly TimeSpan VietnamOffset = TimeSpan.FromHours(7);
 
     private readonly ConcurrentDictionary<string, (string Value, DateTimeOffset ExpiresAt)> memoryKv = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, List<(ulong SimHash, Guid DemandPostId, DateTimeOffset ExpiresAt)>> memorySimHashes = new(StringComparer.Ordinal);
@@ -102,7 +103,7 @@ public sealed class RedisDeduplicationService(IConnectionMultiplexer? multiplexe
         return CheckAndRegisterInMemory(exactKey, simHashKey, contentHash, simHash, candidateDemandPostId);
     }
 
-    public async Task<RateLimitCheckResult> CheckRateLimitAsync(
+    public Task<RateLimitCheckResult> CheckRateLimitAsync(
         string actorFingerprint,
         int maxRequestsPerMinute = 10,
         CancellationToken cancellationToken = default)
@@ -111,35 +112,50 @@ public sealed class RedisDeduplicationService(IConnectionMultiplexer? multiplexe
         var minuteBucket = now.ToUnixTimeSeconds() / 60;
         var key = $"demand:ratelimit:{NormalizeActorKey(actorFingerprint)}:{minuteBucket}";
         var retryAfter = TimeSpan.FromSeconds(Math.Max(1, 60 - (now.ToUnixTimeSeconds() % 60)));
+        return CountAsync(key, maxRequestsPerMinute, RateLimitWindow, retryAfter, now);
+    }
 
+    public Task<RateLimitCheckResult> CheckDailyLimitAsync(
+        string feature,
+        string actorFingerprint,
+        int maxPerDay,
+        CancellationToken cancellationToken = default)
+    {
+        var now = DateTimeOffset.UtcNow;
+        var local = now.ToOffset(VietnamOffset);
+        var key = $"{feature}:daily:{NormalizeActorKey(actorFingerprint)}:{local.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}";
+        return CountAsync(key, maxPerDay, TimeSpan.FromDays(1), TimeSpan.FromDays(1) - local.TimeOfDay, now);
+    }
+
+    private async Task<RateLimitCheckResult> CountAsync(
+        string key,
+        int limit,
+        TimeSpan window,
+        TimeSpan retryAfter,
+        DateTimeOffset now)
+    {
+        int count;
         if (UseRedis)
         {
             var db = multiplexer!.GetDatabase();
-            var currentCount = (int)await db.StringIncrementAsync(key);
-            if (currentCount == 1)
+            count = (int)await db.StringIncrementAsync(key);
+            if (count == 1)
             {
-                await db.KeyExpireAsync(key, RateLimitWindow);
+                await db.KeyExpireAsync(key, window);
             }
-
-            return new RateLimitCheckResult(
-                IsAllowed: currentCount <= maxRequestsPerMinute,
-                CurrentCount: currentCount,
-                Limit: maxRequestsPerMinute,
-                RetryAfter: currentCount <= maxRequestsPerMinute ? TimeSpan.Zero : retryAfter);
+        }
+        else
+        {
+            count = memoryRateLimits.AddOrUpdate(
+                key,
+                _ => (1, now.Add(window)),
+                (_, existing) => existing.ExpiresAt <= now
+                    ? (1, now.Add(window))
+                    : (existing.Count + 1, existing.ExpiresAt)).Count;
         }
 
-        var entry = memoryRateLimits.AddOrUpdate(
-            key,
-            _ => (1, now.Add(RateLimitWindow)),
-            (_, existing) => existing.ExpiresAt <= now
-                ? (1, now.Add(RateLimitWindow))
-                : (existing.Count + 1, existing.ExpiresAt));
-
-        return new RateLimitCheckResult(
-            IsAllowed: entry.Count <= maxRequestsPerMinute,
-            CurrentCount: entry.Count,
-            Limit: maxRequestsPerMinute,
-            RetryAfter: entry.Count <= maxRequestsPerMinute ? TimeSpan.Zero : retryAfter);
+        var isAllowed = count <= limit;
+        return new RateLimitCheckResult(isAllowed, count, limit, isAllowed ? TimeSpan.Zero : retryAfter);
     }
 
     public async Task CacheResponseJsonAsync(

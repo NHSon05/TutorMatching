@@ -87,6 +87,18 @@ public static class DependencyInjection
         services.AddScoped<IExternalAccountService, IdentityExternalAccountService>();
         services.AddScoped<IFileStorageService, Storage.LocalFileStorageService>();
         services.AddScoped<Application.Tutors.ITutorOnboardingService, Tutors.TutorOnboardingService>();
+        services.AddSingleton<Application.Tutors.ICvFileInspector, Tutors.CvFileInspector>();
+        services.AddOptions<Tutors.GeminiOptions>().Configure(options =>
+        {
+            options.ApiKey = configuration["GEMINI_API_KEY"] ?? string.Empty;
+            if (configuration["GEMINI_MODEL"] is { Length: > 0 } model) options.Model = model;
+        });
+        services.AddHttpClient<Application.Tutors.ICvExtractor, Tutors.GeminiCvExtractor>(client =>
+        {
+            client.BaseAddress = Tutors.GeminiCvExtractor.BaseAddress;
+            client.Timeout = Tutors.GeminiCvExtractor.Timeout;
+        }).RedactLoggedHeaders([Tutors.GeminiCvExtractor.ApiKeyHeader]);
+        services.AddScoped<Application.Tutors.ExtractTutorCvHandler>();
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, CurrentUser>();
         services.AddScoped<Application.Tutors.IPublicTutorService, Tutors.PublicTutorService>();

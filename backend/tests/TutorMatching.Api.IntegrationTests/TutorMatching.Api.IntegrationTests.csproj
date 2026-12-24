@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <None Include="../../../specs/012-cv-autofill/contracts/openapi.json" Link="Contracts/cv-autofill.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../specs/004-messaging-admin-release/contracts/openapi.json" Link="Contracts/messaging-admin.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../specs/003-hire-negotiation/contracts/openapi.json" Link="Contracts/hiring.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../specs/001-foundation-accounts/contracts/admin-catalog-implemented.openapi.json" Link="Contracts/admin-catalog.json" CopyToOutputDirectory="PreserveNewest" />

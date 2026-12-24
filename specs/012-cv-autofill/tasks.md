@@ -13,17 +13,17 @@
 
 ## Giai đoạn 2: Nền tảng backend
 
-- [ ] T005 Contract `contracts/openapi.json`: `POST /api/v1/tutor/onboarding/cv-extract` (multipart `file`, `consent`), kết quả và các lỗi 400, 401, 403, 409, 413, 422, 429, 503, 504.
-- [ ] T006 [P] `ICvExtractor` và các record kết quả trong `backend/src/TutorMatching.Application/Tutors/`.
-- [ ] T007 [P] Kiểm tra file: chữ ký thật của PDF/DOCX/JPG/PNG/WEBP, 10 MB, DOCX giới hạn dung lượng sau giải nén, PDF tối đa 5 trang và không mật khẩu (thêm PdfPig). Kèm unit test cho từng loại file sai.
-- [ ] T008 Mở rộng bộ đếm Redis (`RedisDeduplicationService`) cho hạn mức 5 lần/ngày/tài khoản, có đường dự phòng trong bộ nhớ như hiện tại. Kèm test lượt thứ 6 bị chặn.
+- [x] T005 Contract `contracts/openapi.json`: `POST /api/v1/tutor/onboarding/cv-extract` (multipart `file`, `consent`), kết quả và các lỗi 400, 401, 403, 409, 413, 422, 429, 503, 504. Bằng chứng: `contracts/openapi.json` đọc được, mọi lỗi có mã riêng.
+- [x] T006 [P] `ICvExtractor` và các record kết quả trong `backend/src/TutorMatching.Application/Tutors/`. Bằng chứng: `ICvExtractor.cs` build đạt; phần gọi Gemini làm ở T009.
+- [x] T007 [P] Kiểm tra file: chữ ký thật của PDF/DOCX/JPG/PNG/WEBP, 10 MB, DOCX giới hạn dung lượng sau giải nén, PDF tối đa 5 trang và không mật khẩu (thêm PdfPig). Kèm unit test cho từng loại file sai. Bằng chứng: `CvFileInspectorTests`; 24 CV giả được nhận, PDF có mật khẩu thật bị từ chối.
+- [x] T008 Mở rộng bộ đếm Redis (`RedisDeduplicationService`) cho hạn mức 5 lần/ngày/tài khoản, có đường dự phòng trong bộ nhớ như hiện tại. Kèm test lượt thứ 6 bị chặn. Bằng chứng: `CheckDailyLimitAsync_BlocksTheSixthUse_PerActorAndFeature`; toàn bộ test backend: Domain 146, Application 134, API integration 351.
 
 ## Giai đoạn 3: US1 - Đọc CV (P1)
 
-- [ ] T009 `GeminiCvExtractor` trong `backend/src/TutorMatching.Infrastructure/`: `HttpClient`, `store: false`, schema và prompt lấy từ `trial/run_trial.py`, dừng sau 30 giây, đọc `GEMINI_API_KEY` và tên model từ cấu hình. Test bằng HTTP giả lập: thành công, 429, 503, quá giờ, JSON hỏng.
-- [ ] T010 Handler: kiểm tra quyền sửa hồ sơ, đồng ý, file, hạn mức theo thứ tự đó rồi mới gọi AI. Chuẩn hóa kết quả: độ dài theo `TutorProfileConfiguration`, ngày sinh hợp lệ, năm, môn và cấp học khớp danh mục; giá trị sai thì bỏ trống.
-- [ ] T011 Endpoint trong `TutorOnboardingController`, kèm cờ cho biết tính năng đang bật trong `GET` hồ sơ onboarding.
-- [ ] T012 Integration test với AI giả: chưa đăng nhập, sai vai trò, hồ sơ chờ duyệt, thiếu đồng ý, hết lượt; database không đổi; log không chứa nội dung CV.
+- [x] T009 `GeminiCvExtractor` trong `backend/src/TutorMatching.Infrastructure/`: `HttpClient`, `store: false`, schema và prompt lấy từ `trial/run_trial.py`, dừng sau 30 giây, đọc `GEMINI_API_KEY` và tên model từ cấu hình. Test bằng HTTP giả lập: thành công, 429, 503, quá giờ, JSON hỏng. Bằng chứng: `GeminiCvExtractorTests`; gọi Gemini thật bằng 6 CV giả (PDF chữ, PDF 2 cột, PDF scan, JPG, PNG, DOCX): đúng tên, số điện thoại, trường, số năm, môn; 1,4 đến 3,8 giây.
+- [x] T010 Handler: kiểm tra quyền sửa hồ sơ, đồng ý, file, hạn mức theo thứ tự đó rồi mới gọi AI. Chuẩn hóa kết quả: độ dài theo `TutorProfileConfiguration`, ngày sinh hợp lệ, năm, môn và cấp học khớp danh mục; giá trị sai thì bỏ trống. Bằng chứng: `ExtractTutorCvHandlerTests`; thứ tự kiểm tra trong `CvExtractEndpointTests`.
+- [x] T011 Endpoint trong `TutorOnboardingController`, kèm cờ cho biết tính năng đang bật trong `GET` hồ sơ onboarding. Bằng chứng: cờ `cvAutofillEnabled` ở `GET me` và `PUT draft`; đã thêm vào `specs/002-tutor-discovery/contracts/openapi.json`.
+- [x] T012 Integration test với AI giả: chưa đăng nhập, sai vai trò, hồ sơ chờ duyệt, thiếu đồng ý, hết lượt; database không đổi; log không chứa nội dung CV. Bằng chứng: `CvExtractEndpointTests` 7/7; toàn bộ test backend: Domain 146, Application 153, API integration 358.
 
 **Checkpoint US1**: gọi API bằng CV giả trả đúng trường, toàn bộ test backend đạt.
 
