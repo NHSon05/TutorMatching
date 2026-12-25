@@ -10,13 +10,20 @@ interface Step4EducationProps {
   errors: Record<string, string>;
 }
 
-export function Step4Education({ data, onChange, errors }: Step4EducationProps) {
+export function Step4Education({
+  data,
+  onChange,
+  errors,
+}: Step4EducationProps) {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-bold text-gray-900">4. Trình độ học vấn & Bằng cấp</h2>
+        <h2 className="text-lg font-semibold text-gray-900">
+          4. Trình độ học vấn & Bằng cấp
+        </h2>
         <p className="text-sm text-gray-500 mt-1">
-          Học vấn là tiêu chí hàng đầu giúp tạo dựng niềm tin vững chắc đối với phụ huynh và học viên.
+          Học vấn là tiêu chí hàng đầu giúp tạo dựng niềm tin vững chắc đối với
+          phụ huynh và học viên.
         </p>
       </div>
 
@@ -51,7 +58,8 @@ export function Step4Education({ data, onChange, errors }: Step4EducationProps) 
                 type="button"
                 onClick={() =>
                   onChange({
-                    educationType: item.type as "GRADUATED" | "STUDYING" | "NO_DEGREE",
+                    educationType: item.type as
+                      "GRADUATED" | "STUDYING" | "NO_DEGREE",
                   })
                 }
                 className={`p-4 rounded-xl border text-left transition-all ${
@@ -70,7 +78,9 @@ export function Step4Education({ data, onChange, errors }: Step4EducationProps) 
                   >
                     {isSelected && "✓"}
                   </span>
-                  <span className="font-semibold text-sm text-gray-900">{item.label}</span>
+                  <span className="font-semibold text-sm text-gray-900">
+                    {item.label}
+                  </span>
                 </div>
                 <p className="text-xs text-gray-500 pl-6">{item.desc}</p>
               </button>
@@ -78,7 +88,9 @@ export function Step4Education({ data, onChange, errors }: Step4EducationProps) 
           })}
         </div>
         {errors.educationType && (
-          <p className="text-xs text-red-600 font-medium">{errors.educationType}</p>
+          <p className="text-xs text-red-600 font-medium">
+            {errors.educationType}
+          </p>
         )}
       </div>
 
@@ -99,7 +111,11 @@ export function Step4Education({ data, onChange, errors }: Step4EducationProps) 
           <div>
             <TextField
               label="Bằng cấp / Trình độ"
-              placeholder={data.educationType === "STUDYING" ? "Ví dụ: Sinh viên năm 3" : "Ví dụ: Cử nhân, Thạc sĩ"}
+              placeholder={
+                data.educationType === "STUDYING"
+                  ? "Ví dụ: Sinh viên năm 3"
+                  : "Ví dụ: Cử nhân, Thạc sĩ"
+              }
               value={data.degree}
               onChange={(e) => onChange({ degree: e.target.value })}
             />
@@ -116,18 +132,35 @@ export function Step4Education({ data, onChange, errors }: Step4EducationProps) 
 
           <div>
             <TextField
-              label={data.educationType === "STUDYING" ? "Sinh viên năm thứ mấy?" : "Năm tốt nghiệp"}
+              label={
+                data.educationType === "STUDYING"
+                  ? "Sinh viên năm thứ mấy?"
+                  : "Năm tốt nghiệp"
+              }
               type="number"
-              placeholder={data.educationType === "STUDYING" ? "Ví dụ: 3" : "Ví dụ: 2023"}
+              placeholder={
+                data.educationType === "STUDYING" ? "Ví dụ: 3" : "Ví dụ: 2023"
+              }
               value={data.yearOfStudy ?? ""}
               onChange={(e) =>
-                onChange({ yearOfStudy: e.target.value ? Number(e.target.value) : undefined })
+                onChange({
+                  yearOfStudy: e.target.value
+                    ? Number(e.target.value)
+                    : undefined,
+                })
               }
             />
           </div>
         </div>
       )}
-      {data.educationType === "NO_DEGREE" && <TextField label="Chuyên môn hiện tại" value={data.degree} onChange={e=>onChange({degree:e.target.value})} helperText="Mô tả trình độ hoặc kinh nghiệm chuyên môn của bạn."/>}
+      {data.educationType === "NO_DEGREE" && (
+        <TextField
+          label="Chuyên môn hiện tại"
+          value={data.degree}
+          onChange={(e) => onChange({ degree: e.target.value })}
+          helperText="Mô tả trình độ hoặc kinh nghiệm chuyên môn của bạn."
+        />
+      )}
     </div>
   );
 }

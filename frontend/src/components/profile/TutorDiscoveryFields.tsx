@@ -8,13 +8,17 @@ import { Button } from "@/components/ui/button";
 const TEACHING_MODES = [{value:"ONLINE",label:"Trực tuyến"},{value:"OFFLINE",label:"Trực tiếp"},{value:"HYBRID",label:"Kết hợp"}];
 const CUSTOM = "custom:";
 
-/** `subjectNames` holds every subject name; names outside the catalog are the tutor's own entries. */
-export function TutorDiscoveryFields({ value, subjectNames, onChange }: { value: TutorDiscoveryData; subjectNames: string[]; onChange: (next: TutorDiscoveryData, subjectNames: string[]) => void }) {
-  const query = useQuery({ queryKey: ["discovery-catalogs"], meta: { public: true }, queryFn: async ({signal}) => {
+export function useDiscoveryCatalogs() {
+  return useQuery({ queryKey: ["discovery-catalogs"], meta: { public: true }, queryFn: async ({signal}) => {
     const kinds: CatalogKind[]=["subjects","teaching-levels","provinces","districts"];
     const rows=await Promise.all(kinds.map(kind=>getPublicCatalog(kind,signal)));
     return {subjects:rows[0],levels:rows[1],provinces:rows[2],districts:rows[3]};
   }});
+}
+
+/** `subjectNames` holds every subject name; names outside the catalog are the tutor's own entries. */
+export function TutorDiscoveryFields({ value, subjectNames, onChange }: { value: TutorDiscoveryData; subjectNames: string[]; onChange: (next: TutorDiscoveryData, subjectNames: string[]) => void }) {
+  const query = useDiscoveryCatalogs();
   if(query.isPending)return <p role="status">Đang tải môn và khu vực…</p>;
   if(query.isError)return <div role="alert">Không tải được danh mục. <Button type="button" onClick={()=>query.refetch()}>Tải lại danh mục</Button></div>;
   const selected=value.subjects??[];

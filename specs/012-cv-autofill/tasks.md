@@ -29,10 +29,10 @@
 
 ## Giai đoạn 4: US2 - Chọn và áp dụng (P1)
 
-- [ ] T013 Hàm `extractTutorCv` và kiểu dữ liệu trong `frontend/src/lib/api/tutor-onboarding.ts`.
-- [ ] T014 [P] Hàm thuần ghép dữ liệu CV vào form trong `frontend/src/components/tutor/onboarding/`: chỉ lấy ô được chọn, coi giá trị mặc định là ô trống, môn và cấp học vào `discovery`. Kèm unit test không ghi đè ô đã nhập.
-- [ ] T015 Thẻ "Điền nhanh từ CV" và hộp thoại so sánh "Đang có / Từ CV", dùng `FileUpload`, `Dialog`, `Checkbox` sẵn có. Đóng hộp thoại thì xóa file và kết quả khỏi bộ nhớ.
-- [ ] T016 Gắn vào `TutorOnboardingWizard.tsx`; ẩn khi hồ sơ không sửa được hoặc tính năng tắt. Test giao diện: chưa đồng ý thì không gửi được; áp dụng rồi lưu nháp đúng dữ liệu.
+- [x] T013 Hàm `extractTutorCv` và kiểu dữ liệu trong `frontend/src/lib/api/tutor-onboarding.ts`. Bằng chứng: `extractTutorCv`, `CvSuggestions`.
+- [x] T014 [P] Hàm thuần ghép dữ liệu CV vào form trong `frontend/src/components/tutor/onboarding/`: chỉ lấy ô được chọn, coi giá trị mặc định là ô trống, môn và cấp học vào `discovery`. Kèm unit test không ghi đè ô đã nhập. Bằng chứng: `cv-fill.ts`; `tests/cv-fill.test.ts` 6/6.
+- [x] T015 Thẻ "Điền nhanh từ CV" và hộp thoại so sánh "Đang có / Từ CV", dùng `FileUpload`, `Dialog`, `Checkbox` sẵn có. Đóng hộp thoại thì xóa file và kết quả khỏi bộ nhớ. Bằng chứng: `CvAutofill.tsx`; test đóng hộp thoại trong `tests/cv-autofill.test.tsx`.
+- [x] T016 Gắn vào `TutorOnboardingWizard.tsx`; ẩn khi hồ sơ không sửa được hoặc tính năng tắt. Test giao diện: chưa đồng ý thì không gửi được; áp dụng rồi lưu nháp đúng dữ liệu. Bằng chứng: `tests/cv-autofill.test.tsx` 6/6; Vitest 384/384. Chạy trên Chrome với Gemini thật và database tạm: 1280px (PDF 2 cột) và 375px (JPG), lưu nháp đúng dữ liệu.
 
 **Checkpoint US2**: đi hết luồng trên trình duyệt, máy tính và điện thoại.
 

@@ -32,7 +32,7 @@ export function Step1About({ data, onChange, errors }: Step1AboutProps) {
           Ngôn ngữ giảng dạy <span className="text-red-500">*</span>
         </label>
         <div className="flex flex-wrap gap-2">
-          {POPULAR_LANGUAGES.map((lang) => {
+          {[...new Set([...POPULAR_LANGUAGES, ...data.languages])].map((lang) => {
             const isSelected = data.languages.includes(lang);
             return (
               <button

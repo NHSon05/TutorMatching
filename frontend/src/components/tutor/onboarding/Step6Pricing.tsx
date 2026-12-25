@@ -12,7 +12,12 @@ interface Step6PricingProps {
   fullState: OnboardingFormState;
 }
 
-export function Step6Pricing({ data, onChange, errors, fullState }: Step6PricingProps) {
+export function Step6Pricing({
+  data,
+  onChange,
+  errors,
+  fullState,
+}: Step6PricingProps) {
   const formatVnd = (num?: number) => {
     if (!num) return "";
     return new Intl.NumberFormat("vi-VN").format(num);
@@ -21,9 +26,12 @@ export function Step6Pricing({ data, onChange, errors, fullState }: Step6Pricing
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-bold text-gray-900">6. Thiết lập mức giá học phí</h2>
+        <h2 className="text-lg font-semibold text-gray-900">
+          6. Thiết lập mức giá học phí
+        </h2>
         <p className="text-sm text-gray-500 mt-1">
-          Thiết lập mức học phí mong muốn. Bạn có thể điều chỉnh linh hoạt theo từng buổi học hoặc gói tháng.
+          Thiết lập mức học phí mong muốn. Bạn có thể điều chỉnh linh hoạt theo
+          từng buổi học hoặc gói tháng.
         </p>
       </div>
 
@@ -36,10 +44,16 @@ export function Step6Pricing({ data, onChange, errors, fullState }: Step6Pricing
             value={data.hourlyRateVnd ?? ""}
             onChange={(e) =>
               onChange({
-                hourlyRateVnd: e.target.value ? Number(e.target.value) : undefined,
+                hourlyRateVnd: e.target.value
+                  ? Number(e.target.value)
+                  : undefined,
               })
             }
-            helperText={data.hourlyRateVnd ? `~ ${formatVnd(data.hourlyRateVnd)} đ / giờ` : "Ví dụ: 150.000 đ"}
+            helperText={
+              data.hourlyRateVnd
+                ? `~ ${formatVnd(data.hourlyRateVnd)} đ / giờ`
+                : "Ví dụ: 150.000 đ"
+            }
           />
         </div>
 
@@ -51,10 +65,16 @@ export function Step6Pricing({ data, onChange, errors, fullState }: Step6Pricing
             value={data.sessionRateVnd ?? ""}
             onChange={(e) =>
               onChange({
-                sessionRateVnd: e.target.value ? Number(e.target.value) : undefined,
+                sessionRateVnd: e.target.value
+                  ? Number(e.target.value)
+                  : undefined,
               })
             }
-            helperText={data.sessionRateVnd ? `~ ${formatVnd(data.sessionRateVnd)} đ / buổi` : "Ví dụ: 300.000 đ (2 giờ)"}
+            helperText={
+              data.sessionRateVnd
+                ? `~ ${formatVnd(data.sessionRateVnd)} đ / buổi`
+                : "Ví dụ: 300.000 đ (2 giờ)"
+            }
           />
         </div>
 
@@ -66,10 +86,16 @@ export function Step6Pricing({ data, onChange, errors, fullState }: Step6Pricing
             value={data.monthlyRateVnd ?? ""}
             onChange={(e) =>
               onChange({
-                monthlyRateVnd: e.target.value ? Number(e.target.value) : undefined,
+                monthlyRateVnd: e.target.value
+                  ? Number(e.target.value)
+                  : undefined,
               })
             }
-            helperText={data.monthlyRateVnd ? `~ ${formatVnd(data.monthlyRateVnd)} đ / tháng` : "Ví dụ: 2.500.000 đ (8-10 buổi)"}
+            helperText={
+              data.monthlyRateVnd
+                ? `~ ${formatVnd(data.monthlyRateVnd)} đ / tháng`
+                : "Ví dụ: 2.500.000 đ (8-10 buổi)"
+            }
           />
         </div>
       </div>
@@ -84,7 +110,11 @@ export function Step6Pricing({ data, onChange, errors, fullState }: Step6Pricing
           variant="brand"
           checked={data.isNegotiable}
           onChange={(checked) => onChange({ isNegotiable: checked })}
-          label={<span className="text-sm font-semibold text-gray-800">Cho phép phụ huynh / học viên thương lượng học phí</span>}
+          label={
+            <span className="text-sm font-semibold text-gray-800">
+              Cho phép phụ huynh / học viên thương lượng học phí
+            </span>
+          }
           helperText="Bật tùy chọn này sẽ giúp bạn nhận được nhiều lời mời học thử hơn từ học viên có ngân sách linh hoạt."
         />
       </div>
@@ -95,12 +125,30 @@ export function Step6Pricing({ data, onChange, errors, fullState }: Step6Pricing
           <span>📋</span> Tóm tắt hồ sơ gia sư của bạn:
         </h4>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-gray-700">
-          <div>• <strong>Họ tên:</strong> {fullState.about.fullName || "Chưa nhập"}</div>
-          <div>• <strong>Điện thoại:</strong> {fullState.about.phoneNumber || "Chưa nhập"}</div>
-          <div>• <strong>Môn dạy:</strong> {fullState.about.subjects.join(", ") || "Chưa chọn"}</div>
-          <div>• <strong>Cấp học:</strong> {fullState.about.teachingLevels.join(", ") || "Chưa chọn"}</div>
-          <div>• <strong>Học vấn:</strong> {fullState.education.schoolName || fullState.education.educationType}</div>
-          <div>• <strong>Kinh nghiệm:</strong> {fullState.description.experienceYears ?? 0} năm</div>
+          <div>
+            • <strong>Họ tên:</strong> {fullState.about.fullName || "Chưa nhập"}
+          </div>
+          <div>
+            • <strong>Điện thoại:</strong>{" "}
+            {fullState.about.phoneNumber || "Chưa nhập"}
+          </div>
+          <div>
+            • <strong>Môn dạy:</strong>{" "}
+            {fullState.about.subjects.join(", ") || "Chưa chọn"}
+          </div>
+          <div>
+            • <strong>Cấp học:</strong>{" "}
+            {fullState.about.teachingLevels.join(", ") || "Chưa chọn"}
+          </div>
+          <div>
+            • <strong>Học vấn:</strong>{" "}
+            {fullState.education.schoolName ||
+              fullState.education.educationType}
+          </div>
+          <div>
+            • <strong>Kinh nghiệm:</strong>{" "}
+            {fullState.description.experienceYears ?? 0} năm
+          </div>
         </div>
       </div>
     </div>
