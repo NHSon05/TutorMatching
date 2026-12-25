@@ -180,6 +180,8 @@ public sealed class CvExtractEndpointTests(PostgreSqlFixture postgres, RedisTest
         using var response = await SendAsync(client, file, consent);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal((status, code), ((int)response.StatusCode, body.GetProperty("code").GetString()));
+        // The form shows this title, so the generic server-error text must not replace it.
+        Assert.Contains("CV", body.GetProperty("title").GetString());
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
     }
 

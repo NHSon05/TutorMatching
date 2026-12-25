@@ -68,6 +68,8 @@ export function FileUpload({
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       validateAndAddFiles(e.target.files);
+      // Lets the same file be chosen again, for example after it was corrected.
+      e.target.value = "";
     }
   };
 

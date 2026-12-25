@@ -38,7 +38,7 @@
 
 ## Giai đoạn 5: US3 - Khi không đọc được (P2)
 
-- [ ] T017 Thông báo riêng cho file sai, hết lượt, quá giờ, dịch vụ bận; form giữ nguyên dữ liệu. Kèm test từng trường hợp.
+- [x] T017 Thông báo riêng cho file sai, hết lượt, quá giờ, dịch vụ bận; form giữ nguyên dữ liệu. Kèm test từng trường hợp. Bằng chứng: `tests/cv-autofill.test.tsx` 13/13 (file có mật khẩu, quá lớn, hết lượt, quá giờ, dịch vụ bận, mất mạng, CV không có gì mới); `CvExtractEndpointTests` 7/7 kiểm tra câu báo lỗi của server; Vitest 391/391.
 
 ## Giai đoạn 6: Kiểm tra cuối
 

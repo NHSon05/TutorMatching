@@ -96,15 +96,24 @@ function view() {
   );
 }
 
+function chooseFile() {
+  fireEvent.change(
+    screen.getByRole("dialog").querySelector('input[type="file"]')!,
+    { target: { files: [file] } }
+  );
+}
+
+function readCv() {
+  fireEvent.click(screen.getByRole("button", { name: "Tải CV lên" }));
+  chooseFile();
+  fireEvent.click(screen.getByRole("checkbox"));
+  fireEvent.click(screen.getByRole("button", { name: "Đọc CV" }));
+}
+
 async function openAndRead() {
   view();
-  fireEvent.click(await screen.findByRole("button", { name: "Tải CV lên" }));
-  const dialog = screen.getByRole("dialog");
-  fireEvent.change(dialog.querySelector('input[type="file"]')!, {
-    target: { files: [file] },
-  });
-  fireEvent.click(within(dialog).getByRole("checkbox"));
-  fireEvent.click(within(dialog).getByRole("button", { name: "Đọc CV" }));
+  await screen.findByRole("button", { name: "Tải CV lên" });
+  readCv();
 }
 
 it("does not send the CV until a file is chosen and consent is given", async () => {
@@ -229,4 +238,73 @@ it("is hidden while the profile is under review", async () => {
   );
   await screen.findByText("Hoàn thiện hồ sơ");
   expect(screen.queryByText("Điền nhanh từ CV")).not.toBeInTheDocument();
+});
+
+it.each([
+  [422, "file_password_protected", "File PDF có mật khẩu.", false],
+  [413, "file_too_large", "File CV quá lớn.", false],
+  [429, "daily_limit_reached", "Bạn đã dùng hết 5 lượt.", false],
+  [504, "cv_service_timeout", "Đọc CV mất quá nhiều thời gian.", true],
+  [503, "cv_service_unavailable", "Chưa đọc được CV lúc này.", true],
+])(
+  "explains %i %s and keeps the form",
+  async (status, code, title, canRetry) => {
+    vi.mocked(extractTutorCv).mockRejectedValue(
+      new ApiError(status, title, undefined, null, "", code)
+    );
+    view();
+    fireEvent.click(await screen.findByRole("button", { name: /Tiếng Anh/ }));
+    readCv();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(title);
+    const read = screen.getByRole("button", { name: "Đọc CV" });
+    if (canRetry) expect(read).toBeEnabled();
+    else expect(read).toBeDisabled();
+
+    // Another file clears the message and can be read.
+    chooseFile();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(read).toBeEnabled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Hủy" }));
+    fireEvent.click(screen.getByRole("button", { name: /Lưu nháp/ }));
+    await waitFor(() => expect(saveTutorOnboardingDraft).toHaveBeenCalled());
+    expect(vi.mocked(saveTutorOnboardingDraft).mock.calls[0][0]).toMatchObject({
+      about: { languages: ["Tiếng Việt", "Tiếng Anh"] },
+      education: { schoolName: "Trường đã nhập" },
+    });
+  }
+);
+
+it("explains a lost connection and can try again", async () => {
+  vi.mocked(extractTutorCv).mockRejectedValueOnce(new Error("Network Error"));
+  await openAndRead();
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Chưa gửi được CV"
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Đọc CV" }));
+  expect(
+    await screen.findByRole("checkbox", { name: "Trường" })
+  ).toBeInTheDocument();
+});
+
+it("says so when the CV has nothing new", async () => {
+  vi.mocked(extractTutorCv).mockResolvedValue({
+    ...cv,
+    fullName: null,
+    dateOfBirth: null,
+    phoneNumber: null,
+    languages: [],
+    subjects: [],
+    levelCodes: [],
+    educationType: null,
+    schoolName: null,
+    degree: null,
+    experienceYears: null,
+    bio: null,
+  });
+  await openAndRead();
+  expect(
+    await screen.findByText("Không tìm thấy thông tin mới trong CV này.")
+  ).toBeInTheDocument();
 });

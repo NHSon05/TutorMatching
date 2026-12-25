@@ -77,6 +77,7 @@ function CvAutofillDialog({
   const [hasConsent, setHasConsent] = useState(false);
   const [isReading, setIsReading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [canRetry, setCanRetry] = useState(true);
   const [cv, setCv] = useState<CvSuggestions | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const request = useRef<AbortController | null>(null);
@@ -104,10 +105,13 @@ function CvAutofillDialog({
       setCv(result);
     } catch (err) {
       if (controller.signal.aborted) return;
+      const code = err instanceof ApiError ? err.code : undefined;
+      // The same file, or another try today, would only fail again.
+      setCanRetry(code !== "daily_limit_reached" && !code?.startsWith("file_"));
       setError(
         err instanceof ApiError
           ? err.title
-          : "Chưa đọc được CV. Vui lòng kiểm tra kết nối mạng rồi thử lại."
+          : "Chưa gửi được CV. Vui lòng kiểm tra kết nối mạng hoặc chọn lại file."
       );
     } finally {
       if (!controller.signal.aborted) setIsReading(false);
@@ -129,7 +133,7 @@ function CvAutofillDialog({
             </Button>
             <Button
               variant="brand"
-              disabled={!file || !hasConsent}
+              disabled={!file || !hasConsent || !canRetry}
               isLoading={isReading}
               onClick={readCv}
             >
@@ -146,8 +150,9 @@ function CvAutofillDialog({
             onFilesChange={(files) => {
               setFile(files[0] ?? null);
               setError(null);
+              setCanRetry(true);
             }}
-            helperText="PDF tối đa 5 trang. Mỗi ngày đọc được 5 lần."
+            helperText="PDF tối đa 5 trang. Mỗi ngày đọc được 5 lần, tính cả lần AI báo bận."
           />
           <Checkbox
             variant="brand"
