@@ -182,16 +182,6 @@ export function Step3Certifications({
               key={index}
               className="p-5 bg-white rounded-xl border border-gray-200 shadow-2xs space-y-4"
             >
-              {certifications.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => handleRemoveCertificate(index)}
-                  className="text-xs text-red-600 hover:text-red-700 font-semibold"
-                >
-                  ✕ Xóa
-                </button>
-              )}
-
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <TextField
                   label="Tên chứng chỉ"
@@ -231,7 +221,7 @@ export function Step3Certifications({
               {/* Tải tệp minh chứng */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-gray-100">
                 <div>
-                  <span className="text-xs font-semibold text-gray-700 block">
+                  <span className="text-sm font-semibold text-gray-700 block">
                     Tệp minh chứng (PDF hoặc Ảnh):
                   </span>
                   {cert.fileUrl ? (
@@ -247,7 +237,7 @@ export function Step3Certifications({
 
                 <Button
                   type="button"
-                  variant="secondary"
+                  variant="tertiary"
                   size="small"
                   disabled={uploadingIndex === index}
                   onClick={() => triggerUpload(index)}
@@ -259,13 +249,24 @@ export function Step3Certifications({
                       : "Tải lên tệp"}
                 </Button>
               </div>
+              <div className="flex justify-end">
+                <Button
+                  type="button"
+                  onClick={() => handleRemoveCertificate(index)}
+                  variant="tertiary"
+                  size="small"
+                  className="text-red-500 hover:text-red-700"
+                >
+                  Xóa chứng chỉ
+                </Button>
+              </div>
             </div>
           ))}
 
           <Button
             type="button"
             variant="tertiary"
-            size="small"
+            size="medium"
             onClick={handleAddCertificate}
             className="text-brand-700 hover:bg-brand-50"
           >

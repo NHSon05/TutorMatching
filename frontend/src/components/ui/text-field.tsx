@@ -42,7 +42,7 @@ const sizeConfig: Record<
     input: "h-11 text-sm px-3.5",
     container: "h-11 text-sm",
     icon: "w-4 h-4",
-    label: "text-xs font-semibold mb-1.5",
+    label: "text-sm font-semibold mb-1.5",
     helper: "text-xs mt-1.5",
   },
   large: {
@@ -138,7 +138,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
           )}
 
           {prefix && (
-            <span className="pl-3 text-xs font-medium text-gray-500 dark:text-gray-400 shrink-0 select-none">
+            <span className="pl-3 text-sm font-medium text-gray-500 dark:text-gray-400 shrink-0 select-none">
               {prefix}
             </span>
           )}

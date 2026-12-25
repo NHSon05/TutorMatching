@@ -17,7 +17,15 @@ export interface CalendarProps {
   className?: string;
 }
 
-const DAYS_OF_WEEK = ["CN", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
+const DAYS_OF_WEEK = [
+  "CN",
+  "Thứ 2",
+  "Thứ 3",
+  "Thứ 4",
+  "Thứ 5",
+  "Thứ 6",
+  "Thứ 7",
+];
 
 export function Calendar({
   month: controlledMonth,
@@ -33,17 +41,29 @@ export function Calendar({
   );
   const currentMonth = controlledMonth || uncontrolledMonth;
 
-  const [uncontrolledSelected, setUncontrolledSelected] = React.useState<Date | null>(null);
-  const activeSelected = controlledSelectedDate !== undefined ? controlledSelectedDate : uncontrolledSelected;
+  const [uncontrolledSelected, setUncontrolledSelected] =
+    React.useState<Date | null>(null);
+  const activeSelected =
+    controlledSelectedDate !== undefined
+      ? controlledSelectedDate
+      : uncontrolledSelected;
 
   const handlePrev = () => {
-    const next = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1);
+    const next = new Date(
+      currentMonth.getFullYear(),
+      currentMonth.getMonth() - 1,
+      1
+    );
     if (!controlledMonth) setUncontrolledMonth(next);
     onMonthChange?.(next);
   };
 
   const handleNext = () => {
-    const next = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1);
+    const next = new Date(
+      currentMonth.getFullYear(),
+      currentMonth.getMonth() + 1,
+      1
+    );
     if (!controlledMonth) setUncontrolledMonth(next);
     onMonthChange?.(next);
   };
@@ -55,7 +75,11 @@ export function Calendar({
   };
 
   const handleSelectDay = (day: number) => {
-    const d = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day);
+    const d = new Date(
+      currentMonth.getFullYear(),
+      currentMonth.getMonth(),
+      day
+    );
     if (controlledSelectedDate === undefined) setUncontrolledSelected(d);
     onDateSelect?.(d);
   };
@@ -65,7 +89,11 @@ export function Calendar({
     currentMonth.getMonth() + 1,
     0
   ).getDate();
-  const firstDay = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1).getDay();
+  const firstDay = new Date(
+    currentMonth.getFullYear(),
+    currentMonth.getMonth(),
+    1
+  ).getDay();
 
   const today = new Date();
   const isCurrentMonth =
@@ -76,7 +104,8 @@ export function Calendar({
   const getEventsForDay = (day: number) => {
     const dateStr = `${currentMonth.getFullYear()}-${String(currentMonth.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
     return events.filter((e) => {
-      const eDate = typeof e.date === "string" ? e.date : e.date.toISOString().slice(0, 10);
+      const eDate =
+        typeof e.date === "string" ? e.date : e.date.toISOString().slice(0, 10);
       return eDate === dateStr;
     });
   };
@@ -88,7 +117,7 @@ export function Calendar({
       {/* Header Month / Year controls */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h3 className="text-base sm:text-lg font-bold text-gray-900 dark:text-gray-100">
+          <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100">
             Tháng {currentMonth.getMonth() + 1}, {currentMonth.getFullYear()}
           </h3>
           <p className="text-xs text-gray-500 dark:text-gray-400">
@@ -112,7 +141,13 @@ export function Calendar({
               aria-label="Tháng trước"
               className="p-1.5 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer"
             >
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg
+                className="w-4 h-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
                 <polyline points="15 18 9 12 15 6" />
               </svg>
             </button>
@@ -122,7 +157,13 @@ export function Calendar({
               aria-label="Tháng sau"
               className="p-1.5 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer"
             >
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg
+                className="w-4 h-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
                 <polyline points="9 18 15 12 9 6" />
               </svg>
             </button>
@@ -133,7 +174,10 @@ export function Calendar({
       {/* Days of week header */}
       <div className="grid grid-cols-7 gap-1 text-center mb-2">
         {DAYS_OF_WEEK.map((w) => (
-          <div key={w} className="text-xs font-semibold text-gray-400 dark:text-gray-500 py-1">
+          <div
+            key={w}
+            className="text-xs font-semibold text-gray-400 dark:text-gray-500 py-1"
+          >
             {w}
           </div>
         ))}
@@ -163,8 +207,8 @@ export function Calendar({
                 isSelected
                   ? "border-brand bg-brand/5 ring-2 ring-brand/20"
                   : isToday
-                  ? "border-brand/40 bg-blue-50/20 dark:bg-blue-950/20"
-                  : "border-gray-100 dark:border-gray-800 hover:border-gray-200 dark:hover:border-gray-700 bg-gray-50/30 dark:bg-gray-800/20"
+                    ? "border-brand/40 bg-blue-50/20 dark:bg-blue-950/20"
+                    : "border-gray-100 dark:border-gray-800 hover:border-gray-200 dark:hover:border-gray-700 bg-gray-50/30 dark:bg-gray-800/20"
               }`}
             >
               <span

@@ -1,7 +1,6 @@
 import * as React from "react";
 
-export interface TextAreaProps
-  extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+export interface TextAreaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: React.ReactNode;
   helperText?: React.ReactNode;
   error?: string | boolean;
@@ -49,11 +48,13 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
     const currentCount = String(resolvedValue || "").length;
 
     return (
-      <div className={`${isFullWidth ? "w-full" : "w-auto inline-block"} ${className}`}>
+      <div
+        className={`${isFullWidth ? "w-full" : "w-auto inline-block"} ${className}`}
+      >
         {label && (
           <label
             htmlFor={textareaId}
-            className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5"
+            className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5"
           >
             {label}
           </label>
@@ -78,12 +79,16 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
           />
         </div>
 
-        <div className="flex items-center justify-between mt-1 text-xs">
+        <div className="flex items-center justify-between mt-1 text-sm">
           <div>
             {errorMessage ? (
-              <span className="text-status-error font-medium">{errorMessage}</span>
+              <span className="text-status-error font-medium">
+                {errorMessage}
+              </span>
             ) : helperText ? (
-              <span className="text-gray-500 dark:text-gray-400">{helperText}</span>
+              <span className="text-gray-500 dark:text-gray-400">
+                {helperText}
+              </span>
             ) : null}
           </div>
 

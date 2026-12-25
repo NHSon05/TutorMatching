@@ -38,7 +38,7 @@ function RequestListContent({ audience }: { audience: "learner" | "tutor" }) {
   const list = useHireRequestList();
   return (
     <section className="space-y-4">
-      <h1 className="text-2xl font-bold text-neutral-900">
+      <h1 className="text-2xl font-semibold text-neutral-900">
         Yêu cầu thuê gia sư
       </h1>
       <Tabs
@@ -85,10 +85,7 @@ function RequestListContent({ audience }: { audience: "learner" | "tutor" }) {
                       {item.id}
                     </p>
                   </div>
-                  <Button
-                    asChild
-                    variant="brand"
-                  >
+                  <Button asChild variant="brand">
                     <Link
                       href={
                         audience === "tutor"

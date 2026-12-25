@@ -460,21 +460,17 @@ export function TutorOnboardingWizard() {
             <h1 className="text-2xl font-semibold text-gray-900 tracking-tight">
               Hoàn thiện hồ sơ
             </h1>
-            <p className="text-sm text-neutrla-900 mt-1">
-              Bước {currentStep}/6: {STEPS[currentStep - 1].title} —{" "}
-              {STEPS[currentStep - 1].description}
-            </p>
           </div>
 
           <div className="flex items-center gap-2">
             <Button
               type="button"
-              variant="secondary"
+              variant="tertiary"
               size="small"
               disabled={isSavingDraft || isSubmitting || isAvatarUploading}
               onClick={handleSaveDraft}
             >
-              {isSavingDraft ? "Đang lưu..." : "💾 Lưu nháp"}
+              {isSavingDraft ? "Đang lưu..." : "Lưu nháp"}
             </Button>
             {saveMessage && (
               <span className="text-xs text-green-700 font-semibold animate-fade-in">
@@ -658,7 +654,7 @@ export function TutorOnboardingWizard() {
         {/* ========================================================================= */}
         {/* NÚT ĐIỀU HƯỚNG DƯỚI CÙNG (BOTTOM NAVIGATION)                              */}
         {/* ========================================================================= */}
-        <div className="flex items-center justify-between pt-8 mt-8 border-t border-gray-100">
+        <div className="flex items-center justify-end gap-2 pt-8 mt-8 border-t border-gray-100">
           <Button
             type="button"
             variant="secondary"
@@ -671,7 +667,7 @@ export function TutorOnboardingWizard() {
             }
             onClick={handleBack}
           >
-            ← Quay lại
+            Quay lại
           </Button>
 
           <div className="flex items-center gap-3">
@@ -683,7 +679,7 @@ export function TutorOnboardingWizard() {
                 disabled={isSavingDraft || isSubmitting || isAvatarUploading}
                 onClick={handleNext}
               >
-                Tiếp theo →
+                Tiếp theo
               </Button>
             ) : (
               <Button

@@ -73,7 +73,7 @@ export default function AdminDashboard() {
       <div className="flex flex-col gap-4 border-b border-border-default pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-bold text-content-primary">
+            <h1 className="text-2xl font-semibold text-content-primary">
               Bảng Điều Khiển Quản Trị
             </h1>
             <Badge variant="admin">Admin Portal</Badge>
@@ -83,7 +83,7 @@ export default function AdminDashboard() {
             sư.
           </p>
         </div>
-        <div className="flex items-center gap-3 text-xs text-content-secondary">
+        <div className="flex items-center gap-3 text-sm text-content-secondary">
           {snapshot && (
             <span>
               Cập nhật lúc{" "}
@@ -131,7 +131,7 @@ export default function AdminDashboard() {
               <p className="text-sm font-semibold text-status-warning-dark">
                 Có {fmt(pendingReviews)} hồ sơ gia sư mới đang chờ xét duyệt
               </p>
-              <p className="mt-0.5 text-xs text-status-warning-dark/80">
+              <p className="mt-0.5 text-sm text-status-warning-dark/80">
                 Vui lòng kiểm tra bằng cấp, CCCD và thông tin giảng dạy để đảm
                 bảo gia sư đủ điều kiện hiển thị trên sàn.
               </p>
@@ -230,14 +230,14 @@ export default function AdminDashboard() {
                 <h2 className="text-lg font-bold text-content-primary">
                   Hồ sơ gia sư mới gửi yêu cầu
                 </h2>
-                <p className="mt-0.5 text-xs text-content-secondary">
+                <p className="mt-0.5 text-sm text-content-secondary">
                   Danh sách gia sư đã hoàn thiện hồ sơ onboarding và đang chờ
                   duyệt lý lịch.
                 </p>
               </div>
               <Link
                 href="/admin/tutor-approvals"
-                className="flex items-center gap-1 text-xs font-semibold text-status-error hover:underline"
+                className="flex items-center gap-1 text-sm font-semibold text-status-error hover:underline"
               >
                 Xem tất cả {fmt(pendingReviews)} hồ sơ
                 <ArrowRightIcon className="h-3.5 w-3.5" />
@@ -249,7 +249,7 @@ export default function AdminDashboard() {
                 className="w-full text-left text-sm"
                 aria-label="Bảng hồ sơ gia sư chờ duyệt"
               >
-                <thead className="border-b border-border-default bg-surface-muted text-xs uppercase text-content-secondary">
+                <thead className="border-b border-border-default bg-surface-muted text-sm uppercase text-content-secondary">
                   <tr>
                     <th className="px-3 py-3">Gia sư</th>
                     <th className="px-3 py-3">Thời gian nộp</th>
@@ -292,11 +292,11 @@ export default function AdminDashboard() {
                           <p className="font-semibold text-content-primary">
                             {item.displayName}
                           </p>
-                          <p className="text-xs text-content-secondary">
+                          <p className="text-sm text-content-secondary">
                             Mã: {item.id.slice(0, 8)}...
                           </p>
                         </td>
-                        <td className="px-3 py-3 text-xs text-content-secondary">
+                        <td className="px-3 py-3 text-sm text-content-secondary">
                           {item.submittedAt
                             ? formatVietnamDateTime(item.submittedAt)
                             : "—"}
@@ -350,7 +350,7 @@ export default function AdminDashboard() {
           <h2 className="text-lg font-bold text-content-primary">
             Nhu cầu môn học hàng đầu
           </h2>
-          <p className="mb-4 mt-0.5 text-xs text-content-secondary">
+          <p className="mb-4 mt-0.5 text-sm text-content-secondary">
             Tỷ lệ yêu cầu thuê theo từng môn học trên tổng số yêu cầu.
           </p>
           {loading ? (
@@ -368,7 +368,7 @@ export default function AdminDashboard() {
                   totalRequests > 0 ? subject.requestCount / totalRequests : 0;
                 return (
                   <li key={subject.subjectId}>
-                    <div className="mb-1 flex justify-between gap-3 text-xs font-semibold">
+                    <div className="mb-1 flex justify-between gap-3 text-sm font-semibold">
                       <span className="text-content-primary">
                         {subject.name}
                       </span>
@@ -397,7 +397,7 @@ export default function AdminDashboard() {
               })}
             </ul>
           )}
-          <div className="mt-6 flex items-center justify-between border-t border-border-default pt-4 text-xs text-content-secondary">
+          <div className="mt-6 flex items-center justify-between border-t border-border-default pt-4 text-sm text-content-secondary">
             <span>
               Tổng:{" "}
               <strong className="text-content-primary">
@@ -447,17 +447,17 @@ function StatCard({
     >
       <div className="flex items-center justify-between gap-2">
         <span
-          className={`text-xs font-semibold uppercase tracking-wider ${tone === "warning" ? "text-status-warning-dark" : "text-content-secondary"}`}
+          className={`text-sm font-semibold uppercase tracking-wider ${tone === "warning" ? "text-status-warning-dark" : "text-content-secondary"}`}
         >
           {label}
         </span>
         <span className={`rounded-lg p-2 ${iconClass}`}>{icon}</span>
       </div>
       <div className="mt-3">
-        <p className={`text-3xl font-extrabold tracking-tight ${accent}`}>
+        <p className={`text-3xl font-semibold tracking-tight ${accent}`}>
           {value}
         </p>
-        <div className="mt-2 flex min-h-4 items-center justify-between gap-2 text-xs text-content-secondary">
+        <div className="mt-2 flex min-h-4 items-center justify-between gap-2 text-sm text-content-secondary">
           {footer}
         </div>
       </div>
@@ -492,7 +492,7 @@ function QuickLink({
         </span>
         <div>
           <p className="text-sm font-semibold text-content-primary">{title}</p>
-          <p className="mt-0.5 text-xs text-content-secondary">{description}</p>
+          <p className="mt-0.5 text-sm text-content-secondary">{description}</p>
         </div>
       </Card>
     </Link>

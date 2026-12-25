@@ -30,7 +30,8 @@ export function Step4Education({
       {/* Lựa chọn trạng thái học vấn */}
       <div className="space-y-2">
         <label className="text-sm font-semibold text-gray-900 block">
-          Trạng thái học vấn hiện tại <span className="text-red-500">*</span>
+          <span>Học vấn</span>
+          <span className="text-red-500">*</span>
         </label>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

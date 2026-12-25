@@ -21,17 +21,20 @@ const variantStyles: Record<
   }
 > = {
   brand: {
-    container: "bg-gradient-to-r from-brand to-indigo-700 text-white border-transparent",
+    container:
+      "bg-gradient-to-r from-brand to-indigo-700 text-white border-transparent",
     title: "text-white",
     desc: "text-blue-100",
   },
   gradient: {
-    container: "bg-gradient-to-r from-gray-900 via-indigo-950 to-gray-900 text-white border-transparent",
+    container:
+      "bg-gradient-to-r from-gray-900 via-indigo-950 to-gray-900 text-white border-transparent",
     title: "text-white",
     desc: "text-gray-300",
   },
   gray: {
-    container: "bg-white dark:bg-gray-900 text-gray-900 dark:text-white border-gray-200 dark:border-gray-800",
+    container:
+      "bg-white dark:bg-gray-900 text-gray-900 dark:text-white border-gray-200 dark:border-gray-800",
     title: "text-gray-900 dark:text-gray-100",
     desc: "text-gray-500 dark:text-gray-400",
   },
@@ -56,7 +59,9 @@ export function WelcomeBanner({
     >
       {/* Text Info */}
       <div className="max-w-xl z-10 space-y-2">
-        <h2 className={`text-xl sm:text-2xl font-bold tracking-tight ${styles.title}`}>
+        <h2
+          className={`text-xl sm:text-2xl font-semibold tracking-tight ${styles.title}`}
+        >
           {title}
         </h2>
         {description && (
@@ -82,7 +87,13 @@ export function WelcomeBanner({
           aria-label="Đóng banner"
           className="absolute top-4 right-4 p-1.5 opacity-70 hover:opacity-100 rounded-xl transition-opacity cursor-pointer"
         >
-          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+          <svg
+            className="w-4 h-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+          >
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
           </svg>

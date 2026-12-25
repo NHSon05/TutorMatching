@@ -146,7 +146,7 @@ export function TutorScheduleClient({ accountId }: { accountId: string }) {
         <div>
           <h1
             id="tutor-schedule-heading"
-            className="text-2xl font-bold text-content-primary"
+            className="text-2xl font-semibold text-content-primary"
           >
             Lịch dạy
           </h1>

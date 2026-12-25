@@ -124,11 +124,8 @@ export function Step2Photo({
         </div>
 
         {/* Hướng dẫn chụp ảnh thẻ chuẩn */}
-        <div className="flex-1 space-y-3 text-xs text-gray-600">
-          <h4 className="font-semibold text-gray-900 text-sm">
-            Tiêu chuẩn ảnh hồ sơ chuẩn gia sư:
-          </h4>
-          <ul className="space-y-2 list-disc list-inside text-gray-600">
+        <div className="flex-1 space-y-3 text-sm text-gray-600">
+          <ul className="space-y-2 list-disc list-inside text-gray-900">
             <li>
               Ảnh chân dung chụp rõ mặt, ánh sáng tốt và nền sáng sạch sẽ.
             </li>
