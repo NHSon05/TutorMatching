@@ -57,7 +57,7 @@ function ProfessionalEditor({ initial, accountId }: { initial: TutorOnboardingRe
       const result = await mutation.mutateAsync({
         expectedVersion: saved.version,
         discovery: draft.discovery,
-        about: { languages: draft.about.languages, ...(draft.discovery ? {} : { subjects: draft.about.subjects, teachingLevels: draft.about.teachingLevels }) },
+        about: { languages: draft.about.languages, subjects: draft.about.subjects, ...(draft.discovery ? {} : { teachingLevels: draft.about.teachingLevels }) },
         education: draft.education,
         description: draft.description,
         pricing: draft.pricing,
@@ -86,7 +86,7 @@ function ProfessionalEditor({ initial, accountId }: { initial: TutorOnboardingRe
       {draft.version && !draft.discovery?.subjects?.length && !!draft.about.subjects?.length && <p className="text-status-warning">Môn đã nhập trước đây: {draft.about.subjects.join(", ")}. Vui lòng chọn lại từ danh mục môn/lớp.</p>}
       <form onSubmit={submit} className="space-y-6">
         <fieldset disabled={mutation.isPending || locked || reviewing} className="grid min-w-0 gap-5 sm:grid-cols-2">
-          {draft.version ? <TutorDiscoveryFields value={draft.discovery ?? {subjects:[],teachingModes:[]}} onChange={discovery=>change({...draft,discovery})}/> : <TextField label="Môn học nhận dạy" value={draft.about.subjects?.join(", ")??""} onChange={e=>change({...draft,about:{...draft.about,subjects:list(e.target.value)}})}/>}
+          {draft.version ? <TutorDiscoveryFields value={draft.discovery ?? {subjects:[],teachingModes:[]}} subjectNames={draft.about.subjects??[]} onChange={(discovery,subjects)=>change({...draft,discovery,about:{...draft.about,subjects}})}/> : <TextField label="Môn học nhận dạy" value={draft.about.subjects?.join(", ")??""} onChange={e=>change({...draft,about:{...draft.about,subjects:list(e.target.value)}})}/>}
           <TextField label="Ngôn ngữ giảng dạy" defaultValue={draft.about.languages?.join(", ") ?? ""} key={`languages-${saved.about.languages?.join(",")}`} onChange={e => change({ ...draft, about: { ...draft.about, languages: list(e.target.value) } })} />
           <TextField label="Số năm kinh nghiệm" type="number" min={0} step={1} value={draft.description.experienceYears ?? ""} onChange={e => change({ ...draft, description: { ...draft.description, experienceYears: e.target.value === "" ? undefined : Number(e.target.value) } })} />
           <Dropdown label="Tình trạng học vấn" options={[{value:"STUDYING",label:"Đang học"},{value:"GRADUATED",label:"Đã tốt nghiệp"},{value:"NO_DEGREE",label:"Chuyên môn khác"}]} value={draft.education.educationType??""} onChange={educationType=>change({...draft,education:{...draft.education,educationType}})}/>

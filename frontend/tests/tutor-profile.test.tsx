@@ -13,8 +13,11 @@ const data:TutorOnboardingResponse={version:"10000000-0000-0000-0000-00000000000
 beforeEach(()=>{vi.resetAllMocks();vi.mocked(getTutorOnboarding).mockResolvedValue(data);vi.mocked(saveTutorOnboardingDraft).mockResolvedValue(data);vi.mocked(getPublicCatalog).mockImplementation(async kind=>kind==="subjects"?[{code:"math",name:"Toán",isActive:true}]:kind==="teaching-levels"?[{code:"HIGH_SCHOOL",name:"THPT",isActive:true}]:[]);});
 function view(){const client=createQueryClient();client.setQueryData(sessionKey,{id:"owner",role:"TUTOR"});render(<QueryClientProvider client={client}><TutorProfessionalForm accountId="owner"/></QueryClientProvider>);}
 it("saves normalized subject levels, teaching mode and current version",async()=>{
- view();fireEvent.click(await screen.findByRole("checkbox",{name:"Toán"}));fireEvent.click(screen.getByRole("checkbox",{name:"Toán — THPT"}));fireEvent.click(screen.getByRole("checkbox",{name:"Trực tuyến"}));fireEvent.click(screen.getByRole("button",{name:"Lưu hồ sơ giảng dạy"}));
- await waitFor(()=>expect(saveTutorOnboardingDraft).toHaveBeenCalledWith(expect.objectContaining({expectedVersion:data.version,discovery:expect.objectContaining({subjects:[{subjectId:"math",levelCodes:["HIGH_SCHOOL"]}],teachingModes:["ONLINE"]})}),expect.anything()));
+ view();const pick=async(field:string,option:string)=>{fireEvent.click(await screen.findByRole("button",{name:field}));fireEvent.click(screen.getByRole("option",{name:option}));fireEvent.click(screen.getByRole("button",{name:field}));};
+ await pick("Môn học nhận dạy","Toán");await pick("Lớp nhận dạy — Toán","THPT");await pick("Hình thức dạy","Trực tuyến");
+ fireEvent.click(screen.getByRole("button",{name:"Môn học nhận dạy"}));fireEvent.change(screen.getByLabelText("Tìm hoặc ghi thêm"),{target:{value:" Cờ vua "}});fireEvent.click(screen.getByRole("button",{name:/Thêm “Cờ vua”/}));expect(screen.getByRole("option",{name:"Cờ vua"})).toHaveAttribute("aria-selected","true");
+ fireEvent.click(screen.getByRole("button",{name:"Lưu hồ sơ giảng dạy"}));
+ await waitFor(()=>expect(saveTutorOnboardingDraft).toHaveBeenCalledWith(expect.objectContaining({expectedVersion:data.version,about:expect.objectContaining({subjects:["Toán","Cờ vua"]}),discovery:expect.objectContaining({subjects:[{subjectId:"math",levelCodes:["HIGH_SCHOOL"]}],teachingModes:["ONLINE"]})}),expect.anything()));
 });
 it("pending review locks the professional form",async()=>{
  vi.mocked(getTutorOnboarding).mockResolvedValue({...data,status:"PENDING_REVIEW"});view();
