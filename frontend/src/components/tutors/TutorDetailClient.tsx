@@ -133,7 +133,7 @@ export default function TutorDetailClient({
     const sidePanel = (
       <Card className="space-y-5 lg:sticky lg:top-24">
         <p className="flex items-baseline gap-2">
-          <span className="text-3xl font-extrabold text-content-primary">
+          <span className="text-3xl font-semibold text-content-primary">
             {p.sessionRateVnd.toLocaleString("vi-VN")}đ
           </span>
           <span className="text-content-secondary">/ buổi học</span>
@@ -141,7 +141,7 @@ export default function TutorDetailClient({
         <dl className="grid grid-cols-2 gap-4">
           <div>
             <dt className="sr-only">Đánh giá</dt>
-            <dd className="text-2xl font-bold text-content-primary">
+            <dd className="text-2xl font-semibold text-content-primary">
               {hasRating ? (
                 <>
                   <span aria-hidden="true" className="text-status-warning">
@@ -159,7 +159,7 @@ export default function TutorDetailClient({
           </div>
           <div>
             <dt className="sr-only">Kinh nghiệm</dt>
-            <dd className="text-2xl font-bold text-content-primary">
+            <dd className="text-2xl font-semibold text-content-primary">
               {p.experienceYears == null ? "—" : `${p.experienceYears} năm`}
             </dd>
             <dd className="text-sm text-content-secondary">kinh nghiệm</dd>
@@ -274,7 +274,7 @@ export default function TutorDetailClient({
                 />
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <div className="min-w-0 space-y-0.5">
-                    <h1 className="text-2xl font-bold text-content-primary">
+                    <h1 className="text-2xl font-semibold text-content-primary">
                       {p.displayName}
                     </h1>
                     <p className="text-content-secondary">

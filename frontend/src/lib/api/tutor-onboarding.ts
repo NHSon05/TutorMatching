@@ -43,6 +43,8 @@ export interface TutorDiscoveryData { subjects?: { subjectId: string; levelCodes
 
 export interface TutorOnboardingResponse {
   version?: string;
+  /** False when the server has no AI key, so CV autofill is hidden. */
+  cvAutofillEnabled?: boolean;
   discovery?: TutorDiscoveryData;
   status: TutorProfileStatus;
   currentStep: number;
@@ -120,6 +122,48 @@ export async function uploadTutorCertificate(file: File): Promise<UploadFileResp
   const { data } = await http.post<UploadFileResponse>("/tutor/onboarding/certificates/upload", formData, {
     headers: { "Content-Type": "multipart/form-data" },
   });
+  return data;
+}
+
+/** Values read from a CV. Suggestions only: the server saves nothing. */
+export interface CvSuggestions {
+  fullName: string | null;
+  dateOfBirth: string | null;
+  phoneNumber: string | null;
+  languages: string[];
+  subjects: { subjectId: string; name: string }[];
+  levelCodes: string[];
+  educationType: "GRADUATED" | "STUDYING" | "NO_DEGREE" | null;
+  schoolName: string | null;
+  degree: string | null;
+  specialization: string | null;
+  yearOfStudy: number | null;
+  experienceYears: number | null;
+  certifications: {
+    name: string;
+    issuer: string | null;
+    issueYear: number | null;
+  }[];
+  bio: string | null;
+  teachingMethodology: string | null;
+  achievementsAndResults: string | null;
+}
+
+/**
+ * Đọc CV bằng dịch vụ AI. Chỉ gọi sau khi gia sư đã đồng ý gửi CV.
+ */
+export async function extractTutorCv(
+  file: File,
+  signal?: AbortSignal
+): Promise<CvSuggestions> {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("consent", "true");
+  const { data } = await http.post<CvSuggestions>(
+    "/tutor/onboarding/cv-extract",
+    formData,
+    { headers: { "Content-Type": "multipart/form-data" }, signal }
+  );
   return data;
 }
 

@@ -13,7 +13,12 @@ interface Step2PhotoProps {
   error?: string;
 }
 
-export function Step2Photo({ avatarUrl, onUploaded, error, onUploadingChange }: Step2PhotoProps) {
+export function Step2Photo({
+  avatarUrl,
+  onUploaded,
+  error,
+  onUploadingChange,
+}: Step2PhotoProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -40,7 +45,9 @@ export function Step2Photo({ avatarUrl, onUploaded, error, onUploadingChange }: 
       const res = await uploadTutorAvatar(file);
       await onUploaded(res.fileUrl);
     } catch {
-      setUploadError("Tải ảnh lên thất bại. Vui lòng kiểm tra kết nối và thử lại.");
+      setUploadError(
+        "Tải ảnh lên thất bại. Vui lòng kiểm tra kết nối và thử lại."
+      );
     } finally {
       setIsUploading(false);
       onUploadingChange?.(false);
@@ -53,9 +60,12 @@ export function Step2Photo({ avatarUrl, onUploaded, error, onUploadingChange }: 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-bold text-gray-900">2. Ảnh đại diện hồ sơ</h2>
+        <h2 className="text-lg font-semibold text-gray-900">
+          2. Ảnh đại diện hồ sơ
+        </h2>
         <p className="text-sm text-gray-500 mt-1">
-          Hồ sơ có ảnh chân dung rõ nét, chuyên nghiệp nhận được nhiều hơn 85% lời mời dạy từ phụ huynh.
+          Hồ sơ có ảnh chân dung rõ nét, chuyên nghiệp nhận được nhiều hơn 85%
+          lời mời dạy từ phụ huynh.
         </p>
       </div>
 
@@ -65,7 +75,11 @@ export function Step2Photo({ avatarUrl, onUploaded, error, onUploadingChange }: 
           <div className="relative w-36 h-36 rounded-full overflow-hidden border-4 border-brand-500/20 bg-gray-100 shadow-md flex items-center justify-center">
             {avatarUrl ? (
               <Image
-                src={avatarUrl.startsWith("http") ? avatarUrl : apiAssetUrl(avatarUrl)}
+                src={
+                  avatarUrl.startsWith("http")
+                    ? avatarUrl
+                    : apiAssetUrl(avatarUrl)
+                }
                 alt="Avatar preview"
                 fill
                 sizes="144px"
@@ -74,7 +88,11 @@ export function Step2Photo({ avatarUrl, onUploaded, error, onUploadingChange }: 
               />
             ) : (
               <div className="flex flex-col items-center justify-center text-gray-400">
-                <svg className="w-16 h-16" fill="currentColor" viewBox="0 0 24 24">
+                <svg
+                  className="w-16 h-16"
+                  fill="currentColor"
+                  viewBox="0 0 24 24"
+                >
                   <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
                 </svg>
                 <span className="text-xs font-medium">Chưa có ảnh</span>
@@ -97,18 +115,32 @@ export function Step2Photo({ avatarUrl, onUploaded, error, onUploadingChange }: 
             disabled={isUploading}
             onClick={() => fileInputRef.current?.click()}
           >
-            {isUploading ? "Đang tải ảnh lên..." : avatarUrl ? "Thay đổi ảnh" : "Chọn ảnh từ máy"}
+            {isUploading
+              ? "Đang tải ảnh lên..."
+              : avatarUrl
+                ? "Thay đổi ảnh"
+                : "Chọn ảnh từ máy"}
           </Button>
         </div>
 
         {/* Hướng dẫn chụp ảnh thẻ chuẩn */}
-        <div className="flex-1 space-y-3 text-xs text-gray-600">
-          <h4 className="font-semibold text-gray-900 text-sm">Tiêu chuẩn ảnh hồ sơ chuẩn gia sư:</h4>
-          <ul className="space-y-2 list-disc list-inside text-gray-600">
-            <li>Ảnh chân dung chụp rõ mặt, ánh sáng tốt và nền sáng sạch sẽ.</li>
-            <li>Trang phục lịch sự (áo sơ mi, áo đồng phục hoặc trang phục chỉnh tề).</li>
-            <li>Nét mặt tươi tắn, biểu cảm thân thiện tạo thiện cảm với phụ huynh & học sinh.</li>
-            <li>Không dùng ảnh chụp từ xa, ảnh tập thể hoặc ảnh che mặt, đeo kính đen.</li>
+        <div className="flex-1 space-y-3 text-sm text-gray-600">
+          <ul className="space-y-2 list-disc list-inside text-gray-900">
+            <li>
+              Ảnh chân dung chụp rõ mặt, ánh sáng tốt và nền sáng sạch sẽ.
+            </li>
+            <li>
+              Trang phục lịch sự (áo sơ mi, áo đồng phục hoặc trang phục chỉnh
+              tề).
+            </li>
+            <li>
+              Nét mặt tươi tắn, biểu cảm thân thiện tạo thiện cảm với phụ huynh
+              & học sinh.
+            </li>
+            <li>
+              Không dùng ảnh chụp từ xa, ảnh tập thể hoặc ảnh che mặt, đeo kính
+              đen.
+            </li>
             <li>Hỗ trợ định dạng JPG, PNG, WEBP dung lượng tối đa 5MB.</li>
           </ul>
 

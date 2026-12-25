@@ -1,7 +1,8 @@
 # Current Session Handoff
 
-- **Latest work**: tutor-created lessons with per-lesson or per-course billing (ADR-018, spec 011) on 2026-12-24, branch `main`.
-- **Evidence**: see the latest run of Domain, Application, API integration and Vitest suites; Playwright was not run.
+- **Latest work**: CV autofill for tutor onboarding (ADR-019, spec 012) on 2026-12-25, branch `feat/cv-ocr-autofill`, not merged to `main`.
+- **Evidence**: `specs/012-cv-autofill/tasks.md` T005-T020. Open: T004 (is it in the SRS?) before merging; T021-T023 belong to the project owner.
+- **Before that**: tutor-created lessons with per-lesson or per-course billing (ADR-018, spec 011).
 - **Report**: the Word report still describes auto-generated lessons and prepaid packages.
 - **Demo data**: Development startup seeds one paid class; accounts are in `README.md`. The dev database already has the migration.
 - **Report file**: updated copy is `docs/report/BaoCao_PBL3_He-Thong-Tim-Kiem-Gia-Su.docx` (the only report copy kept). Current diagrams are the `.svg`/`.png` files; three `.puml` files are marked as old.

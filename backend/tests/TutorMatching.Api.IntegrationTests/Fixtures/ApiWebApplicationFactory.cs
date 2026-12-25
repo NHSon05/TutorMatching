@@ -21,6 +21,8 @@ public sealed class ApiWebApplicationFactory : WebApplicationFactory<Program>
     private readonly string? redisConnectionString;
     public CapturedEmailSender Emails { get; } = new();
     public FakeGoogleIdTokenVerifier Google { get; } = new();
+    public FakeCvExtractor Cv { get; } = new();
+    public CapturedLogs Logs { get; } = new();
     internal TutorMatching.Api.IntegrationTests.Security.TestClock Clock { get; } = new();
     private readonly string signingKey = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
 
@@ -57,7 +59,7 @@ public sealed class ApiWebApplicationFactory : WebApplicationFactory<Program>
             ["Smtp:Port"] = "1025",
             ["Smtp:FromAddress"] = "no-reply@example.test"
         }));
-        builder.ConfigureLogging(logging => logging.ClearProviders());
+        builder.ConfigureLogging(logging => logging.ClearProviders().AddProvider(Logs));
         builder.ConfigureTestServices(services =>
         {
             // Also replace EF registrations explicitly: no fallback to developer .env is possible.
@@ -78,6 +80,8 @@ public sealed class ApiWebApplicationFactory : WebApplicationFactory<Program>
             services.AddSingleton<IEmailSender>(Emails);
             services.RemoveAll<IGoogleIdTokenVerifier>();
             services.AddSingleton<IGoogleIdTokenVerifier>(Google);
+            services.RemoveAll<TutorMatching.Application.Tutors.ICvExtractor>();
+            services.AddSingleton<TutorMatching.Application.Tutors.ICvExtractor>(Cv);
             services.AddSingleton<TimeProvider>(Clock);
             services.AddDataProtection().UseEphemeralDataProtectionProvider();
         });

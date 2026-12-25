@@ -50,14 +50,12 @@ export function HireReviewCard({
     <Card className="border-amber-200 bg-amber-50/30">
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle>
-            Đánh giá sau khóa học
-          </CardTitle>
+          <CardTitle>Đánh giá sau khóa học</CardTitle>
           <Badge variant="warning" appearance="solid" shape="pill">
             {`${review.rating} / 5 ★`}
           </Badge>
         </div>
-        <p className="text-xs text-content-secondary">
+        <p className="text-sm text-content-secondary">
           Đánh giá bởi{" "}
           <span className="font-semibold">{review.reviewerName}</span> vào{" "}
           {formatVietnamDateTime(review.createdAt)}
@@ -70,7 +68,7 @@ export function HireReviewCard({
 
         {review.tutorReply && (
           <div className="p-3.5 rounded-xl bg-white border border-border-default space-y-1">
-            <div className="flex items-center justify-between text-xs text-content-secondary">
+            <div className="flex items-center justify-between text-sm text-content-secondary">
               <span className="font-semibold text-brand">
                 Phản hồi từ gia sư
               </span>
@@ -92,7 +90,7 @@ export function HireReviewCard({
             {(validationError || replyError) && (
               <div
                 role="alert"
-                className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-900 text-xs"
+                className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-900 text-sm"
               >
                 {validationError || replyError}
               </div>

@@ -108,7 +108,7 @@ export function AdminUsersPanel({ accountId }: { accountId: string }) {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold text-content-primary">
+        <h1 className="text-2xl font-semibold text-content-primary">
           Quản lý tài khoản
         </h1>
         <p className="mt-1 text-sm text-content-secondary">
@@ -168,7 +168,7 @@ export function AdminUsersPanel({ accountId }: { accountId: string }) {
         <Card padding="none" className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-border-default bg-gray-50 text-xs uppercase text-content-secondary">
+              <thead className="border-b border-border-default bg-gray-50 text-sm uppercase text-content-secondary">
                 <tr>
                   <th className="px-4 py-3">Tên</th>
                   <th className="px-4 py-3">Email</th>
@@ -195,7 +195,7 @@ export function AdminUsersPanel({ accountId }: { accountId: string }) {
                         <td className="px-4 py-3 font-semibold text-content-primary">
                           {user.fullName}
                           {self && (
-                            <span className="ml-2 text-xs font-normal text-content-secondary">
+                            <span className="ml-2 text-sm font-normal text-content-secondary">
                               (bạn)
                             </span>
                           )}

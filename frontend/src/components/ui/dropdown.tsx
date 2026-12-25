@@ -62,7 +62,9 @@ export function Dropdown({
   id,
 }: DropdownProps) {
   const isControlled = controlledValue !== undefined;
-  const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue || "");
+  const [uncontrolledValue, setUncontrolledValue] = React.useState(
+    defaultValue || ""
+  );
   const selectedValue = isControlled ? controlledValue : uncontrolledValue;
 
   const [isOpen, setIsOpen] = React.useState(false);
@@ -79,7 +81,10 @@ export function Dropdown({
   // Click outside listener
   React.useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
         setIsOpen(false);
         setSearchQuery("");
       }
@@ -129,7 +134,7 @@ export function Dropdown({
       {label && (
         <label
           htmlFor={dropdownId}
-          className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5"
+          className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5"
         >
           {label}
         </label>
@@ -149,13 +154,15 @@ export function Dropdown({
           hasError
             ? "border-status-error focus:ring-status-error/30"
             : isOpen
-            ? "border-gray-900 dark:border-white focus:ring-gray-900/10"
-            : "border-gray-300 dark:border-gray-700 hover:border-gray-400 focus:ring-gray-900/10 shadow-2xs"
+              ? "border-gray-900 dark:border-white focus:ring-gray-900/10"
+              : "border-gray-300 dark:border-gray-700 hover:border-gray-400 focus:ring-gray-900/10 shadow-2xs"
         } ${disabled ? "opacity-50 cursor-not-allowed bg-gray-50 dark:bg-gray-800/50" : ""}`}
       >
         <span className="flex items-center gap-2 truncate">
           {selectedOption?.icon && (
-            <span className={`shrink-0 ${currentSize.icon}`}>{selectedOption.icon}</span>
+            <span className={`shrink-0 ${currentSize.icon}`}>
+              {selectedOption.icon}
+            </span>
           )}
           <span
             className={`truncate ${
@@ -221,12 +228,14 @@ export function Dropdown({
                       opt.disabled
                         ? "opacity-40 cursor-not-allowed"
                         : isSelected
-                        ? "bg-brand/10 text-brand font-semibold"
-                        : "text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
+                          ? "bg-brand/10 text-brand font-semibold"
+                          : "text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
                     }`}
                   >
                     <div className="flex items-center gap-2 truncate">
-                      {opt.icon && <span className={currentSize.icon}>{opt.icon}</span>}
+                      {opt.icon && (
+                        <span className={currentSize.icon}>{opt.icon}</span>
+                      )}
                       <div className="truncate">
                         <div>{opt.label}</div>
                         {opt.description && (
@@ -257,10 +266,14 @@ export function Dropdown({
       )}
 
       {errorMessage && (
-        <p className="text-xs text-status-error font-medium mt-1">{errorMessage}</p>
+        <p className="text-xs text-status-error font-medium mt-1">
+          {errorMessage}
+        </p>
       )}
       {helperText && !errorMessage && (
-        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{helperText}</p>
+        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+          {helperText}
+        </p>
       )}
     </div>
   );

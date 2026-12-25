@@ -181,7 +181,7 @@ export default function TransparentTopNavDemo() {
         }
       />
       <div className="p-8">
-        <h1 className="text-3xl font-extrabold">
+        <h1 className="text-3xl font-semibold">
           Chào mừng đến với TutorMatching
         </h1>
       </div>

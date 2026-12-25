@@ -180,3 +180,13 @@ Search by ADR ID, subsystem, or keyword. Add only durable decisions; keep each A
 - Completing needs no debt, at least one lesson and none open. Cancelling keeps attended lessons payable. Paid but untaught lessons are owed back.
 - Migration `LearnerConfirmsLessonFirst` converts the old tutor-first rows. `RemoveGeneratedLessons` deletes generated lessons nobody taught. Old prepaid packages without a course become credit.
 - Evidence: `HireSessionTests`, `HireSessionEndpointTests`, `HirePaymentEndpointTests`, `PaymentCheckoutDialog.test.tsx`.
+
+## ADR-019 - CV autofill suggests, the tutor decides
+
+- Date: 2026-12-25; feature requested by user, details chosen by the agent.
+- Gemini `gemini-3.5-flash-lite` reads the CV with `store: false`. The API keeps no file and logs no content; each read needs consent and uses one of 5 daily tries, even when Gemini fails.
+- Model output is untrusted: `ExtractTutorCvHandler` empties impossible values and matches subjects and levels to the active catalog.
+- Nothing is saved until the tutor saves the draft. Only empty or default fields are preselected; lists gain entries, other fields are replaced. Picked name, birth date and phone change the account.
+- Only `DRAFT` and `REJECTED` profiles can use it.
+- Real CVs need a paid Gemini key and a check of Law 91/2025/QH15 first (tasks T021-T023).
+- Evidence: `CvExtractEndpointTests`, `GeminiCvExtractorTests`, `cv-autofill.test.tsx`, `specs/012-cv-autofill/research.md` R9.

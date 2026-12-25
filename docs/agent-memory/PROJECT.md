@@ -36,6 +36,8 @@ Stable, compact facts for agents. Search by heading or keyword and read only the
 - T015 API fixtures require Docker: Testcontainers PostgreSQL 17.6, a unique database per WebApplicationFactory, migrations and factory-local email capture. T017 exposes OpenAPI 3.1 `/openapi/v1.json` in Development/Testing and tests implemented operations against the YAML contract; registration is covered while later account operations remain explicitly pending.
 - T014 adapters live in `Infrastructure/Email`: SMTP sandbox via MailKit with required STARTTLS when enabled, 15s default send deadline and sanitized transport errors; `CapturedEmailSender` is substituted only in test factories. Email content/tokens are never logged. Tests use a separate disposable Mailpit container.
 
+- CV autofill (`specs/012-cv-autofill/`, ADR-019): `POST /tutor/onboarding/cv-extract` -> `ExtractTutorCvHandler` -> `ICvExtractor` (`GeminiCvExtractor`, env `GEMINI_API_KEY`, optional `GEMINI_MODEL`). No key = feature hidden through `cvAutofillEnabled`. Tests use `FakeCvExtractor`, never Gemini.
+
 ## Commands
 
 - Frontend development: `npm --prefix frontend run dev`.

@@ -81,7 +81,7 @@ export function PublicSmartDemandSearch({
     return (
       <section className="flex min-h-[70vh] flex-col items-center justify-center px-4">
         <div className="w-full max-w-3xl space-y-6">
-          <h1 className="text-center text-3xl font-bold tracking-tight text-content-primary">
+          <h1 className="text-center text-3xl font-semibold tracking-tight text-content-primary">
             Bạn đang cần tìm gia sư như thế nào?
           </h1>
           <PromptField

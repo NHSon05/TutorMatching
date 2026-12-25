@@ -210,7 +210,7 @@ export function TutorCard({
             <div className="flex items-center gap-2.5 flex-wrap">
               <Link
                 href={`/tutors/${id}`}
-                className="text-2xl font-bold text-neutral-900 hover:text-brand transition-colors tracking-tight"
+                className="text-2xl font-semibold text-neutral-900 hover:text-brand transition-colors tracking-tight"
               >
                 {name}
               </Link>
@@ -276,7 +276,9 @@ export function TutorCard({
               <div className="flex items-center gap-2 text-base text-neutral-900 font-medium mt-1">
                 <LanguagesIcon className="w-4 h-4 text-neutral-900 shrink-0" />
                 <span>
-                  {[modesText, tutor.specialization].filter(Boolean).join(" • ")}
+                  {[modesText, tutor.specialization]
+                    .filter(Boolean)
+                    .join(" • ")}
                 </span>
               </div>
             )}
@@ -363,27 +365,23 @@ export function TutorCard({
           <div className="flex items-center gap-6 sm:gap-7 my-5">
             <div>
               <div className="font-bold text-base text-neutral-900">
-                {tutor.experienceYears != null ? `${tutor.experienceYears} năm` : "—"}
+                {tutor.experienceYears != null
+                  ? `${tutor.experienceYears} năm`
+                  : "—"}
               </div>
-              <div className="text-xs text-content-secondary">
-                kinh nghiệm
-              </div>
+              <div className="text-xs text-content-secondary">kinh nghiệm</div>
             </div>
             <div>
               <div className="font-bold text-base text-neutral-900">
                 {tutor.subjects?.length ?? 0}
               </div>
-              <div className="text-xs text-content-secondary">
-                môn dạy
-              </div>
+              <div className="text-xs text-content-secondary">môn dạy</div>
             </div>
             <div>
               <div className="font-bold text-base text-neutral-900">
                 {tutor.teachingModes?.length ?? 0}
               </div>
-              <div className="text-xs text-content-secondary">
-                hình thức
-              </div>
+              <div className="text-xs text-content-secondary">hình thức</div>
             </div>
           </div>
         </div>
@@ -408,10 +406,7 @@ export function TutorCard({
             shape="rounded"
             isFullWidth
           >
-            <Link
-              href={`/messages?tutorId=${id}`}
-              onClick={handleSendMessage}
-            >
+            <Link href={`/messages?tutorId=${id}`} onClick={handleSendMessage}>
               Nhắn tin
             </Link>
           </Button>

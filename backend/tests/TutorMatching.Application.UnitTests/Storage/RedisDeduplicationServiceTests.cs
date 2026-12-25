@@ -83,4 +83,21 @@ public sealed class RedisDeduplicationServiceTests
         Assert.False(blocked.IsAllowed);
         Assert.True(blocked.RetryAfter > TimeSpan.Zero);
     }
+
+    [Fact]
+    public async Task CheckDailyLimitAsync_BlocksTheSixthUse_PerActorAndFeature()
+    {
+        var service = new RedisDeduplicationService();
+        for (var i = 1; i <= 5; i++)
+        {
+            Assert.True((await service.CheckDailyLimitAsync("cv", "tutor-a", 5)).IsAllowed);
+        }
+
+        var blocked = await service.CheckDailyLimitAsync("cv", "tutor-a", 5);
+
+        Assert.False(blocked.IsAllowed);
+        Assert.InRange(blocked.RetryAfter, TimeSpan.FromTicks(1), TimeSpan.FromDays(1));
+        Assert.True((await service.CheckDailyLimitAsync("cv", "tutor-b", 5)).IsAllowed);
+        Assert.True((await service.CheckDailyLimitAsync("other", "tutor-a", 5)).IsAllowed);
+    }
 }

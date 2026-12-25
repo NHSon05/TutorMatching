@@ -156,7 +156,7 @@ export default function RegisterCard({
 
         {/* Center Content */}
         <div className="relative z-10 my-auto py-6">
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-2 leading-tight">
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white mb-2 leading-tight">
             Bắt đầu hành trình của bạn
           </h1>
 
@@ -179,8 +179,8 @@ export default function RegisterCard({
               <div
                 className={
                   s.isActive
-                    ? "w-6 h-6 rounded-full bg-brand text-white text-xs font-bold flex items-center justify-center mb-3"
-                    : "w-6 h-6 rounded-full bg-white/25 text-white text-xs font-medium flex items-center justify-center mb-3"
+                    ? "w-6 h-6 rounded-full bg-brand text-white text-sm font-bold flex items-center justify-center mb-3"
+                    : "w-6 h-6 rounded-full bg-white/25 text-white text-sm font-medium flex items-center justify-center mb-3"
                 }
               >
                 {s.step}
@@ -188,8 +188,8 @@ export default function RegisterCard({
               <span
                 className={
                   s.isActive
-                    ? "text-xs font-bold leading-snug text-gray-900"
-                    : "text-xs font-medium leading-snug text-white/90"
+                    ? "text-sm font-bold leading-snug text-gray-900"
+                    : "text-sm font-medium leading-snug text-white/90"
                 }
               >
                 {s.title}
@@ -203,7 +203,7 @@ export default function RegisterCard({
       {/* CỘT PHẢI: FORM ĐĂNG KÝ 6 TRƯỜNG CHUẨN (lg:col-span-5) */}
       {/* ========================================================================= */}
       <div className="lg:col-span-5 flex flex-col justify-center px-2 sm:px-6 py-4 sm:py-6">
-        <h2 className="text-3xl font-extrabold text-gray-900 text-center mb-5 tracking-tight">
+        <h2 className="text-3xl font-semibold text-gray-900 text-center mb-5 tracking-tight">
           Đăng ký
         </h2>
 
@@ -312,7 +312,10 @@ export default function RegisterCard({
               />
             </div>
             {fieldErrors.phoneNumber && (
-              <p role="alert" className="mt-1 text-xs font-medium text-status-error">
+              <p
+                role="alert"
+                className="mt-1 text-sm font-medium text-status-error"
+              >
                 {fieldErrors.phoneNumber}
               </p>
             )}

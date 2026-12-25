@@ -8,19 +8,24 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { AccountResponse } from "@/lib/api/auth";
-import { getTutorOverview, type TutorOverview } from "@/lib/api/tutor-workspace";
+import {
+  getTutorOverview,
+  type TutorOverview,
+} from "@/lib/api/tutor-workspace";
 
 const modeNames: Record<string, string> = {
   ONLINE: "Trực tuyến",
   OFFLINE: "Trực tiếp",
   HYBRID: "Kết hợp",
 };
-const sessionStatuses: Record<string, { label: string; variant: BadgeVariant }> =
-  {
-    SCHEDULED: { label: "Chờ học viên điểm danh", variant: "gray" },
-    ATTENDED: { label: "Chờ gia sư hoàn thành", variant: "warning" },
-    CONFIRMED: { label: "Hoàn thành", variant: "success" },
-  };
+const sessionStatuses: Record<
+  string,
+  { label: string; variant: BadgeVariant }
+> = {
+  SCHEDULED: { label: "Chờ học viên điểm danh", variant: "gray" },
+  ATTENDED: { label: "Chờ gia sư hoàn thành", variant: "warning" },
+  CONFIRMED: { label: "Hoàn thành", variant: "success" },
+};
 const linkClass =
   "text-sm font-medium text-brand underline transition-colors hover:text-brand-hover";
 
@@ -43,7 +48,9 @@ export function CompletedProfileDashboard({
   return (
     <div className="space-y-6 pb-12">
       <header>
-        <h1 className="text-2xl font-bold text-content-primary">Tổng quan</h1>
+        <h1 className="text-2xl font-semibold text-content-primary">
+          Tổng quan
+        </h1>
         <p className="mt-1 text-base text-content-secondary">
           {query.data
             ? query.data.todaySessions.length > 0
@@ -87,7 +94,11 @@ function Overview({ data }: { data: TutorOverview }) {
       label: "buổi học hôm nay",
       href: "/offers",
     },
-    { value: data.newOpportunities, label: "cơ hội mới phù hợp", href: "/tutor" },
+    {
+      value: data.newOpportunities,
+      label: "cơ hội mới phù hợp",
+      href: "/tutor",
+    },
     {
       value: data.pendingRequests,
       label: "yêu cầu thuê chờ bạn phản hồi",

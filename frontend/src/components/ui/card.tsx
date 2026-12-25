@@ -54,7 +54,7 @@ export function CardTitle({
 }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={`text-lg font-bold text-gray-900 dark:text-gray-100 ${className}`}
+      className={`text-lg font-semibold text-gray-900 dark:text-gray-100 ${className}`}
       {...props}
     >
       {children}

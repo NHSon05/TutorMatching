@@ -44,7 +44,7 @@ export function TutorLiveMatchedPostsFeed() {
     <Card padding="medium" className="space-y-4">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div>
-          <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
             Yêu cầu tìm gia sư phù hợp theo thời gian thực
           </h2>
           <p className="text-xs text-gray-500 dark:text-gray-400">
@@ -77,7 +77,11 @@ export function TutorLiveMatchedPostsFeed() {
       ) : (
         <div className="space-y-3">
           {items.map((item) => (
-            <Card key={item.notificationId} padding="small" className="space-y-2">
+            <Card
+              key={item.notificationId}
+              padding="small"
+              className="space-y-2"
+            >
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="font-bold text-sm text-gray-900 dark:text-gray-100">
                   {`${item.subjectName} • Lớp ${item.gradeLevel}`}

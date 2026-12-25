@@ -50,11 +50,17 @@ export function DatePicker({
 }: DatePickerProps) {
   const isControlled = controlledValue !== undefined;
   const initialDate = parseDate(defaultValue);
-  const [uncontrolledDate, setUncontrolledDate] = React.useState<Date | null>(initialDate);
-  const selectedDate = isControlled ? parseDate(controlledValue) : uncontrolledDate;
+  const [uncontrolledDate, setUncontrolledDate] = React.useState<Date | null>(
+    initialDate
+  );
+  const selectedDate = isControlled
+    ? parseDate(controlledValue)
+    : uncontrolledDate;
 
   const [isOpen, setIsOpen] = React.useState(false);
-  const [viewMonth, setViewMonth] = React.useState<Date>(selectedDate || new Date());
+  const [viewMonth, setViewMonth] = React.useState<Date>(
+    selectedDate || new Date()
+  );
 
   const containerRef = React.useRef<HTMLDivElement>(null);
   const generatedId = React.useId();
@@ -62,7 +68,10 @@ export function DatePicker({
 
   React.useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
         setIsOpen(false);
       }
     }
@@ -75,15 +84,23 @@ export function DatePicker({
   }, [isOpen]);
 
   const handlePrevMonth = () => {
-    setViewMonth(new Date(viewMonth.getFullYear(), viewMonth.getMonth() - 1, 1));
+    setViewMonth(
+      new Date(viewMonth.getFullYear(), viewMonth.getMonth() - 1, 1)
+    );
   };
 
   const handleNextMonth = () => {
-    setViewMonth(new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1));
+    setViewMonth(
+      new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1)
+    );
   };
 
   const handleSelectDay = (day: number) => {
-    const nextDate = new Date(viewMonth.getFullYear(), viewMonth.getMonth(), day);
+    const nextDate = new Date(
+      viewMonth.getFullYear(),
+      viewMonth.getMonth(),
+      day
+    );
     if (!isControlled) {
       setUncontrolledDate(nextDate);
     }
@@ -91,12 +108,21 @@ export function DatePicker({
     setIsOpen(false);
   };
 
-  const daysInMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 0).getDate();
-  const firstDayIndex = new Date(viewMonth.getFullYear(), viewMonth.getMonth(), 1).getDay();
+  const daysInMonth = new Date(
+    viewMonth.getFullYear(),
+    viewMonth.getMonth() + 1,
+    0
+  ).getDate();
+  const firstDayIndex = new Date(
+    viewMonth.getFullYear(),
+    viewMonth.getMonth(),
+    1
+  ).getDay();
 
   const today = new Date();
   const isCurrentMonthToday =
-    today.getFullYear() === viewMonth.getFullYear() && today.getMonth() === viewMonth.getMonth();
+    today.getFullYear() === viewMonth.getFullYear() &&
+    today.getMonth() === viewMonth.getMonth();
 
   const hasError = Boolean(error);
   const errorMessage = typeof error === "string" ? error : undefined;
@@ -109,7 +135,7 @@ export function DatePicker({
       {label && (
         <label
           htmlFor={inputId}
-          className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5"
+          className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5"
         >
           {label}
         </label>
@@ -125,19 +151,27 @@ export function DatePicker({
           hasError
             ? "border-status-error focus:ring-status-error/30"
             : isOpen
-            ? "border-gray-900 dark:border-white focus:ring-gray-900/10"
-            : "border-gray-300 dark:border-gray-700 hover:border-gray-400 focus:ring-gray-900/10 shadow-2xs"
+              ? "border-gray-900 dark:border-white focus:ring-gray-900/10"
+              : "border-gray-300 dark:border-gray-700 hover:border-gray-400 focus:ring-gray-900/10 shadow-2xs"
         } ${disabled ? "opacity-50 cursor-not-allowed bg-gray-50 dark:bg-gray-800/50" : ""}`}
       >
         <span
           className={`text-sm truncate ${
-            selectedDate ? "text-gray-900 dark:text-gray-100 font-medium" : "text-gray-400 dark:text-gray-500"
+            selectedDate
+              ? "text-gray-900 dark:text-gray-100 font-medium"
+              : "text-gray-400 dark:text-gray-500"
           }`}
         >
           {selectedDate ? formatDate(selectedDate) : placeholder}
         </span>
 
-        <svg className="w-4 h-4 text-gray-400 shrink-0 ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg
+          className="w-4 h-4 text-gray-400 shrink-0 ml-2"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
           <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
           <line x1="16" y1="2" x2="16" y2="6" />
           <line x1="8" y1="2" x2="8" y2="6" />
@@ -159,7 +193,13 @@ export function DatePicker({
                 onClick={handlePrevMonth}
                 className="p-1 text-gray-500 hover:text-gray-900 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors cursor-pointer"
               >
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg
+                  className="w-4 h-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
                   <polyline points="15 18 9 12 15 6" />
                 </svg>
               </button>
@@ -168,7 +208,13 @@ export function DatePicker({
                 onClick={handleNextMonth}
                 className="p-1 text-gray-500 hover:text-gray-900 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors cursor-pointer"
               >
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg
+                  className="w-4 h-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
                   <polyline points="9 18 15 12 9 6" />
                 </svg>
               </button>
@@ -178,7 +224,10 @@ export function DatePicker({
           {/* Tiêu đề Thứ trong tuần */}
           <div className="grid grid-cols-7 gap-1 text-center mb-1.5">
             {DAYS_OF_WEEK.map((d) => (
-              <span key={d} className="text-[11px] font-semibold text-gray-400 dark:text-gray-500">
+              <span
+                key={d}
+                className="text-[11px] font-semibold text-gray-400 dark:text-gray-500"
+              >
                 {d}
               </span>
             ))}
@@ -192,7 +241,11 @@ export function DatePicker({
 
             {Array.from({ length: daysInMonth }).map((_, idx) => {
               const day = idx + 1;
-              const dateObj = new Date(viewMonth.getFullYear(), viewMonth.getMonth(), day);
+              const dateObj = new Date(
+                viewMonth.getFullYear(),
+                viewMonth.getMonth(),
+                day
+              );
               const isSelected =
                 selectedDate &&
                 selectedDate.getFullYear() === viewMonth.getFullYear() &&
@@ -214,10 +267,10 @@ export function DatePicker({
                     isDateDisabled
                       ? "opacity-30 cursor-not-allowed"
                       : isSelected
-                      ? "bg-brand text-white font-bold shadow-xs cursor-pointer"
-                      : isToday
-                      ? "border border-brand text-brand font-semibold hover:bg-brand/10 cursor-pointer"
-                      : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer"
+                        ? "bg-brand text-white font-bold shadow-xs cursor-pointer"
+                        : isToday
+                          ? "border border-brand text-brand font-semibold hover:bg-brand/10 cursor-pointer"
+                          : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer"
                   }`}
                 >
                   {day}
@@ -229,10 +282,14 @@ export function DatePicker({
       )}
 
       {errorMessage && (
-        <p className="text-xs text-status-error font-medium mt-1">{errorMessage}</p>
+        <p className="text-xs text-status-error font-medium mt-1">
+          {errorMessage}
+        </p>
       )}
       {helperText && !errorMessage && (
-        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{helperText}</p>
+        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+          {helperText}
+        </p>
       )}
     </div>
   );

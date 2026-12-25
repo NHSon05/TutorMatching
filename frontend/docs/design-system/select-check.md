@@ -3,7 +3,7 @@
 > **Nguồn tham khảo / Clone từ:** [Photonix UI - Select Check](https://www.photonix.dev/components/select-check)  
 > **Đường dẫn component:** [`components/ui/select-check.tsx`](file:///Users/nguyenhongson/Documents/Learning/TutorMatching/frontend/src/components/ui/select-check.tsx) (hoặc re-export tại [`components/select-check.tsx`](file:///Users/nguyenhongson/Documents/Learning/TutorMatching/frontend/src/components/select-check.tsx))
 
-Component `SelectCheck` cho phép người dùng chọn đồng thời nhiều giá trị từ danh sách thả xuống, có ô checkbox cho từng dòng, hiển thị tóm tắt bằng các badge tag trên thanh kích hoạt, hỗ trợ nút "Chọn tất cả" và tìm kiếm từ khóa.
+Component `SelectCheck` có giao diện giống [`Dropdown`](./dropdown.md) nhưng chọn được nhiều mục: menu vẫn mở sau mỗi lần chọn, mục đã chọn có nền xanh và dấu tích bên phải, ô kích hoạt liệt kê các mục đã chọn. Phím `Esc` đóng menu.
 
 ---
 
@@ -16,8 +16,8 @@ Component `SelectCheck` cho phép người dùng chọn đồng thời nhiều g
 | `defaultValues` | `string[]` | `[]` | Mảng các giá trị khởi tạo (Uncontrolled). |
 | `onChange` | `(values: string[]) => void` | `-` | Callback khi danh sách mục chọn thay đổi. |
 | `placeholder` | `string` | `"Chọn các mục..."` | Văn bản hiển thị khi chưa chọn mục nào. |
-| `maxDisplayedBadges` | `number` | `2` | Số lượng badge tối đa hiển thị trực tiếp (các mục còn lại gom thành `+N`). |
-| `isSearchable` | `boolean` | `true` | Bật ô tìm kiếm nhanh bên trong menu. |
+| `isSearchable` | `boolean` | Tự động | Bật ô tìm kiếm trong menu. Không truyền thì ô này chỉ hiện khi có trên 7 mục hoặc có `onCreateOption`. |
+| `onCreateOption` | `(label: string) => void` | `-` | Cho phép thêm mục chưa có trong danh sách; component cha tự thêm và chọn mục đó. |
 | `label` | `React.ReactNode` | `-` | Nhãn tiêu đề phía trên. |
 | `helperText` | `React.ReactNode` | `-` | Dòng giải thích phía dưới. |
 | `error` | `string \| boolean` | `-` | Thông báo lỗi. |
@@ -40,7 +40,6 @@ export default function SelectCheckDemo() {
         placeholder="Chọn các khối lớp..."
         values={selectedGrades}
         onChange={setSelectedGrades}
-        maxDisplayedBadges={3}
         options={[
           { value: "GRADE_6", label: "Lớp 6" },
           { value: "GRADE_7", label: "Lớp 7" },

@@ -11,13 +11,20 @@ interface Step5DescriptionProps {
   errors: Record<string, string>;
 }
 
-export function Step5Description({ data, onChange, errors }: Step5DescriptionProps) {
+export function Step5Description({
+  data,
+  onChange,
+  errors,
+}: Step5DescriptionProps) {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-bold text-gray-900">5. Giới thiệu & Phương pháp giảng dạy</h2>
+        <h2 className="text-lg font-semibold text-gray-900">
+          5. Giới thiệu & Phương pháp giảng dạy
+        </h2>
         <p className="text-sm text-gray-500 mt-1">
-          Một bài giới thiệu chỉn chu và tâm huyết là chìa khóa để phụ huynh lựa chọn bạn thay vì hàng trăm gia sư khác.
+          Một bài giới thiệu chỉn chu và tâm huyết là chìa khóa để phụ huynh lựa
+          chọn bạn thay vì hàng trăm gia sư khác.
         </p>
       </div>
 
@@ -31,7 +38,8 @@ export function Step5Description({ data, onChange, errors }: Step5DescriptionPro
             value={data.experienceYears ?? ""}
             onChange={(e) =>
               onChange({
-                experienceYears: e.target.value !== "" ? Number(e.target.value) : undefined,
+                experienceYears:
+                  e.target.value !== "" ? Number(e.target.value) : undefined,
               })
             }
             error={errors.experienceYears}
@@ -69,7 +77,9 @@ export function Step5Description({ data, onChange, errors }: Step5DescriptionPro
             rows={3}
             placeholder="Ví dụ: 95% học sinh đỗ trường chuyên hoặc tăng từ 2-3 điểm môn Toán sau 2 tháng học kèm; Giải Ba HSG cấp Tỉnh môn Ngữ văn..."
             value={data.achievementsAndResults}
-            onChange={(e) => onChange({ achievementsAndResults: e.target.value })}
+            onChange={(e) =>
+              onChange({ achievementsAndResults: e.target.value })
+            }
             helperText="Các dẫn chứng và số liệu cụ thể sẽ tạo ấn tượng mạnh."
           />
         </div>

@@ -89,7 +89,7 @@ export default function LoginCard({
 
         {/* Center Content */}
         <div className="relative z-10 my-auto py-6">
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-2 leading-tight">
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white mb-2 leading-tight">
             Chào mừng bạn quay lại
           </h1>
 
@@ -102,28 +102,28 @@ export default function LoginCard({
         {/* 3 Step / Highlight Cards */}
         <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
           <div className="bg-white rounded-2xl p-3.5 shadow-md flex flex-col justify-between min-h-26.25">
-            <div className="w-6 h-6 rounded-full bg-[#2563eb] text-white text-xs font-bold flex items-center justify-center mb-3">
+            <div className="w-6 h-6 rounded-full bg-[#2563eb] text-white text-sm font-bold flex items-center justify-center mb-3">
               1
             </div>
-            <span className="text-xs font-bold leading-snug text-gray-900">
+            <span className="text-sm font-bold leading-snug text-gray-900">
               Đăng nhập an toàn
             </span>
           </div>
 
           <div className="bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl p-3.5 flex flex-col justify-between min-h-26.25">
-            <div className="w-6 h-6 rounded-full bg-white/25 text-white text-xs font-medium flex items-center justify-center mb-3">
+            <div className="w-6 h-6 rounded-full bg-white/25 text-white text-sm font-medium flex items-center justify-center mb-3">
               2
             </div>
-            <span className="text-xs font-medium leading-snug text-white/90">
+            <span className="text-sm font-medium leading-snug text-white/90">
               Kết nối gia sư
             </span>
           </div>
 
           <div className="bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl p-3.5 flex flex-col justify-between min-h-26.25">
-            <div className="w-6 h-6 rounded-full bg-white/25 text-white text-xs font-medium flex items-center justify-center mb-3">
+            <div className="w-6 h-6 rounded-full bg-white/25 text-white text-sm font-medium flex items-center justify-center mb-3">
               3
             </div>
-            <span className="text-xs font-medium leading-snug text-white/90">
+            <span className="text-sm font-medium leading-snug text-white/90">
               Nâng cao thành tích
             </span>
           </div>

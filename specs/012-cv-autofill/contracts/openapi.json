@@ -1,0 +1,382 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TutorMatching API - CV autofill extension",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/tutor/onboarding/cv-extract": {
+      "post": {
+        "security": [
+          {
+            "cookieAuth": [],
+            "csrfHeader": [],
+            "csrfCookie": []
+          }
+        ],
+        "operationId": "extractTutorCv",
+        "summary": "Read a CV and return suggestions for the tutor's own profile form",
+        "description": "Tutor only. Changes nothing: the tutor picks suggestions and saves them through PUT /tutor/onboarding/draft. The file and the result are never stored or logged. The type is decided from the bytes, not the file name. Every call that reaches the AI service uses one of the 5 daily tries, even when it fails. GET /tutor/onboarding/me and PUT /tutor/onboarding/draft return cvAutofillEnabled, which is false when no AI key is configured.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "file",
+                  "consent"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "PDF (at most 5 pages, no password), DOCX, JPG, PNG or WEBP; at most 10 MB."
+                  },
+                  "consent": {
+                    "type": "boolean",
+                    "const": true,
+                    "description": "The tutor agrees, for this request, to send the CV to an external AI service."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Suggestions. Anything the CV does not state is null or an empty array.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CvSuggestions"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing file (code file_missing) or consent (code consent_required), or missing antiforgery token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a tutor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The profile is waiting for review or approved, so it cannot be edited (code profile_not_editable).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Larger than 10 MB, or a DOCX that expands too far (code file_too_large).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The file cannot be used. Codes: file_empty, file_type_unsupported, file_password_protected, file_too_many_pages, file_unreadable.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Daily tries used up (code daily_limit_reached), or too many requests.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The feature is off or the AI service is unavailable or gave no usable answer (code cv_service_unavailable).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "No answer within 30 seconds (code cv_service_timeout).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "cookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "accessToken"
+      },
+      "csrfHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CSRF-TOKEN"
+      },
+      "csrfCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "tutormatch_session_csrf"
+      }
+    },
+    "schemas": {
+      "CvSuggestions": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fullName",
+          "dateOfBirth",
+          "phoneNumber",
+          "languages",
+          "subjects",
+          "levelCodes",
+          "educationType",
+          "schoolName",
+          "degree",
+          "specialization",
+          "yearOfStudy",
+          "experienceYears",
+          "certifications",
+          "bio",
+          "teachingMethodology",
+          "achievementsAndResults"
+        ],
+        "properties": {
+          "fullName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 100
+          },
+          "dateOfBirth": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "phoneNumber": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 32
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "subjects": {
+            "type": "array",
+            "description": "Only active catalog subjects.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "subjectId",
+                "name"
+              ],
+              "properties": {
+                "subjectId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "levelCodes": {
+            "type": "array",
+            "description": "Only active teaching levels.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "educationType": {
+            "enum": [
+              "GRADUATED",
+              "STUDYING",
+              "NO_DEGREE",
+              null
+            ]
+          },
+          "schoolName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 256
+          },
+          "degree": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 256
+          },
+          "specialization": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 256
+          },
+          "yearOfStudy": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "experienceYears": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "certifications": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "issuer",
+                "issueYear"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "issuer": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "issueYear": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "bio": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000
+          },
+          "teachingMethodology": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000
+          },
+          "achievementsAndResults": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000
+          }
+        }
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "required": [
+          "status",
+          "title"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

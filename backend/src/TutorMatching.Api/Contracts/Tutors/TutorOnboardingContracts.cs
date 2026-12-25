@@ -50,7 +50,8 @@ public sealed record TutorOnboardingResponse(
     TutorPricingDto Pricing,
     DateTimeOffset? SubmittedAt,
     DateTimeOffset? ApprovedAt,
-    Guid Version, TutorDiscoveryData? Discovery = null);
+    Guid Version, TutorDiscoveryData? Discovery = null,
+    bool CvAutofillEnabled = false);
 
 public sealed record SaveOnboardingDraftRequest(
     int? CurrentStep,

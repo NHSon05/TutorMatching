@@ -53,9 +53,7 @@ export function ProfilePageClient() {
   return (
     <div className="mx-auto w-full space-y-6 text-content-primary">
       <header className="space-y-2">
-        <h1 className="text-2xl font-bold tracking-tight">
-          Hồ sơ của tôi
-        </h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Hồ sơ của tôi</h1>
         <p className="text-base text-content-secondary">
           {tutor
             ? "Giới thiệu chuyên môn của bạn và giữ thông tin liên hệ luôn chính xác."
@@ -115,7 +113,10 @@ export function ProfilePageClient() {
           <ProfileForm key={account.id} account={account} />
           {tutor ? (
             <>
-              <BankAccountForm key={`bank-${account.id}`} accountId={account.id} />
+              <BankAccountForm
+                key={`bank-${account.id}`}
+                accountId={account.id}
+              />
               <TutorProfessionalForm key={account.id} accountId={account.id} />
             </>
           ) : (

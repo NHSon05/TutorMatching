@@ -13,7 +13,10 @@ import {
 
 export type * from "./SelectRoleCard.types";
 
-export default function SelectRoleCard({ className = "", onRoleSelected }: SelectRoleCardProps = {}) {
+export default function SelectRoleCard({
+  className = "",
+  onRoleSelected,
+}: SelectRoleCardProps = {}) {
   const router = useRouter();
   const [selectedRole, setSelectedRole] = useState<RoleId>("TUTOR");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -39,9 +42,10 @@ export default function SelectRoleCard({ className = "", onRoleSelected }: Selec
   };
 
   return (
-    <div className={`min-h-screen bg-[#18181b] flex items-center justify-center p-3 sm:p-6 lg:p-8 font-sans ${className}`.trim()}>
+    <div
+      className={`min-h-screen bg-[#18181b] flex items-center justify-center p-3 sm:p-6 lg:p-8 font-sans ${className}`.trim()}
+    >
       <div className="bg-white rounded-4xl shadow-2xl max-w-4xl w-full p-6 sm:p-10 border border-gray-100">
-        
         {/* Header Section */}
         <div className="text-center max-w-xl mx-auto mb-8 sm:mb-10">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-base font-medium mb-3">
@@ -49,12 +53,13 @@ export default function SelectRoleCard({ className = "", onRoleSelected }: Selec
             <span>Bước cuối hoàn tất đăng ký</span>
           </div>
 
-          <h1 className="text-2xl sm:text-4xl font-extrabold text-gray-900 tracking-tight mb-3">
+          <h1 className="text-2xl sm:text-4xl font-semibold text-gray-900 tracking-tight mb-3">
             Chọn vai trò của bạn
           </h1>
 
           <p className="text-base text-gray-600 leading-relaxed">
-            Bạn vừa đăng nhập qua Google OAuth. Vui lòng chọn vai trò để hệ thống thiết lập không gian và tính năng phù hợp nhất cho bạn.
+            Bạn vừa đăng nhập qua Google OAuth. Vui lòng chọn vai trò để hệ
+            thống thiết lập không gian và tính năng phù hợp nhất cho bạn.
           </p>
         </div>
 
@@ -79,17 +84,23 @@ export default function SelectRoleCard({ className = "", onRoleSelected }: Selec
                   <span className="text-4xl">{role.icon}</span>
                   <div
                     className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${
-                      isSelected ? "border-brand bg-brand" : "border-gray-300 bg-white"
+                      isSelected
+                        ? "border-brand bg-brand"
+                        : "border-gray-300 bg-white"
                     }`}
                   >
-                    {isSelected && <div className="w-2 h-2 rounded-full bg-white" />}
+                    {isSelected && (
+                      <div className="w-2 h-2 rounded-full bg-white" />
+                    )}
                   </div>
                 </div>
 
                 <div>
                   <div className="flex items-center gap-2 mb-1.5">
-                    <h2 className="text-xl font-bold text-gray-900">{role.title}</h2>
-                    <span className="text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-600 font-medium">
+                    <h2 className="text-xl font-bold text-gray-900">
+                      {role.title}
+                    </h2>
+                    <span className="text-sm px-2 py-0.5 rounded bg-gray-100 text-gray-600 font-medium">
                       {role.badge}
                     </span>
                   </div>
@@ -100,9 +111,22 @@ export default function SelectRoleCard({ className = "", onRoleSelected }: Selec
 
                   <ul className="space-y-2 border-t border-gray-100 pt-3">
                     {role.highlights.map((item, idx) => (
-                      <li key={idx} className="flex items-center gap-2 text-sm text-gray-700">
-                        <svg className="w-4 h-4 text-brand shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
+                      <li
+                        key={idx}
+                        className="flex items-center gap-2 text-sm text-gray-700"
+                      >
+                        <svg
+                          className="w-4 h-4 text-brand shrink-0"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth="2.5"
+                            d="M5 13l4 4L19 7"
+                          />
                         </svg>
                         <span>{item}</span>
                       </li>
@@ -149,7 +173,6 @@ export default function SelectRoleCard({ className = "", onRoleSelected }: Selec
             </Button>
           </div>
         </div>
-
       </div>
     </div>
   );

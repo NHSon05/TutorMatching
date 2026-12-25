@@ -3,7 +3,10 @@
 import React, { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
-import { uploadTutorCertificate, type TutorCertificationDto } from "@/lib/api/tutor-onboarding";
+import {
+  uploadTutorCertificate,
+  type TutorCertificationDto,
+} from "@/lib/api/tutor-onboarding";
 
 interface Step3CertificationsProps {
   hasCertifications: boolean;
@@ -28,7 +31,12 @@ export function Step3Certifications({
   const handleAddCertificate = () => {
     onUpdateCertifications([
       ...certifications,
-      { name: "", issuer: "", issueYear: new Date().getFullYear(), fileUrl: "" },
+      {
+        name: "",
+        issuer: "",
+        issueYear: new Date().getFullYear(),
+        fileUrl: "",
+      },
     ]);
   };
 
@@ -80,9 +88,12 @@ export function Step3Certifications({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-bold text-gray-900">3. Chứng chỉ & Bằng cấp chuyên môn</h2>
+        <h2 className="text-lg font-semibold text-gray-900">
+          3. Chứng chỉ & Bằng cấp chuyên môn
+        </h2>
         <p className="text-sm text-gray-500 mt-1">
-          Tải lên chứng chỉ ngoại ngữ (IELTS, TOEIC, HSK, JLPT...) hoặc chứng chỉ nghiệp vụ sư phạm để tăng độ tin cậy.
+          Tải lên chứng chỉ ngoại ngữ (IELTS, TOEIC, HSK, JLPT...) hoặc chứng
+          chỉ nghiệp vụ sư phạm để tăng độ tin cậy.
         </p>
       </div>
 
@@ -101,15 +112,22 @@ export function Step3Certifications({
           }`}
         >
           <div className="flex items-center gap-2 mb-1">
-            <span className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-              !hasCertifications ? "border-brand-600 bg-brand-600 text-white text-xs" : "border-gray-300"
-            }`}>
+            <span
+              className={`w-4 h-4 rounded-full border flex items-center justify-center ${
+                !hasCertifications
+                  ? "border-brand-600 bg-brand-600 text-white text-xs"
+                  : "border-gray-300"
+              }`}
+            >
               {!hasCertifications && "✓"}
             </span>
-            <span className="font-semibold text-sm text-gray-900">Tôi chưa có chứng chỉ</span>
+            <span className="font-semibold text-sm text-gray-900">
+              Tôi chưa có chứng chỉ
+            </span>
           </div>
           <p className="text-xs text-gray-500 pl-6">
-            Bạn vẫn có thể tiếp tục đăng ký và bổ sung chứng chỉ bất kỳ lúc nào sau này.
+            Bạn vẫn có thể tiếp tục đăng ký và bổ sung chứng chỉ bất kỳ lúc nào
+            sau này.
           </p>
         </button>
 
@@ -128,15 +146,22 @@ export function Step3Certifications({
           }`}
         >
           <div className="flex items-center gap-2 mb-1">
-            <span className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-              hasCertifications ? "border-brand-600 bg-brand-600 text-white text-xs" : "border-gray-300"
-            }`}>
+            <span
+              className={`w-4 h-4 rounded-full border flex items-center justify-center ${
+                hasCertifications
+                  ? "border-brand-600 bg-brand-600 text-white text-xs"
+                  : "border-gray-300"
+              }`}
+            >
               {hasCertifications && "✓"}
             </span>
-            <span className="font-semibold text-sm text-gray-900">Tôi có chứng chỉ muốn tải lên</span>
+            <span className="font-semibold text-sm text-gray-900">
+              Tôi có chứng chỉ muốn tải lên
+            </span>
           </div>
           <p className="text-xs text-gray-500 pl-6">
-            Gia sư có chứng chỉ xác thực sẽ nhận huy hiệu uy tín và được đề xuất ưu tiên.
+            Gia sư có chứng chỉ xác thực sẽ nhận huy hiệu uy tín và được đề xuất
+            ưu tiên.
           </p>
         </button>
       </div>
@@ -157,28 +182,15 @@ export function Step3Certifications({
               key={index}
               className="p-5 bg-white rounded-xl border border-gray-200 shadow-2xs space-y-4"
             >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-md">
-                  Chứng chỉ #{index + 1}
-                </span>
-                {certifications.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveCertificate(index)}
-                    className="text-xs text-red-600 hover:text-red-700 font-semibold"
-                  >
-                    ✕ Xóa
-                  </button>
-                )}
-              </div>
-
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <TextField
                   label="Tên chứng chỉ"
                   required
                   placeholder="Ví dụ: IELTS 7.5, HSK 5, JLPT N2"
                   value={cert.name}
-                  onChange={(e) => handleChangeCert(index, "name", e.target.value)}
+                  onChange={(e) =>
+                    handleChangeCert(index, "name", e.target.value)
+                  }
                 />
 
                 <TextField
@@ -186,7 +198,9 @@ export function Step3Certifications({
                   required
                   placeholder="Ví dụ: IDP, British Council"
                   value={cert.issuer}
-                  onChange={(e) => handleChangeCert(index, "issuer", e.target.value)}
+                  onChange={(e) =>
+                    handleChangeCert(index, "issuer", e.target.value)
+                  }
                 />
 
                 <TextField
@@ -207,24 +221,43 @@ export function Step3Certifications({
               {/* Tải tệp minh chứng */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-gray-100">
                 <div>
-                  <span className="text-xs font-semibold text-gray-700 block">Tệp minh chứng (PDF hoặc Ảnh):</span>
+                  <span className="text-sm font-semibold text-gray-700 block">
+                    Tệp minh chứng (PDF hoặc Ảnh):
+                  </span>
                   {cert.fileUrl ? (
                     <span className="text-xs text-green-700 font-medium flex items-center gap-1 mt-0.5">
                       ✓ Đã tải tệp lên thành công
                     </span>
                   ) : (
-                    <span className="text-xs text-gray-400 mt-0.5 block">Chưa tải tệp</span>
+                    <span className="text-xs text-gray-400 mt-0.5 block">
+                      Chưa tải tệp
+                    </span>
                   )}
                 </div>
 
                 <Button
                   type="button"
-                  variant="secondary"
+                  variant="tertiary"
                   size="small"
                   disabled={uploadingIndex === index}
                   onClick={() => triggerUpload(index)}
                 >
-                  {uploadingIndex === index ? "Đang tải lên..." : cert.fileUrl ? "Thay đổi tệp" : "Tải lên tệp"}
+                  {uploadingIndex === index
+                    ? "Đang tải lên..."
+                    : cert.fileUrl
+                      ? "Thay đổi tệp"
+                      : "Tải lên tệp"}
+                </Button>
+              </div>
+              <div className="flex justify-end">
+                <Button
+                  type="button"
+                  onClick={() => handleRemoveCertificate(index)}
+                  variant="tertiary"
+                  size="small"
+                  className="text-red-500 hover:text-red-700"
+                >
+                  Xóa chứng chỉ
                 </Button>
               </div>
             </div>
@@ -233,14 +266,16 @@ export function Step3Certifications({
           <Button
             type="button"
             variant="tertiary"
-            size="small"
+            size="medium"
             onClick={handleAddCertificate}
             className="text-brand-700 hover:bg-brand-50"
           >
             + Thêm chứng chỉ khác
           </Button>
 
-          {fileError && <p className="text-xs text-red-600 font-semibold">{fileError}</p>}
+          {fileError && (
+            <p className="text-xs text-red-600 font-semibold">{fileError}</p>
+          )}
         </div>
       )}
 

@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@/hooks/use-session";
 import { TutorReviewHistory } from "@/components/profile/TutorReviewHistory";
 import { TutorDiscoveryFields } from "@/components/profile/TutorDiscoveryFields";
@@ -10,6 +11,7 @@ import type { TutorDiscoveryData } from "@/lib/api/tutor-onboarding";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { ApiError } from "@/lib/api/http";
+import { sessionKey } from "@/lib/query/client";
 import {
   getTutorOnboarding,
   saveTutorOnboardingDraft,
@@ -18,6 +20,7 @@ import {
 } from "@/lib/api/tutor-onboarding";
 import { useAuthStore } from "@/stores/use-auth-store";
 import { INITIAL_FORM_STATE, STEPS, type OnboardingFormState } from "./types";
+import { CvAutofill } from "./CvAutofill";
 import { Step1About } from "./Step1About";
 import { Step2Photo } from "./Step2Photo";
 import { Step3Certifications } from "./Step3Certifications";
@@ -25,12 +28,18 @@ import { Step4Education } from "./Step4Education";
 import { Step5Description } from "./Step5Description";
 import { Step6Pricing } from "./Step6Pricing";
 
+const PERSONAL_FIELDS = ["fullName", "dateOfBirth", "phoneNumber"] as const;
+
 export function TutorOnboardingWizard() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { data: account, isLoading: isSessionLoading } = useSession();
   const ownerId = useAuthStore((state) => state.user?.id);
   const [profileStatus, setProfileStatus] = useState("DRAFT");
   const version = useRef<string | undefined>(undefined);
+  // Account details as the server has them. Only a CV changes them here; the account page owns them.
+  const savedPersonal = useRef(INITIAL_FORM_STATE.about);
+  const [isCvAutofillEnabled, setIsCvAutofillEnabled] = useState(false);
   const [discovery, setDiscovery] = useState<TutorDiscoveryData>({
     subjects: [],
     teachingModes: [],
@@ -62,6 +71,7 @@ export function TutorOnboardingWizard() {
         if (!isMounted) return;
         version.current = res.version;
         setProfileStatus(res.status);
+        setIsCvAutofillEnabled(res.cvAutofillEnabled ?? false);
         setDiscovery(res.discovery ?? { subjects: [], teachingModes: [] });
 
         // Nếu hồ sơ đã được duyệt thì điều hướng ngay về dashboard
@@ -75,18 +85,20 @@ export function TutorOnboardingWizard() {
           setIsSubmittedSuccess(true);
         }
 
+        const about = {
+          fullName: res.about?.fullName || "",
+          dateOfBirth: res.about?.dateOfBirth || "",
+          phoneNumber: res.about?.phoneNumber || "",
+          subjects: res.about?.subjects || [],
+          languages: res.about?.languages?.length
+            ? res.about.languages
+            : ["Tiếng Việt"],
+          teachingLevels: res.about?.teachingLevels || [],
+        };
+        savedPersonal.current = about;
         setFormState({
           currentStep: res.currentStep || 1,
-          about: {
-            fullName: res.about?.fullName || "",
-            dateOfBirth: res.about?.dateOfBirth || "",
-            phoneNumber: res.about?.phoneNumber || "",
-            subjects: res.about?.subjects || [],
-            languages: res.about?.languages?.length
-              ? res.about.languages
-              : ["Tiếng Việt"],
-            teachingLevels: res.about?.teachingLevels || [],
-          },
+          about,
           avatarUrl: res.avatarUrl || "",
           hasCertifications: res.hasCertifications || false,
           certifications: res.certifications || [],
@@ -127,6 +139,11 @@ export function TutorOnboardingWizard() {
     };
   }, [router]);
 
+  const changedPersonal = () =>
+    PERSONAL_FIELDS.filter(
+      (field) => formState.about[field] !== savedPersonal.current[field]
+    );
+
   // Helper build draft request
   const buildDraftPayload = (step: number): SaveOnboardingDraftRequest => ({
     currentStep: step,
@@ -135,6 +152,9 @@ export function TutorOnboardingWizard() {
     about: {
       subjects: formState.about.subjects,
       languages: formState.about.languages,
+      ...Object.fromEntries(
+        changedPersonal().map((field) => [field, formState.about[field]])
+      ),
     },
     avatarUrl: formState.avatarUrl || undefined,
     hasCertifications: formState.hasCertifications,
@@ -162,6 +182,16 @@ export function TutorOnboardingWizard() {
     },
   });
 
+  const saveDraft = async (step: number) => {
+    const hasNewPersonal = changedPersonal().length > 0;
+    const saved = await saveTutorOnboardingDraft(buildDraftPayload(step));
+    version.current = saved.version;
+    if (hasNewPersonal) {
+      savedPersonal.current = formState.about;
+      void queryClient.invalidateQueries({ queryKey: sessionKey });
+    }
+  };
+
   // Backend bắt buộc các thông tin này khi nộp; chúng được sửa ở trang Tài khoản.
   const missingPersonal = [
     formState.about.fullName.trim().length < 2 && "họ tên",
@@ -178,7 +208,8 @@ export function TutorOnboardingWizard() {
         newErrors.personal = `Tài khoản còn thiếu ${missingPersonal.join(", ")}.`;
       }
       if ((discovery.subjects?.length ?? 0) === 0) {
-        newErrors.subjects = "Vui lòng chọn ít nhất 1 môn học có sẵn trong danh mục.";
+        newErrors.subjects =
+          "Vui lòng chọn ít nhất 1 môn học có sẵn trong danh mục.";
       }
       if (formState.about.languages.length === 0) {
         newErrors.languages = "Vui lòng chọn ít nhất 1 ngôn ngữ giảng dạy.";
@@ -245,6 +276,14 @@ export function TutorOnboardingWizard() {
         }
       }
       setErrors((prev) => ({ ...prev, ...fieldErrors }));
+      if (fieldErrors.phoneNumber) {
+        // This form has no phone field, so a refused CV number would block every later save.
+        const { phoneNumber } = savedPersonal.current;
+        setFormState((prev) => ({
+          ...prev,
+          about: { ...prev.about, phoneNumber },
+        }));
+      }
       if (
         fieldErrors.phoneNumber ||
         fieldErrors.fullName ||
@@ -263,15 +302,12 @@ export function TutorOnboardingWizard() {
     setIsSavingDraft(true);
     setSaveMessage(null);
     try {
-      const saved = await saveTutorOnboardingDraft(
-        buildDraftPayload(currentStep)
-      );
-      version.current = saved.version;
+      await saveDraft(currentStep);
       setSaveMessage("✓ Đã lưu nháp tiến độ thành công!");
       setTimeout(() => setSaveMessage(null), 3000);
     } catch (err) {
       handleBackendError(err);
-      if (err instanceof ApiError && err.status === 409) {
+      if (err instanceof ApiError && err.status === 409 && !err.errors) {
         setSaveMessage("Hồ sơ đã thay đổi. Vui lòng tải lại trang.");
       } else {
         setSaveMessage("Không thể lưu nháp. Vui lòng kiểm tra lại thông tin.");
@@ -287,16 +323,13 @@ export function TutorOnboardingWizard() {
 
     // Tự động lưu nháp sang backend trước khi chuyển bước
     try {
-      const saved = await saveTutorOnboardingDraft(
-        buildDraftPayload(currentStep + 1)
-      );
-      version.current = saved.version;
+      await saveDraft(currentStep + 1);
       const nextStep = currentStep + 1;
       setCurrentStep(nextStep);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       handleBackendError(err);
-      if (err instanceof ApiError && err.status === 409) {
+      if (err instanceof ApiError && err.status === 409 && !err.errors) {
         alert(
           "Hồ sơ đã thay đổi hoặc đang chờ duyệt. Vui lòng tải lại trang trước khi chỉnh sửa."
         );
@@ -325,8 +358,7 @@ export function TutorOnboardingWizard() {
     setIsSubmitting(true);
     try {
       // Lưu lại dữ liệu bước 6 trước
-      const saved = await saveTutorOnboardingDraft(buildDraftPayload(6));
-      version.current = saved.version;
+      await saveDraft(6);
       // Nộp hồ sơ
       const res = await submitTutorOnboarding(version.current);
       setProfileStatus(res.status);
@@ -425,24 +457,20 @@ export function TutorOnboardingWizard() {
       <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-2xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
+            <h1 className="text-2xl font-semibold text-gray-900 tracking-tight">
               Hoàn thiện hồ sơ
             </h1>
-            <p className="text-sm text-neutrla-900 mt-1">
-              Bước {currentStep}/6: {STEPS[currentStep - 1].title} —{" "}
-              {STEPS[currentStep - 1].description}
-            </p>
           </div>
 
           <div className="flex items-center gap-2">
             <Button
               type="button"
-              variant="secondary"
+              variant="tertiary"
               size="small"
               disabled={isSavingDraft || isSubmitting || isAvatarUploading}
               onClick={handleSaveDraft}
             >
-              {isSavingDraft ? "Đang lưu..." : "💾 Lưu nháp"}
+              {isSavingDraft ? "Đang lưu..." : "Lưu nháp"}
             </Button>
             {saveMessage && (
               <span className="text-xs text-green-700 font-semibold animate-fade-in">
@@ -494,6 +522,18 @@ export function TutorOnboardingWizard() {
         </div>
       </div>
 
+      {isCvAutofillEnabled &&
+        (profileStatus === "DRAFT" || profileStatus === "REJECTED") && (
+          <CvAutofill
+            target={{ form: formState, discovery }}
+            onApply={(next) => {
+              setFormState(next.form);
+              setDiscovery(next.discovery);
+              setErrors({});
+            }}
+          />
+        )}
+
       {/* ========================================================================= */}
       {/* NỘI DUNG TỪNG BƯỚC                                                        */}
       {/* ========================================================================= */}
@@ -501,7 +541,7 @@ export function TutorOnboardingWizard() {
         {currentStep === 1 && (
           <>
             <div className="mb-6">
-              <h2 className="text-lg font-bold text-gray-900">
+              <h2 className="text-lg font-semibold text-gray-900">
                 1. Chuyên môn giảng dạy
               </h2>
               <p className="text-sm text-gray-500 mt-1">
@@ -614,7 +654,7 @@ export function TutorOnboardingWizard() {
         {/* ========================================================================= */}
         {/* NÚT ĐIỀU HƯỚNG DƯỚI CÙNG (BOTTOM NAVIGATION)                              */}
         {/* ========================================================================= */}
-        <div className="flex items-center justify-between pt-8 mt-8 border-t border-gray-100">
+        <div className="flex items-center justify-end gap-2 pt-8 mt-8 border-t border-gray-100">
           <Button
             type="button"
             variant="secondary"
@@ -627,7 +667,7 @@ export function TutorOnboardingWizard() {
             }
             onClick={handleBack}
           >
-            ← Quay lại
+            Quay lại
           </Button>
 
           <div className="flex items-center gap-3">
@@ -639,7 +679,7 @@ export function TutorOnboardingWizard() {
                 disabled={isSavingDraft || isSubmitting || isAvatarUploading}
                 onClick={handleNext}
               >
-                Tiếp theo →
+                Tiếp theo
               </Button>
             ) : (
               <Button

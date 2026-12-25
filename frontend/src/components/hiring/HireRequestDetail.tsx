@@ -327,7 +327,7 @@ export function HireRequestDetail({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-default pb-4 mb-4">
             <div>
               <div className="flex items-center gap-3 flex-wrap">
-                <h1 className="text-2xl font-bold text-content-primary">
+                <h1 className="text-2xl font-semibold text-content-primary">
                   Chi tiết yêu cầu thuê gia sư
                 </h1>
                 <Badge
@@ -533,7 +533,7 @@ export function HireRequestDetail({
             <p className="font-semibold">
               Dữ liệu yêu cầu đã được cập nhật bởi thao tác khác.
             </p>
-            <p className="text-amber-800 text-xs mt-0.5">
+            <p className="text-amber-800 text-sm mt-0.5">
               Nội dung bạn đang nhập đã được giữ lại. Vui lòng làm mới dữ liệu
               để kiểm tra trạng thái mới nhất trước khi gửi lại.
             </p>
@@ -605,9 +605,7 @@ export function HireRequestDetail({
         <Card className="border-status-success bg-emerald-50/40">
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle>
-                Thỏa thuận đã thống nhất
-              </CardTitle>
+              <CardTitle>Thỏa thuận đã thống nhất</CardTitle>
               <Badge variant="success" appearance="solid">
                 Đã chốt
               </Badge>
@@ -689,10 +687,8 @@ export function HireRequestDetail({
       {(canAccept || canReject) && (
         <Card className="border-brand/40">
           <CardHeader>
-            <CardTitle>
-              Phản hồi yêu cầu
-            </CardTitle>
-            <p className="text-xs text-content-secondary">
+            <CardTitle>Phản hồi yêu cầu</CardTitle>
+            <p className="text-sm text-content-secondary">
               Kiểm tra điều khoản hiện tại trước khi phản hồi. Chỉ bên nhận được
               chấp nhận đề xuất mới nhất.
             </p>
