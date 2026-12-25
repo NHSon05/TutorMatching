@@ -33,17 +33,21 @@ function SearchRoute() {
   // Remount the form only for URL changes it did not make itself (back/forward,
   // external links). Self-made changes keep the form mounted so the input being
   // typed into keeps focus while debounced filters are applied.
-  const [ownQueryString, setOwnQueryString] = useState(queryString);
-  const [formKey, setFormKey] = useState(queryString);
-  if (queryString !== ownQueryString) {
-    setOwnQueryString(queryString);
-    setFormKey(queryString);
+  // The router updates the URL some time after onNavigate, so expected URLs wait here.
+  const [seenQueryString, setSeenQueryString] = useState(queryString);
+  const [ownQueryStrings, setOwnQueryStrings] = useState<string[]>([]);
+  const [formKey, setFormKey] = useState(0);
+  if (queryString !== seenQueryString) {
+    setSeenQueryString(queryString);
+    const own = ownQueryStrings.indexOf(queryString);
+    setOwnQueryStrings(own < 0 ? [] : ownQueryStrings.slice(own + 1));
+    if (own < 0) setFormKey(formKey + 1);
   }
   return (
     <TutorSearchView
       key={formKey}
       queryString={queryString}
-      onNavigate={setOwnQueryString}
+      onNavigate={(next) => setOwnQueryStrings((own) => [...own, next])}
     />
   );
 }
@@ -287,7 +291,7 @@ export function TutorSearchView({
     <div className="min-h-screen text-content-primary">
       <div className="mx-auto w-full space-y-6">
         <header className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight">
+          <h1 className="text-2xl font-semibold tracking-tight">
             Danh sách gia sư
           </h1>
           <p className="text-sm text-content-secondary">

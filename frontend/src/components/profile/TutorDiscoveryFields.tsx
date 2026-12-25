@@ -29,14 +29,14 @@ export function TutorDiscoveryFields({ value, subjectNames, onChange }: { value:
   const missing=selected.filter(s=>!catalog.some(row=>row.code===s.subjectId));
   return <div className="grid gap-5 sm:col-span-2 sm:grid-cols-2">
     {missing.length>0&&<div className="space-y-2 sm:col-span-2"><p className="text-status-warning">Có môn đã ngừng sử dụng. Chọn lại môn trước khi gửi duyệt.</p>{missing.map((subject,index)=><Button key={subject.subjectId} type="button" variant="secondary" onClick={()=>setSubjects(selected.filter(s=>s.subjectId!==subject.subjectId))}>Bỏ môn không còn sử dụng {index+1}</Button>)}</div>}
-    <SelectCheck label="Môn học nhận dạy" placeholder="Chọn môn học..." helperText="Không thấy môn của bạn? Gõ tên môn vào ô tìm kiếm rồi bấm Thêm." maxDisplayedBadges={3}
+    <SelectCheck label="Môn học nhận dạy" placeholder="Chọn môn học..." helperText="Không thấy môn của bạn? Gõ tên môn vào ô tìm kiếm rồi bấm Thêm."
       options={[...catalog.map(row=>({value:row.code,label:row.name})),...custom.map(name=>({value:CUSTOM+name,label:name}))]}
       values={[...selected.map(s=>s.subjectId),...custom.map(name=>CUSTOM+name)]}
       onChange={values=>setSubjects(values.filter(v=>!v.startsWith(CUSTOM)).map(id=>selected.find(s=>s.subjectId===id)??{subjectId:id,levelCodes:[]}),values.filter(v=>v.startsWith(CUSTOM)).map(v=>v.slice(CUSTOM.length)))}
       onCreateOption={name=>setSubjects(selected,[...custom,name])}/>
-    <SelectCheck label="Hình thức dạy" placeholder="Chọn hình thức dạy..." isSearchable={false} maxDisplayedBadges={3} options={TEACHING_MODES} values={value.teachingModes??[]} onChange={teachingModes=>onChange({...value,teachingModes},subjectNames)}/>
+    <SelectCheck label="Hình thức dạy" placeholder="Chọn hình thức dạy..." isSearchable={false} options={TEACHING_MODES} values={value.teachingModes??[]} onChange={teachingModes=>onChange({...value,teachingModes},subjectNames)}/>
     {catalog.map(subject=>{const chosen=selected.find(s=>s.subjectId===subject.code);if(!chosen)return null;const retired=chosen.levelCodes.filter(code=>!query.data.levels.some(l=>l.code===code));return <div key={subject.code} className="space-y-2">
-      <SelectCheck label={`Lớp nhận dạy — ${subject.name}`} placeholder="Chọn lớp..." maxDisplayedBadges={3} options={query.data.levels.map(l=>({value:l.code,label:l.name}))} values={chosen.levelCodes} onChange={codes=>setLevels(subject.code,codes)}/>
+      <SelectCheck label={`Lớp nhận dạy — ${subject.name}`} placeholder="Chọn lớp..." options={query.data.levels.map(l=>({value:l.code,label:l.name}))} values={chosen.levelCodes} onChange={codes=>setLevels(subject.code,codes)}/>
       {retired.map(code=><Button key={code} type="button" variant="secondary" onClick={()=>setLevels(subject.code,chosen.levelCodes.filter(c=>c!==code))}>Bỏ lớp không còn sử dụng</Button>)}
     </div>;})}
     <Dropdown label="Tỉnh/thành phục vụ" options={[{value:"",label:"Không chọn"},...query.data.provinces.map(p=>({value:p.code,label:p.name}))]} value={value.provinceCode??""} onChange={code=>onChange({...value,provinceCode:code,districtCode:null},subjectNames)}/>
