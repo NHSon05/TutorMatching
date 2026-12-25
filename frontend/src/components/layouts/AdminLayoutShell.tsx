@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import Logo from "@assets/logo/Logo";
 import AdminSidebar from "@/components/navigation/AdminSidebar";
 import { CloseIcon, MenuIcon } from "../icons";
@@ -64,32 +63,14 @@ export function AdminLayoutShell({ children }: { children: React.ReactNode }) {
                 Edora Admin
               </span>
             </div>
-            <div className="hidden md:flex items-center gap-2 text-xs font-semibold text-content-secondary uppercase tracking-wider">
-              <span>Hệ thống quản trị Edora</span>
-              <span className="text-gray-300 dark:text-gray-700">•</span>
-              <span className="text-status-error font-medium">
-                Bảng điều hành
-              </span>
-            </div>
+            <span className="hidden md:inline text-sm font-semibold text-content-secondary">
+              Quản trị Edora
+            </span>
           </div>
 
           <div className="flex items-center gap-3">
-            {/* Live Status Badge */}
-            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-50 dark:bg-green-950/60 text-green-700 dark:text-green-300 text-xs font-medium border border-green-200 dark:border-green-800 select-none">
-              <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-              <span>Hệ thống trực tuyến</span>
-            </div>
-
-            {/* Quick Links */}
-            <Link
-              href="/settings"
-              className="text-xs font-medium text-content-secondary hover:text-status-error transition-colors px-2 py-1 rounded-md"
-            >
-              Cài đặt
-            </Link>
-
             {/* User Pill (same session data as the sidebar card) */}
-            <div className="flex items-center gap-2 pl-2 border-l border-border-default">
+            <div className="flex items-center gap-2">
               <Avatar
                 src={user.avatarSrc}
                 alt={user.name}
@@ -98,7 +79,7 @@ export function AdminLayoutShell({ children }: { children: React.ReactNode }) {
                 data-testid="admin-header-avatar"
               />
               <span
-                className="hidden sm:inline max-w-40 truncate text-xs font-semibold text-gray-800 dark:text-gray-200"
+                className="hidden sm:inline max-w-40 truncate text-sm font-semibold text-gray-800 dark:text-gray-200"
                 title={user.name}
               >
                 {user.name}

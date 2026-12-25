@@ -74,7 +74,7 @@ export function DashboardTopBar({
         <div
           role="button"
           tabIndex={0}
-          className="bg-brand hover:bg-brand text-white text-xs font-semibold px-3 py-2 rounded-full flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer select-none"
+          className="bg-brand hover:bg-brand text-white text-sm font-semibold px-3 py-2 rounded-full flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer select-none"
         >
           <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
           <span>{roleLabel}</span>

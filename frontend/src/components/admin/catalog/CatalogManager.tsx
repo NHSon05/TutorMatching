@@ -30,9 +30,8 @@ export default function CatalogManager() {
       {create && kind === "subjects" && <Button type="button" variant="secondary" onClick={() => setItem({ ...item, code: crypto.randomUUID() })}>Tạo mã môn</Button>}
       <TextField label="Tên danh mục" required maxLength={100} value={item.name} disabled={mutation.isPending} onChange={e => setItem({ ...item, name: e.target.value })} />
       {kind === "districts" && <TextField label="Mã tỉnh/thành" required maxLength={32} disabled={!create || mutation.isPending} value={item.provinceCode ?? ""} onChange={e => setItem({ ...item, provinceCode: e.target.value })} />}
-      <Button type="button" variant="secondary" disabled={mutation.isPending} onClick={() => setItem({ ...item, isActive: !item.isActive })}>{item.isActive ? "Ngừng sử dụng" : "Sử dụng lại"}</Button>
       {mutation.isError && <p role="alert">Không lưu được. Kiểm tra mã, tên trùng, quyền truy cập và tỉnh/thành hợp lệ.</p>}
-      <div className="flex gap-2"><Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? "Đang lưu…" : "Lưu danh mục"}</Button><Button type="button" variant="tertiary" disabled={mutation.isPending} onClick={() => { setItem(empty); setCreate(true); mutation.reset(); }}>Hủy</Button></div>
+      <div className="flex flex-wrap justify-end gap-2">{!item.isActive && <Button type="button" variant="secondary" disabled={mutation.isPending} onClick={() => mutation.mutate({ kind, item: { ...item, isActive: true }, create: false })}>Sử dụng lại</Button>}<Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? "Đang lưu…" : "Lưu danh mục"}</Button><Button type="button" variant="tertiary" disabled={mutation.isPending} onClick={() => { setItem(empty); setCreate(true); mutation.reset(); }}>Hủy</Button></div>
     </form>
   </section>;
 }

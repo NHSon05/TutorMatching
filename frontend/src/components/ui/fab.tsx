@@ -34,7 +34,7 @@ const variantStyles: Record<FABVariant, string> = {
 };
 
 const sizeStyles: Record<FABSize, { button: string; icon: string; text: string }> = {
-  small: { button: "h-10 min-w-10 px-3", icon: "w-4 h-4", text: "text-xs" },
+  small: { button: "h-10 min-w-10 px-3", icon: "w-4 h-4", text: "text-sm" },
   medium: { button: "h-13 min-w-13 px-4", icon: "w-5 h-5", text: "text-sm" },
   large: { button: "h-15 min-w-15 px-5", icon: "w-6 h-6", text: "text-base" },
 };

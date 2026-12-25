@@ -30,20 +30,20 @@ export default function TutorCardDemo() {
       <CardHeader>
         <div className="flex justify-between items-center">
           <Badge variant="brand" appearance="solid">Gia sư Tiếng Anh</Badge>
-          <span className="text-xs font-bold text-brand">300.000 đ/buổi</span>
+          <span className="text-sm font-bold text-brand">300.000 đ/buổi</span>
         </div>
         <CardTitle>Nguyễn Thùy Linh</CardTitle>
         <CardDescription>ĐH Ngoại Thương Hà Nội • IELTS 8.0</CardDescription>
       </CardHeader>
 
       <CardContent>
-        <p className="text-xs text-gray-600 line-clamp-2">
+        <p className="text-sm text-gray-600 line-clamp-2">
           Hơn 3 năm kinh nghiệm gia sư luyện thi vào 10 và chứng chỉ IELTS cho học sinh cấp 2, cấp 3...
         </p>
       </CardContent>
 
       <CardFooter>
-        <span className="text-xs text-gray-500">Q. Cầu Giấy, Hà Nội</span>
+        <span className="text-sm text-gray-500">Q. Cầu Giấy, Hà Nội</span>
         <Button variant="brand" size="small">Mời dạy</Button>
       </CardFooter>
     </Card>

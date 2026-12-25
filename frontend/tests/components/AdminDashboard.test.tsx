@@ -52,31 +52,34 @@ describe("AdminDashboardPage", () => {
     vi.spyOn(tutorReviewsApi, "getReviewQueue").mockResolvedValue(queue(1));
     render(<AdminDashboardPage />);
 
-    expect(screen.getByText("Bảng Điều Khiển Quản Trị")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Bảng điều khiển" })
+    ).toBeInTheDocument();
     expect(await screen.findByText("1.248")).toBeInTheDocument();
     expect(
       screen.getByText(/980 học viên • 266 gia sư • 2 quản trị/)
     ).toBeInTheDocument();
-    expect(screen.getByText("250 hồ sơ đã duyệt")).toBeInTheDocument();
+    expect(screen.getByText("250 đã duyệt")).toBeInTheDocument();
     expect(screen.getByText("30")).toBeInTheDocument();
-    expect(screen.getByText("10 đã hoàn thành")).toBeInTheDocument();
+    expect(screen.getByText("10 hoàn thành")).toBeInTheDocument();
     // (30 accepted + 10 completed) / 50 total requests.
     expect(screen.getByText("80% chốt lớp")).toBeInTheDocument();
     expect(
-      screen.getByText(/4 chờ phản hồi • 6 đang thương lượng/)
+      screen.getByText(/4 chờ phản hồi • 6 thương lượng/)
     ).toBeInTheDocument();
 
     const subjects = screen.getByRole("list", { name: "Nhu cầu theo môn học" });
     expect(within(subjects).getByText("Toán")).toBeInTheDocument();
-    expect(within(subjects).getByText("50% (25 yêu cầu)")).toBeInTheDocument();
+    expect(within(subjects).getByText("50% (25)")).toBeInTheDocument();
     expect(
       within(subjects).getByRole("progressbar", { name: "Tiếng Anh" })
     ).toHaveAttribute("aria-valuenow", "30");
 
     expect(await screen.findByText("Đặng Thị Thảo")).toBeInTheDocument();
-    expect(
-      screen.getByText(/Có 1 hồ sơ gia sư mới đang chờ xét duyệt/)
-    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Duyệt" })).toHaveAttribute(
+      "href",
+      "/admin/tutor-approvals"
+    );
   });
 
   it("shows no fabricated metrics or placeholder rows", async () => {
@@ -109,7 +112,6 @@ describe("AdminDashboardPage", () => {
       await screen.findByText("Không có hồ sơ nào đang chờ duyệt.")
     ).toBeInTheDocument();
     expect(screen.getByText("— chốt lớp")).toBeInTheDocument();
-    expect(screen.queryByText(/chờ xét duyệt/)).not.toBeInTheDocument();
     for (const fake of [
       /tháng này/,
       /Báo cáo khiếu nại/,

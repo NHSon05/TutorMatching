@@ -172,7 +172,7 @@ export default function PublicNavbar() {
               href="/login"
               transitionTypes={AUTH_OPEN_TYPES}
               onClick={() => setMobileMenuOpen(false)}
-              className="flex-1 text-center py-2.5 text-xs font-bold text-brand-950 border border-border-default rounded-full"
+              className="flex-1 text-center py-2.5 text-sm font-bold text-brand-950 border border-border-default rounded-full"
             >
               Đăng nhập
             </Link>
@@ -180,7 +180,7 @@ export default function PublicNavbar() {
               href="/register"
               transitionTypes={AUTH_OPEN_TYPES}
               onClick={() => setMobileMenuOpen(false)}
-              className="flex-1 text-center py-2.5 text-xs font-bold text-white bg-brand-950 rounded-full"
+              className="flex-1 text-center py-2.5 text-sm font-bold text-white bg-brand-950 rounded-full"
             >
               Đăng ký
             </Link>

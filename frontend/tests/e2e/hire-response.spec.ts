@@ -86,7 +86,7 @@ test("learner creates two requests, tutor reviews list, accepts first and reject
   await expect(page.getByText("Yêu cầu thuê gia sư")).toBeVisible();
 
   // Both requests must be visible in the list
-  const detailLinks = page.getByRole("link", { name: "Xem chi tiết →" });
+  const detailLinks = page.getByRole("link", { name: "Xem chi tiết" });
   await expect(detailLinks).toHaveCount(2);
 
   // 7. Tutor reviews & ACCEPTS the first request
@@ -96,7 +96,7 @@ test("learner creates two requests, tutor reviews list, accepts first and reject
   await expect(page.getByRole("status", { name: "Trạng thái yêu cầu" })).toHaveText("Chờ phản hồi");
 
   // Click accept button
-  const acceptButton = page.getByRole("button", { name: "Chấp nhận yêu cầu" });
+  const acceptButton = page.getByRole("button", { name: "Chấp nhận", exact: true });
   await expect(acceptButton).toBeVisible();
   await acceptButton.click();
 
@@ -109,17 +109,17 @@ test("learner creates two requests, tutor reviews list, accepts first and reject
   await expect(page.getByText("Thỏa thuận đã thống nhất (Final Agreement)")).toBeVisible();
 
   // 8. Tutor returns to list and REJECTS the second request
-  await page.getByRole("link", { name: "← Quay lại danh sách yêu cầu" }).click();
+  await page.getByRole("link", { name: "Quay lại" }).click();
   await expect(page).toHaveURL(/\/tutor\/requests$/);
 
   // The second request is still PENDING
-  const remainingDetailButtons = page.getByRole("link", { name: "Xem chi tiết →" });
+  const remainingDetailButtons = page.getByRole("link", { name: "Xem chi tiết" });
   await remainingDetailButtons.nth(1).click();
   await expect(page).toHaveURL(/\/tutor\/requests\/[a-f0-9-]+/);
   await expect(page.getByRole("status", { name: "Trạng thái yêu cầu" })).toHaveText("Chờ phản hồi");
 
   // Open reject form
-  const rejectOpenButton = page.getByRole("button", { name: "Từ chối yêu cầu..." });
+  const rejectOpenButton = page.getByRole("button", { name: "Từ chối", exact: true });
   await expect(rejectOpenButton).toBeVisible();
   await rejectOpenButton.click();
 

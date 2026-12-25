@@ -31,9 +31,6 @@ export function TutorReviewsPanel({ accountId }: { accountId: string }) {
     <div className="space-y-6">
       <header>
         <h1 className="text-2xl font-bold">Duyệt hồ sơ gia sư</h1>
-        <p className="text-content-secondary">
-          Xem nội dung hồ sơ trước khi đưa ra quyết định.
-        </p>
       </header>
       {query.isPending ? (
         <p role="status">Đang tải hàng đợi...</p>
@@ -63,39 +60,45 @@ export function TutorReviewsPanel({ accountId }: { accountId: string }) {
                     )}
                   </div>
                   <Button
-                    variant="secondary"
+                    variant="brand"
+                    className="shrink-0"
+                    aria-label={`Xem hồ sơ ${item.displayName}`}
                     onClick={() => setSelected(item.id)}
                   >
-                    Xem hồ sơ {item.displayName}
+                    Xem hồ sơ
                   </Button>
                 </li>
               ))}
             </ul>
           )}
-          <nav
-            aria-label="Phân trang hàng đợi"
-            className="mt-4 flex items-center gap-3"
-          >
-            <Button
-              disabled={page === 1}
-              onClick={() => {
-                setPage(page - 1);
-                setSelected(undefined);
-              }}
+          {(page > 1 || query.data.totalCount > 20) && (
+            <nav
+              aria-label="Phân trang hàng đợi"
+              className="mt-4 flex items-center justify-center gap-3"
             >
-              Trang trước
-            </Button>
-            <span>Trang {page}</span>
-            <Button
-              disabled={page * 20 >= query.data.totalCount}
-              onClick={() => {
-                setPage(page + 1);
-                setSelected(undefined);
-              }}
-            >
-              Trang sau
-            </Button>
-          </nav>
+              <Button
+                variant="secondary"
+                disabled={page === 1}
+                onClick={() => {
+                  setPage(page - 1);
+                  setSelected(undefined);
+                }}
+              >
+                Trang trước
+              </Button>
+              <span>Trang {page}</span>
+              <Button
+                variant="secondary"
+                disabled={page * 20 >= query.data.totalCount}
+                onClick={() => {
+                  setPage(page + 1);
+                  setSelected(undefined);
+                }}
+              >
+                Trang sau
+              </Button>
+            </nav>
+          )}
         </Card>
       )}
       {selected && (
@@ -248,13 +251,20 @@ function ReviewDecision({
         </div>
         <div>
           <dt className="font-semibold">Giới thiệu</dt>
-          <dd className="whitespace-pre-wrap">{p.description.bio}</dd>
+          <dd className="whitespace-pre-wrap">
+            {p.description.bio || "Chưa cập nhật"}
+          </dd>
         </div>
         <div>
           <dt className="font-semibold">Kinh nghiệm</dt>
           <dd>
-            {p.description.experienceYears} năm ·{" "}
-            {p.description.teachingMethodology}
+            {[
+              p.description.experienceYears != null &&
+                `${p.description.experienceYears} năm`,
+              p.description.teachingMethodology,
+            ]
+              .filter(Boolean)
+              .join(" · ") || "Chưa cập nhật"}
           </dd>
         </div>
         <div>
@@ -305,7 +315,7 @@ function ReviewDecision({
           maxLength={4000}
           onChange={(event) => setNote(event.target.value)}
         />
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap justify-end gap-3">
           <Button variant="success" onClick={() => void decide("APPROVE")}>
             Phê duyệt
           </Button>

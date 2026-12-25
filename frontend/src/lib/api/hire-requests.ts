@@ -21,6 +21,7 @@ export interface HireTermsDto {
 export interface HireIdentity {
   id: string;
   displayName: string;
+  avatarUrl?: string;
 }
 
 export interface HireProposal {
@@ -63,6 +64,7 @@ export interface HireSummary {
   learner: HireIdentity;
   tutor: HireIdentity;
   createdAt: string;
+  conversationId: string;
 }
 
 export interface HirePaymentDto {

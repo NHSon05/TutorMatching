@@ -88,7 +88,7 @@ export default function LandingView() {
       ===================================================================== */}
       <section id="logo-marquee" className="px-3 sm:px-6 py-3">
         <div className="max-w-[1776px] mx-auto rounded-[36px] bg-surface-card border border-border-default px-6 sm:px-10 lg:px-14 py-7 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-2xs">
-          <p className="text-base font-bold text-brand lg:max-w-xs text-center lg:text-left shrink-0">
+          <p className="text-base font-semibold text-brand lg:max-w-xs text-center lg:text-left shrink-0">
             Kết nối với sinh viên tại các trường đại học lớn.
           </p>
 
@@ -102,7 +102,7 @@ export default function LandingView() {
               {PARTNER_SCHOOLS.slice(0, 6).map((school) => (
                 <div
                   key={school}
-                  className="inline-flex items-center gap-2 rounded-full bg-surface-subtle border border-border-default px-4 py-2 text-xs sm:text-base font-bold text-brand whitespace-nowrap"
+                  className="inline-flex items-center gap-2 rounded-full bg-surface-subtle border border-border-default px-4 py-2 text-sm sm:text-base font-semibold text-brand whitespace-nowrap"
                 >
                   <span>{school}</span>
                 </div>
@@ -139,7 +139,7 @@ export default function LandingView() {
         className="max-w-[1776px] mx-auto px-4 sm:px-8 py-20 lg:py-28"
       >
         <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl sm:text-5xl lg:text-6xl lg:leading-15 font-bold tracking-tight text-brand-900">
+          <h2 className="text-3xl sm:text-5xl lg:text-6xl lg:leading-15 font-semibold tracking-tight text-brand-900">
             Nền tảng kết nối Gia sư, Học phí và Trợ lý AI đáng tin cậy.
           </h2>
         </div>
@@ -170,14 +170,14 @@ export default function LandingView() {
                   <div className="absolute bottom-4 left-4 right-4 rounded-2xl bg-white/88 backdrop-blur-xl border border-white/60 p-4 shadow-lg">
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        <p className="text-base font-bold text-brand-950 leading-tight">
+                        <p className="text-base font-semibold text-brand-950 leading-tight">
                           {item.badgeTitle}
                         </p>
                         <p className="text-sm text-content-secondary mt-0.5">
                           {item.badgeSubtitle}
                         </p>
                       </div>
-                      <span className="rounded-full bg-brand-50 text-brand px-2.5 py-1 text-sm font-bold shrink-0">
+                      <span className="rounded-full bg-brand-50 text-brand px-2.5 py-1 text-sm font-semibold shrink-0">
                         {item.badgeMetric}
                       </span>
                     </div>
@@ -186,7 +186,7 @@ export default function LandingView() {
 
                 {/* Editorial Card Copy */}
                 <div className="space-y-3">
-                  <h3 className="text-2xl leading-7 font-bold text-brand-950">
+                  <h3 className="text-2xl leading-7 font-semibold text-brand-950">
                     {item.title}
                   </h3>
                   <p className="text-base leading-6 text-content-secondary">
@@ -218,7 +218,7 @@ export default function LandingView() {
         <div className="max-w-[1776px] mx-auto rounded-[36px] bg-linear text-white px-6 sm:px-12 lg:px-20 py-20 lg:py-28 shadow-xl">
           {/* Part A: Centered H2 + Interactive Persona Pill Tabs */}
           <div className="max-w-3xl mx-auto text-center space-y-8">
-            <h2 className="text-3xl sm:text-5xl lg:text-[56px] lg:leading-15 font-bold tracking-tight text-white">
+            <h2 className="text-3xl sm:text-5xl lg:text-[56px] lg:leading-15 font-semibold tracking-tight text-white">
               Đặt công nghệ AI phục vụ việc dạy và học của bạn.
             </h2>
 
@@ -270,7 +270,7 @@ export default function LandingView() {
 
             {/* Right: Editorial Persona Copy */}
             <div className="lg:col-span-5 space-y-6 text-left">
-              <h3 className="text-4xl sm:leading-9 font-bold text-white">
+              <h3 className="text-4xl sm:leading-9 font-semibold text-white">
                 {activePersona.title}
               </h3>
               <ul className="space-y-3 pt-1">
@@ -288,7 +288,7 @@ export default function LandingView() {
               <div className="pt-2">
                 <Link
                   href={activePersona.ctaHref}
-                  className="inline-flex items-center gap-2 rounded-full bg-white/12 hover:bg-white/20 border border-white/20 text-white font-bold text-sm px-6 py-3.5 transition-colors"
+                  className="inline-flex items-center gap-2 rounded-full bg-white/12 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm px-6 py-3.5 transition-colors"
                 >
                   <span>{activePersona.ctaLabel}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -305,8 +305,8 @@ export default function LandingView() {
             {/* Left: Stacked White Floating Task Cards over Dark Glass Tablet */}
             <div className="lg:col-span-6">
               <div className="rounded-3xl bg-linear p-6 sm:p-8 space-y-4 shadow-2xl">
-                <div className="flex items-center justify-between text-xs text-white/70 pb-2">
-                  <span className="font-bold uppercase tracking-wider text-blue-200">
+                <div className="flex items-center justify-between text-sm text-white/70 pb-2">
+                  <span className="font-semibold uppercase tracking-wider text-blue-200">
                     Không gian Điều phối Học tập AI
                   </span>
                   <span>Minh họa</span>
@@ -315,15 +315,14 @@ export default function LandingView() {
                 {/* White Floating Card 1 */}
                 <div className="rounded-2xl bg-surface-card text-brand-950 p-4 sm:p-5 shadow-lg flex items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <span className="inline-block rounded-full bg-brand-50 text-brand px-2.5 py-0.5 text-xs font-bold">
+                    <span className="inline-block rounded-full bg-brand-50 text-brand px-2.5 py-0.5 text-sm font-semibold">
                       Ghép lớp thông minh
                     </span>
-                    <p className="text-sm sm:text-base font-bold">
+                    <p className="text-sm sm:text-base font-semibold">
                       Đã tìm thấy 3 Gia sư Toán Lớp 9 tại Quận Cầu Giấy
                     </p>
-                    <p className="text-xs text-content-secondary">
-                      Trùng lịch rảnh Tối Thứ 3 &amp; Thứ 6 · Học phí
-                      250k/buổi
+                    <p className="text-sm text-content-secondary">
+                      Trùng lịch rảnh Tối Thứ 3 &amp; Thứ 6 · Học phí 250k/buổi
                     </p>
                   </div>
                   <span className="w-10 h-10 rounded-full bg-linear text-white flex items-center justify-center shrink-0"></span>
@@ -332,13 +331,13 @@ export default function LandingView() {
                 {/* White Floating Card 2 */}
                 <div className="rounded-2xl bg-surface-card/95 text-brand-950 p-4 sm:p-5 shadow-md flex items-center justify-between gap-4 sm:ml-6">
                   <div className="space-y-1">
-                    <span className="inline-block rounded-full bg-emerald-50 text-emerald-700 px-2.5 py-0.5 text-xs font-bold">
+                    <span className="inline-block rounded-full bg-emerald-50 text-emerald-700 px-2.5 py-0.5 text-sm font-semibold">
                       Lộ trình cá nhân hóa
                     </span>
-                    <p className="text-sm sm:text-base font-bold">
+                    <p className="text-sm sm:text-base font-semibold">
                       Tạo giáo án 12 tuần ôn thi vào lớp 10 Chuyên
                     </p>
-                    <p className="text-xs text-content-secondary">
+                    <p className="text-sm text-content-secondary">
                       Tự động phân bổ 24 chuyên đề Đại số &amp; Hình học phẳng
                     </p>
                   </div>
@@ -351,7 +350,7 @@ export default function LandingView() {
 
             {/* Right: Workday 44px Two-Tone Statement + Pill Button with Circle Badge */}
             <div className="lg:col-span-6 space-y-8 text-left">
-              <p className="text-2xl sm:text-4xl lg:text-[44px] lg:leading-12 font-bold tracking-tight">
+              <p className="text-2xl sm:text-4xl lg:text-[44px] lg:leading-12 font-semibold tracking-tight">
                 <span className="text-white">Gặp gỡ Edora AI. </span>
                 <span className="text-white/65">
                   Trợ lý giáo dục thông minh giúp phân tích nhu cầu tự nhiên, tự
@@ -385,7 +384,7 @@ export default function LandingView() {
         "
       >
         <div className="max-w-3xl mx-auto text-center mb-14 lg:mb-20">
-          <h2 className="text-3xl sm:text-5xl lg:text-[56px] lg:leading-15 font-bold tracking-tight text-brand-950">
+          <h2 className="text-3xl sm:text-5xl lg:text-[56px] lg:leading-15 font-semibold tracking-tight text-brand-950">
             Một nền tảng. Muôn vàn cơ hội bứt phá.
           </h2>
         </div>
@@ -401,7 +400,7 @@ export default function LandingView() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               {/* 4-Step Standardized Journey */}
               <div className="lg:col-span-12 space-y-6">
-                <h3 className="text-2xl sm:text-4xl sm:leading-9 font-bold text-brand">
+                <h3 className="text-2xl sm:text-4xl sm:leading-9 font-semibold text-brand">
                   Từ lúc gửi yêu cầu đến buổi học đầu tiên.
                 </h3>
 
@@ -429,14 +428,14 @@ export default function LandingView() {
                     },
                   ].map((s) => (
                     <div key={s.step} className="flex items-start gap-3.5">
-                      <span className="w-8 h-8 rounded-full bg-linear text-white text-sm font-bold flex items-center justify-center shrink-0 mt-0.5">
+                      <span className="w-8 h-8 rounded-full bg-linear text-white text-sm font-semibold flex items-center justify-center shrink-0 mt-0.5">
                         {s.step}
                       </span>
                       <div>
-                        <p className="text-base font-bold text-brand">
+                        <p className="text-base font-semibold text-brand">
                           {s.title}
                         </p>
-                        <p className="text-xs sm:text-sm text-content-secondary mt-0.5">
+                        <p className="text-sm text-content-secondary mt-0.5">
                           {s.desc}
                         </p>
                       </div>
@@ -462,14 +461,14 @@ export default function LandingView() {
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <BookOpen className="w-5 h-5 text-brand" />
-                        <span className="rounded-full bg-brand-50 text-brand px-2.5 py-0.5 text-xs font-bold">
+                        <span className="rounded-full bg-brand-50 text-brand px-2.5 py-0.5 text-sm font-semibold">
                           {prog.tutors}
                         </span>
                       </div>
-                      <h4 className="text-base font-bold text-brand-950">
+                      <h4 className="text-base font-semibold text-brand-950">
                         {prog.level}
                       </h4>
-                      <p className="text-xs text-content-secondary leading-relaxed">
+                      <p className="text-sm text-content-secondary leading-relaxed">
                         {prog.focus}
                       </p>
                     </div>
@@ -478,7 +477,7 @@ export default function LandingView() {
                       {prog.subjects.map((subj) => (
                         <span
                           key={subj}
-                          className="rounded-full bg-surface-card border border-border-default px-2.5 py-1 text-xs font-semibold text-brand-950"
+                          className="rounded-full bg-surface-card border border-border-default px-2.5 py-1 text-sm font-semibold text-brand-950"
                         >
                           {subj}
                         </span>
@@ -490,11 +489,11 @@ export default function LandingView() {
 
               {/* Right (5 cols): Editorial Copy */}
               <div className="lg:col-span-5 space-y-6">
-                <span className="inline-block rounded-full bg-brand-50 text-brand px-3.5 py-1 text-xs font-bold uppercase tracking-wider">
+                <span className="inline-block rounded-full bg-brand-50 text-brand px-3.5 py-1 text-sm font-semibold uppercase tracking-wider">
                   CHƯƠNG TRÌNH ĐÀO TẠO TOÀN DIỆN
                 </span>
 
-                <h3 className="text-2xl sm:text-[32px] sm:leading-9 font-bold text-brand-950">
+                <h3 className="text-2xl sm:text-[32px] sm:leading-9 font-semibold text-brand-950">
                   Giải pháp học tập chuyên sâu cho mọi cấp học và kỳ thi.
                 </h3>
 
@@ -507,7 +506,7 @@ export default function LandingView() {
                 <div>
                   <Link
                     href="/tutors"
-                    className="inline-flex items-center gap-2 rounded-full bg-gray-900/8 hover:bg-gray-900/14 text-brand-950 font-bold text-sm px-6 py-3 transition-colors"
+                    className="inline-flex items-center gap-2 rounded-full bg-gray-900/8 hover:bg-gray-900/14 text-brand-950 font-semibold text-sm px-6 py-3 transition-colors"
                   >
                     <span>Khám phá tất cả môn học</span>
                     <ArrowRight className="w-4 h-4" />
@@ -525,7 +524,7 @@ export default function LandingView() {
               {/* Left (7 cols): Interactive Learning Mode Selector */}
               <div className="lg:col-span-7 rounded-3xl bg-brand-950 text-white p-6 sm:p-8 space-y-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-200">
+                  <div className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-blue-200">
                     <Video className="w-4 h-4 text-amber-300" />
                     <span>Mô hình học tập linh hoạt</span>
                   </div>
@@ -539,7 +538,7 @@ export default function LandingView() {
                         key={m.id}
                         type="button"
                         onClick={() => setSelectedLearningMode(m.id)}
-                        className={`px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                        className={`px-3 py-1 rounded-full text-sm font-semibold transition-colors cursor-pointer ${
                           selectedLearningMode === m.id
                             ? "bg-white text-brand-950"
                             : "text-white/75 hover:text-white"
@@ -553,7 +552,7 @@ export default function LandingView() {
 
                 <div className="rounded-2xl bg-white/10 border border-white/15 p-5 space-y-4">
                   <div className="flex items-center justify-between">
-                    <h4 className="text-lg font-bold text-white">
+                    <h4 className="text-lg font-semibold text-white">
                       {selectedLearningMode === "home" &&
                         "Gia sư dạy kèm trực tiếp tại nhà riêng"}
                       {selectedLearningMode === "online" &&
@@ -561,7 +560,7 @@ export default function LandingView() {
                       {selectedLearningMode === "hybrid" &&
                         "Linh hoạt kết hợp học tại nhà và trực tuyến"}
                     </h4>
-                    <span className="rounded-full bg-emerald-400/20 text-emerald-200 px-3 py-1 text-xs font-bold">
+                    <span className="rounded-full bg-emerald-400/20 text-emerald-200 px-3 py-1 text-sm font-semibold">
                       Học thử miễn phí
                     </span>
                   </div>
@@ -574,16 +573,15 @@ export default function LandingView() {
                       "Học trực tiếp vào cuối tuần và bổ trợ giải đáp bài tập trực tuyến trong tuần trước các kỳ thi quan trọng."}
                   </p>
                 </div>
-
               </div>
 
               {/* Right (5 cols): Editorial Copy */}
               <div className="lg:col-span-5 space-y-6">
-                <span className="inline-block rounded-full bg-brand-50 text-brand px-3.5 py-1 text-xs font-bold uppercase tracking-wider">
+                <span className="inline-block rounded-full bg-brand-50 text-brand px-3.5 py-1 text-sm font-semibold uppercase tracking-wider">
                   TỐI ƯU CHO MỌI GIA ĐÌNH
                 </span>
 
-                <h3 className="text-2xl sm:text-[32px] sm:leading-9 font-bold text-brand-950">
+                <h3 className="text-2xl sm:text-[32px] sm:leading-9 font-semibold text-brand-950">
                   Gói học kèm 1-1 thiết kế riêng cho từng mục tiêu &amp; ngân
                   sách.
                 </h3>
@@ -598,7 +596,7 @@ export default function LandingView() {
                   <Link
                     href="/register"
                     transitionTypes={AUTH_OPEN_TYPES}
-                    className="inline-flex items-center gap-2 rounded-full bg-gray-900/8 hover:bg-gray-900/14 text-brand-950 font-bold text-sm px-6 py-3 transition-colors"
+                    className="inline-flex items-center gap-2 rounded-full bg-gray-900/8 hover:bg-gray-900/14 text-brand-950 font-semibold text-sm px-6 py-3 transition-colors"
                   >
                     <span>Tạo tài khoản Học viên</span>
                     <ArrowRight className="w-4 h-4" />
@@ -627,7 +625,7 @@ export default function LandingView() {
           <div aria-hidden="true" className="absolute inset-0 bg-brand/40" />
 
           <div className="relative z-10 max-w-4xl mx-auto space-y-8">
-            <h2 className="text-3xl sm:text-5xl lg:text-[68px] lg:leading-18 font-bold tracking-tight text-white">
+            <h2 className="text-3xl sm:text-5xl lg:text-[68px] lg:leading-18 font-semibold tracking-tight text-white">
               Khám phá điều Edora có thể mang lại cho bạn.
             </h2>
 
@@ -641,7 +639,7 @@ export default function LandingView() {
               <Link
                 href="/register"
                 transitionTypes={AUTH_OPEN_TYPES}
-                className="inline-flex items-center gap-3 rounded-full bg-white text-brand-950 hover:bg-gray-100 pl-6 pr-2 py-2 text-sm font-bold shadow-lg transition-all"
+                className="inline-flex items-center gap-3 rounded-full bg-white text-brand-950 hover:bg-gray-100 pl-6 pr-2 py-2 text-sm font-semibold shadow-lg transition-all"
               >
                 <span>Đăng ký ngay</span>
                 <span className="w-9 h-9 rounded-full bg-brand text-white flex items-center justify-center">

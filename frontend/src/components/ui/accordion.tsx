@@ -67,7 +67,7 @@ export function Accordion({
             </button>
 
             {isOpen && (
-              <div className="pb-4 text-xs text-gray-600 dark:text-gray-400 leading-relaxed animate-in fade-in-50 duration-150">
+              <div className="pb-4 text-sm text-gray-600 dark:text-gray-400 leading-relaxed animate-in fade-in-50 duration-150">
                 {item.children}
               </div>
             )}

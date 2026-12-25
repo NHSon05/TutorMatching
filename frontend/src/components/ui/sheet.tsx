@@ -96,7 +96,7 @@ export function Sheet({
               </h3>
             )}
             {description && (
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
                 {description}
               </p>
             )}

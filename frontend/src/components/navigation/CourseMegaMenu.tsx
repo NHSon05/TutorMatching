@@ -426,7 +426,7 @@ export function CourseMenuMobile({ onNavigate }: { onNavigate: () => void }) {
       <div className="mt-1 space-y-3 pl-3">
         {columns.map((column) => (
           <div key={column.title}>
-            <p className="px-3 text-xs font-bold uppercase tracking-wide text-content-secondary">
+            <p className="px-3 text-sm font-bold uppercase tracking-wide text-content-secondary">
               {column.title}
             </p>
             <ul className="mt-1">

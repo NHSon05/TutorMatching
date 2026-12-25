@@ -66,7 +66,7 @@ export function Timeline({ items, className = "" }: TimelineProps) {
 
             {/* Node Indicator */}
             <div
-              className={`relative flex items-center justify-center w-7 h-7 rounded-full shrink-0 z-10 text-xs font-bold transition-all ${cfg.dot}`}
+              className={`relative flex items-center justify-center w-7 h-7 rounded-full shrink-0 z-10 text-sm font-bold transition-all ${cfg.dot}`}
             >
               {item.icon ? (
                 item.icon
@@ -89,14 +89,14 @@ export function Timeline({ items, className = "" }: TimelineProps) {
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
                 <h4 className={`text-sm ${cfg.title}`}>{item.title}</h4>
                 {item.time && (
-                  <time className="text-xs text-gray-400 dark:text-gray-500 font-normal">
+                  <time className="text-sm text-gray-400 dark:text-gray-500 font-normal">
                     {item.time}
                   </time>
                 )}
               </div>
 
               {item.description && (
-                <div className="mt-1 text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
+                <div className="mt-1 text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
                   {item.description}
                 </div>
               )}

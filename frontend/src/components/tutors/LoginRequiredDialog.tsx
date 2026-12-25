@@ -10,6 +10,7 @@ import { useAuthStore } from "@/stores/use-auth-store";
 export interface LoginRequiredDialogProps {
   isOpen: boolean;
   onClose: () => void;
+  purpose?: "save";
 }
 
 export function useIsViewerAuthenticated(): boolean {
@@ -38,6 +39,7 @@ export function useIsViewerAuthenticated(): boolean {
 export function LoginRequiredDialog({
   isOpen,
   onClose,
+  purpose,
 }: LoginRequiredDialogProps) {
   if (!isOpen) return null;
 
@@ -60,11 +62,14 @@ export function LoginRequiredDialog({
     >
       <div role="alert" className="space-y-2 text-content-primary">
         <p className="font-medium">
-          Bạn cần đăng nhập để thực hiện thuê gia sư.
+          {purpose === "save"
+            ? "Bạn cần đăng nhập để lưu gia sư."
+            : "Bạn cần đăng nhập để thực hiện thuê gia sư."}
         </p>
         <p className="text-sm text-content-secondary">
-          Vui lòng đăng nhập tài khoản học viên hoặc đăng ký tài khoản mới để
-          tiếp tục gửi yêu cầu học tập.
+          {purpose === "save"
+            ? "Vui lòng đăng nhập bằng tài khoản học viên."
+            : "Vui lòng đăng nhập tài khoản học viên hoặc đăng ký tài khoản mới để tiếp tục gửi yêu cầu học tập."}
         </p>
       </div>
     </Dialog>

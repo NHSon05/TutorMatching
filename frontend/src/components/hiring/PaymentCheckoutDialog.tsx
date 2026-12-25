@@ -45,7 +45,7 @@ export function PaymentCheckoutDialog({
         {errorMessage && (
           <div
             role="alert"
-            className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs font-medium"
+            className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-sm font-medium"
           >
             {errorMessage}
           </div>
@@ -100,7 +100,7 @@ export function PaymentCheckoutDialog({
             <span className="text-content-secondary">Nội dung chuyển khoản:</span>
             <code
               data-testid="payment-transfer-ref"
-              className="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-mono font-bold text-xs"
+              className="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-mono font-bold text-sm"
             >
               {payment.transferReference}
             </code>

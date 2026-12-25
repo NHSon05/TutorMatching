@@ -24,7 +24,8 @@ export function Step5Description({
         </h2>
         <p className="text-sm text-gray-500 mt-1">
           Một bài giới thiệu chỉn chu và tâm huyết là chìa khóa để phụ huynh lựa
-          chọn bạn thay vì hàng trăm gia sư khác.
+          chọn bạn thay vì hàng trăm gia sư khác. Bước này không bắt buộc, bạn
+          có thể bổ sung sau.
         </p>
       </div>
 
@@ -33,7 +34,7 @@ export function Step5Description({
           <TextField
             label="Số năm kinh nghiệm gia sư / giảng dạy"
             type="number"
-            required
+            min={0}
             placeholder="Ví dụ: 2"
             value={data.experienceYears ?? ""}
             onChange={(e) =>
@@ -50,13 +51,10 @@ export function Step5Description({
         <div>
           <TextArea
             label="Giới thiệu bản thân (Bio)"
-            required
             rows={4}
             placeholder="Hãy viết vài câu giới thiệu về tính cách, đam mê giảng dạy, thái độ trách nhiệm và tinh thần nhiệt huyết của bạn đối với học sinh..."
             value={data.bio}
             onChange={(e) => onChange({ bio: e.target.value })}
-            error={errors.bio}
-            helperText="Tối thiểu 20 ký tự."
           />
         </div>
 

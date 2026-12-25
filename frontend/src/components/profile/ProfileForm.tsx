@@ -48,7 +48,8 @@ export function ProfileForm({ account }: { account: AccountResponse }) {
       fullName: values.fullName.trim(),
       phoneNumber: values.phoneNumber?.trim() || null,
       dateOfBirth: values.dateOfBirth || null,
-      avatarUrl: values.avatarUrl?.trim() || null,
+      // Not editable here, but the API replaces every field: omitting it would erase the photo.
+      avatarUrl: account.avatarUrl ?? null,
     };
     const validation = validateProfile(request);
     setErrors(validation);
@@ -99,11 +100,10 @@ export function ProfileForm({ account }: { account: AccountResponse }) {
           <TextField label="Email" type="email" value={account.email} readOnly helperText="Email đăng nhập không thể thay đổi tại đây." />
           <TextField label="Số điện thoại" type="tel" autoComplete="tel" value={values.phoneNumber ?? ""} onChange={e => change("phoneNumber", e.target.value)} error={errors.phoneNumber} maxLength={32} placeholder="Thêm số điện thoại" />
           <TextField label="Ngày sinh" type="date" autoComplete="bday" value={values.dateOfBirth ?? ""} onChange={e => change("dateOfBirth", e.target.value)} error={errors.dateOfBirth} />
-          <TextField className="sm:col-span-2" label="URL ảnh đại diện" value={values.avatarUrl ?? ""} onChange={e => change("avatarUrl", e.target.value)} error={errors.avatarUrl} maxLength={2048} placeholder="https://…" helperText="Dùng liên kết ảnh HTTP(S) hoặc đường dẫn ảnh đã tải lên. Để trống để dùng chữ cái tên bạn." />
         </fieldset>
         {message && <p role={success ? "status" : "alert"} className={`rounded-xl p-3 text-sm ${success ? "bg-status-success/10 text-status-success" : "bg-status-error/10 text-status-error"}`}>{message}</p>}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-default pt-5">
-          <p className="text-xs text-content-secondary">{dirty ? "Bạn có thay đổi chưa lưu." : "Thông tin đang được đồng bộ với tài khoản."}</p>
+          <p className="text-sm text-content-secondary">{dirty ? "Bạn có thay đổi chưa lưu." : "Thông tin đang được đồng bộ với tài khoản."}</p>
           <div className="flex gap-2">
             <Button type="button" variant="secondary" disabled={!dirty || mutation.isPending} onClick={() => { setValues(saved); setErrors({}); setMessage(""); }}>Hủy thay đổi</Button>
             <Button type="submit" variant="brand" disabled={!dirty} isLoading={mutation.isPending}>{mutation.isPending ? "Đang lưu..." : "Lưu thay đổi"}</Button>

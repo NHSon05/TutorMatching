@@ -56,7 +56,6 @@ export const INITIAL_FORM_STATE: OnboardingFormState = {
   },
   description: {
     bio: "",
-    experienceYears: 1,
     teachingMethodology: "",
     achievementsAndResults: "",
   },
@@ -69,7 +68,7 @@ export const INITIAL_FORM_STATE: OnboardingFormState = {
 };
 
 export const STEPS = [
-  { id: 1, title: "Chuyên môn giảng dạy", shortTitle: "Chuyên môn", description: "Môn học, lớp & hình thức dạy" },
+  { id: 1, title: "Hồ sơ", shortTitle: "Hồ sơ", description: "Thông tin cá nhân, môn học & hình thức dạy" },
   { id: 2, title: "Ảnh đại diện", shortTitle: "Ảnh thẻ", description: "Tải lên ảnh chân dung rõ nét" },
   { id: 3, title: "Chứng chỉ / Bằng cấp", shortTitle: "Chứng chỉ", description: "Bằng ngoại ngữ & chuyên môn" },
   { id: 4, title: "Học vấn & Trường học", shortTitle: "Học vấn", description: "Trường đại học, chuyên ngành" },

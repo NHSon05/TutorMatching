@@ -39,7 +39,7 @@ export function Step1About({ data, onChange, errors }: Step1AboutProps) {
                 key={lang}
                 type="button"
                 onClick={() => onChange({ languages: toggleItem(data.languages, lang) })}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
+                className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
                   isSelected
                     ? "bg-brand-600 text-white shadow-xs"
                     : "bg-gray-100 text-gray-700 hover:bg-gray-200"
@@ -50,7 +50,7 @@ export function Step1About({ data, onChange, errors }: Step1AboutProps) {
             );
           })}
         </div>
-        {errors.languages && <p className="text-xs text-red-600 font-medium">{errors.languages}</p>}
+        {errors.languages && <p className="text-sm text-red-600 font-medium">{errors.languages}</p>}
       </div>
 
     </div>

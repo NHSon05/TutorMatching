@@ -68,8 +68,8 @@ test("a per-lesson class needs no payment up front and can be cancelled without 
   await expect(page.getByText("Đã lưu tài khoản nhận học phí.")).toBeVisible();
 
   await page.goto("/request");
-  await page.getByRole("link", { name: "Xem chi tiết →" }).first().click();
-  await page.getByRole("button", { name: "Chấp nhận yêu cầu" }).click();
+  await page.getByRole("link", { name: "Xem chi tiết" }).first().click();
+  await page.getByRole("button", { name: "Chấp nhận", exact: true }).click();
   await expect(
     page.getByRole("status", { name: "Trạng thái yêu cầu" })
   ).toHaveText("Đã chấp nhận");
@@ -89,7 +89,7 @@ test("a per-lesson class needs no payment up front and can be cancelled without 
   // 4. The learner owes nothing, cannot complete before a lesson took place, and may cancel
   await login("learner@example.test");
   await page.goto("/learner/requests");
-  await page.getByRole("link", { name: "Xem chi tiết →" }).first().click();
+  await page.getByRole("link", { name: "Xem chi tiết" }).first().click();
   await expect(lessons).toHaveCount(1);
   await expect(
     page.getByRole("button", { name: "Hoàn tất", exact: true })

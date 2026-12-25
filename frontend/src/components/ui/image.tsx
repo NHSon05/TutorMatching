@@ -67,7 +67,7 @@ export function Image({
             <circle cx="8.5" cy="8.5" r="1.5" />
             <polyline points="21 15 16 10 5 21" />
           </svg>
-          <span className="text-xs text-center">Không thể tải ảnh</span>
+          <span className="text-sm text-center">Không thể tải ảnh</span>
         </div>
       ) : (
         <img

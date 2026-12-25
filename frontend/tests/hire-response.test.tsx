@@ -70,8 +70,8 @@ describe("HireRequestDetail component", () => {
       />
     );
 
-    expect(screen.getByRole("button", { name: "Chấp nhận yêu cầu" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Từ chối yêu cầu..." })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Chấp nhận$/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Từ chối$/ })).toBeInTheDocument();
   });
 
   it("hides action buttons when allowedActions is empty", () => {
@@ -82,15 +82,15 @@ describe("HireRequestDetail component", () => {
     };
     render(<HireRequestDetail detail={closedDetail} />);
 
-    expect(screen.queryByRole("button", { name: "Chấp nhận yêu cầu" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Từ chối yêu cầu..." })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Chấp nhận$/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Từ chối$/ })).not.toBeInTheDocument();
   });
 
   it("calls onAccept when accept button is clicked", () => {
     const handleAccept = vi.fn();
     render(<HireRequestDetail detail={sampleDetail} onAccept={handleAccept} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Chấp nhận yêu cầu" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Chấp nhận$/ }));
     expect(handleAccept).toHaveBeenCalledTimes(1);
   });
 
@@ -104,7 +104,7 @@ describe("HireRequestDetail component", () => {
       />
     );
 
-    const acceptBtn = screen.getByRole("button", { name: "Chấp nhận yêu cầu" });
+    const acceptBtn = screen.getByRole("button", { name: /^Chấp nhận$/ });
     expect(acceptBtn).toBeDisabled();
   });
 
@@ -113,7 +113,7 @@ describe("HireRequestDetail component", () => {
     render(<HireRequestDetail detail={sampleDetail} onReject={handleReject} />);
 
     // Open reject form
-    fireEvent.click(screen.getByRole("button", { name: "Từ chối yêu cầu..." }));
+    fireEvent.click(screen.getByRole("button", { name: /^Từ chối$/ }));
 
     const confirmBtn = screen.getByRole("button", { name: "Xác nhận từ chối" });
     fireEvent.click(confirmBtn);
@@ -138,7 +138,7 @@ describe("HireRequestDetail component", () => {
     const handleReject = vi.fn();
     render(<HireRequestDetail detail={sampleDetail} onReject={handleReject} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Từ chối yêu cầu..." }));
+    fireEvent.click(screen.getByRole("button", { name: /^Từ chối$/ }));
     const textarea = screen.getByPlaceholderText(/Nhập lý do từ chối/);
     fireEvent.change(textarea, { target: { value: "  Thời gian này tôi bận dạy lớp khác  " } });
     fireEvent.click(screen.getByRole("button", { name: "Xác nhận từ chối" }));
@@ -174,7 +174,7 @@ describe("HireRequestDetail component", () => {
     expect(handleRefresh).toHaveBeenCalled();
 
     // Reason form should retain the draft
-    fireEvent.click(screen.getByRole("button", { name: "Từ chối yêu cầu..." }));
+    fireEvent.click(screen.getByRole("button", { name: /^Từ chối$/ }));
     const textarea = screen.getByPlaceholderText(/Nhập lý do từ chối/) as HTMLTextAreaElement;
     expect(textarea.value).toBe("Đang soạn lý do dở dang");
   });
@@ -190,8 +190,8 @@ describe("HireRequestDetail component", () => {
     render(<HireRequestDetail detail={historyDetail} />);
     fireEvent.click(screen.getByRole("button", { name: "Lịch sử yêu cầu" }));
 
-    expect(screen.getByText("#1")).toBeInTheDocument();
-    expect(screen.getByText("#2")).toBeInTheDocument();
+    expect(screen.getByText("1")).toBeInTheDocument();
+    expect(screen.getByText("2")).toBeInTheDocument();
     expect(screen.getByText(/Bận lịch/)).toBeInTheDocument();
   });
 });

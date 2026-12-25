@@ -81,20 +81,20 @@ test("learner creates request, tutor accepts, learner completes; learner creates
 
   await page.goto("/request");
   await expect(page.getByText("Yêu cầu thuê gia sư")).toBeVisible();
-  const detailLinks = page.getByRole("link", { name: "Xem chi tiết →" });
+  const detailLinks = page.getByRole("link", { name: "Xem chi tiết" });
   await expect(detailLinks).toHaveCount(2);
 
   // Accept Request #1
   await detailLinks.first().click();
   await expect(page).toHaveURL(/\/tutor\/requests\/[a-f0-9-]+/);
-  await page.getByRole("button", { name: "Chấp nhận yêu cầu" }).click();
+  await page.getByRole("button", { name: "Chấp nhận", exact: true }).click();
   await expect(page.getByRole("status", { name: "Trạng thái yêu cầu" })).toHaveText("Đã chấp nhận");
 
   // Accept Request #2
   await page.goto("/request");
-  await page.getByRole("link", { name: "Xem chi tiết →" }).nth(1).click();
+  await page.getByRole("link", { name: "Xem chi tiết" }).nth(1).click();
   await expect(page).toHaveURL(/\/tutor\/requests\/[a-f0-9-]+/);
-  await page.getByRole("button", { name: "Chấp nhận yêu cầu" }).click();
+  await page.getByRole("button", { name: "Chấp nhận", exact: true }).click();
   await expect(page.getByRole("status", { name: "Trạng thái yêu cầu" })).toHaveText("Đã chấp nhận");
 
   // 5. Learner logs in to Complete Request #1 and Cancel Request #2
@@ -108,7 +108,7 @@ test("learner creates request, tutor accepts, learner completes; learner creates
 
   await page.goto("/learner/requests");
   await expect(page.getByText("Yêu cầu thuê gia sư")).toBeVisible();
-  const learnerLinks = page.getByRole("link", { name: "Xem chi tiết →" });
+  const learnerLinks = page.getByRole("link", { name: "Xem chi tiết" });
   await expect(learnerLinks).toHaveCount(2);
 
   // Complete Request #1
@@ -128,7 +128,7 @@ test("learner creates request, tutor accepts, learner completes; learner creates
 
   // Cancel Request #2 with Reason
   await page.goto("/learner/requests");
-  await page.getByRole("link", { name: "Xem chi tiết →" }).nth(1).click();
+  await page.getByRole("link", { name: "Xem chi tiết" }).nth(1).click();
   await expect(page).toHaveURL(/\/learner\/requests\/[a-f0-9-]+/);
   await expect(page.getByRole("status", { name: "Trạng thái yêu cầu" })).toHaveText("Đã chấp nhận");
 

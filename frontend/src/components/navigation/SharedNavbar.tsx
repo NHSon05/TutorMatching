@@ -68,7 +68,7 @@ export default function SharedNavbar() {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-          <Link href="/" className="hidden sm:inline text-xs text-gray-500 hover:text-gray-800">
+          <Link href="/" className="hidden sm:inline text-sm text-gray-500 hover:text-gray-800">
             ← Về trang chủ
           </Link>
           <NotificationBell />

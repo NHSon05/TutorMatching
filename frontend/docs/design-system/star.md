@@ -47,7 +47,7 @@ export default function StarDemo() {
 
       {/* Hiển thị điểm gia sư chỉ đọc (Readonly) */}
       <div className="flex items-center gap-2">
-        <span className="text-xs text-gray-500">Uy tín gia sư:</span>
+        <span className="text-sm text-gray-500">Uy tín gia sư:</span>
         <Star
           value={4.9}
           readOnly

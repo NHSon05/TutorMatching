@@ -271,3 +271,32 @@ it("shows the cover header with qualification and a subjects chip", async () => 
   expect(screen.getByText("Cử nhân · ĐH Sư phạm")).toBeInTheDocument();
   expect(screen.getByText(/Toán · Vật lý\s*\+1/)).toBeInTheDocument();
 });
+
+it("shares the profile link with a short summary, and says so when copying fails", async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+  try {
+    view();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Chia sẻ hồ sơ" })
+    );
+    const dialog = within(screen.getByRole("dialog"));
+    const url = `${window.location.origin}/tutors/profile-1`;
+    expect(dialog.getByLabelText("Liên kết hồ sơ")).toHaveValue(url);
+    expect(dialog.getByText(/đ \/ buổi học/)).toBeInTheDocument();
+
+    fireEvent.click(dialog.getByRole("button", { name: "Sao chép liên kết" }));
+    expect(
+      await dialog.findByRole("button", { name: "Đã sao chép" })
+    ).toBeInTheDocument();
+    expect(writeText).toHaveBeenCalledWith(url);
+
+    writeText.mockRejectedValue(new Error("denied"));
+    fireEvent.click(dialog.getByRole("button", { name: "Đã sao chép" }));
+    expect(await dialog.findByRole("alert")).toHaveTextContent(
+      "Không sao chép được"
+    );
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

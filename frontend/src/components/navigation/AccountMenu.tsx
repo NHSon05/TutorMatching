@@ -96,7 +96,7 @@ export function AccountMenu({ name, avatarSrc, initials, subtitle, avatarTestId 
         >
           <div className="px-3 py-2 border-b border-border-default mb-1">
             <p className="truncate text-sm font-semibold text-content-primary">{name}</p>
-            {subtitle && <p className="truncate text-xs text-content-secondary">{subtitle}</p>}
+            {subtitle && <p className="truncate text-sm text-content-secondary">{subtitle}</p>}
           </div>
           <Link href="/profile" role="menuitem" onClick={() => setOpen(false)} className={itemClass}>
             <UserProfileIcon className="w-4 h-4 text-content-secondary" />
@@ -114,7 +114,7 @@ export function AccountMenu({ name, avatarSrc, initials, subtitle, avatarTestId 
             {isPending ? "Đang đăng xuất..." : "Đăng xuất"}
           </button>
           {error && (
-            <p role="alert" className="px-3 pt-2 text-xs text-status-error">
+            <p role="alert" className="px-3 pt-2 text-sm text-status-error">
               {error}
             </p>
           )}

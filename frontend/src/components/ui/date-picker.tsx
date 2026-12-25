@@ -184,7 +184,7 @@ export function DatePicker({
         <div className="absolute z-50 mt-1.5 p-3.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-xl w-72 animate-in fade-in-50 zoom-in-95 duration-100">
           {/* Header Tháng / Năm & Nút Chuyển */}
           <div className="flex items-center justify-between mb-3 px-1">
-            <span className="text-xs font-bold text-gray-900 dark:text-gray-100">
+            <span className="text-sm font-bold text-gray-900 dark:text-gray-100">
               Tháng {viewMonth.getMonth() + 1}, {viewMonth.getFullYear()}
             </span>
             <div className="flex items-center gap-1">
@@ -263,7 +263,7 @@ export function DatePicker({
                   type="button"
                   disabled={Boolean(isDateDisabled)}
                   onClick={() => handleSelectDay(day)}
-                  className={`h-8 w-8 mx-auto rounded-lg text-xs flex items-center justify-center transition-all duration-100 ${
+                  className={`h-8 w-8 mx-auto rounded-lg text-sm flex items-center justify-center transition-all duration-100 ${
                     isDateDisabled
                       ? "opacity-30 cursor-not-allowed"
                       : isSelected
@@ -282,12 +282,12 @@ export function DatePicker({
       )}
 
       {errorMessage && (
-        <p className="text-xs text-status-error font-medium mt-1">
+        <p className="text-sm text-status-error font-medium mt-1">
           {errorMessage}
         </p>
       )}
       {helperText && !errorMessage && (
-        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
           {helperText}
         </p>
       )}

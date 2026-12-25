@@ -12,19 +12,19 @@ export interface SearchFieldProps
 
 const sizeStyles = {
   small: {
-    container: "h-9 text-xs",
+    container: "h-9 text-sm",
     icon: "w-3.5 h-3.5",
-    kbd: "text-xs px-1 py-0.5",
+    kbd: "text-sm px-1 py-0.5",
   },
   medium: {
     container: "h-11 text-sm",
     icon: "w-4 h-4",
-    kbd: "text-xs px-1.5 py-0.5",
+    kbd: "text-sm px-1.5 py-0.5",
   },
   large: {
     container: "h-12 text-base",
     icon: "w-5 h-5",
-    kbd: "text-xs px-2 py-1",
+    kbd: "text-sm px-2 py-1",
   },
 };
 

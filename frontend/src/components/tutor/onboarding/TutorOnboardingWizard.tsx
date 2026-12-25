@@ -10,7 +10,9 @@ import { TutorDiscoveryFields } from "@/components/profile/TutorDiscoveryFields"
 import type { TutorDiscoveryData } from "@/lib/api/tutor-onboarding";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { TextField } from "@/components/ui/text-field";
 import { ApiError } from "@/lib/api/http";
+import { validateProfile } from "@/lib/api/profile";
 import { sessionKey } from "@/lib/query/client";
 import {
   getTutorOnboarding,
@@ -37,7 +39,7 @@ export function TutorOnboardingWizard() {
   const ownerId = useAuthStore((state) => state.user?.id);
   const [profileStatus, setProfileStatus] = useState("DRAFT");
   const version = useRef<string | undefined>(undefined);
-  // Account details as the server has them. Only a CV changes them here; the account page owns them.
+  // Account details as the server has them, so a draft only sends the ones changed here.
   const savedPersonal = useRef(INITIAL_FORM_STATE.about);
   const [isCvAutofillEnabled, setIsCvAutofillEnabled] = useState(false);
   const [discovery, setDiscovery] = useState<TutorDiscoveryData>({
@@ -113,7 +115,7 @@ export function TutorOnboardingWizard() {
           },
           description: {
             bio: res.description?.bio || "",
-            experienceYears: res.description?.experienceYears ?? 1,
+            experienceYears: res.description?.experienceYears ?? undefined,
             teachingMethodology: res.description?.teachingMethodology || "",
             achievementsAndResults:
               res.description?.achievementsAndResults || "",
@@ -153,7 +155,10 @@ export function TutorOnboardingWizard() {
       subjects: formState.about.subjects,
       languages: formState.about.languages,
       ...Object.fromEntries(
-        changedPersonal().map((field) => [field, formState.about[field]])
+        changedPersonal()
+          // The API rejects an empty date; a cleared one is caught by step 1 instead.
+          .filter((field) => field !== "dateOfBirth" || formState.about[field])
+          .map((field) => [field, formState.about[field]])
       ),
     },
     avatarUrl: formState.avatarUrl || undefined,
@@ -192,21 +197,45 @@ export function TutorOnboardingWizard() {
     }
   };
 
-  // Backend bắt buộc các thông tin này khi nộp; chúng được sửa ở trang Tài khoản.
-  const missingPersonal = [
-    formState.about.fullName.trim().length < 2 && "họ tên",
-    !formState.about.dateOfBirth && "ngày sinh",
-    !formState.about.phoneNumber.trim() && "số điện thoại",
-  ].filter(Boolean);
+  // Backend bắt buộc họ tên khi nộp; họ tên được sửa ở trang Tài khoản.
+  const isNameMissing = formState.about.fullName.trim().length < 2;
+
+  const changePersonal = (
+    field: "dateOfBirth" | "phoneNumber",
+    value: string
+  ) => {
+    setFormState((prev) => ({
+      ...prev,
+      about: { ...prev.about, [field]: value },
+    }));
+    setErrors((prev) =>
+      Object.fromEntries(Object.entries(prev).filter(([key]) => key !== field))
+    );
+  };
 
   // 2. Validate theo từng bước
   const validateStep = (step: number): boolean => {
     const newErrors: Record<string, string> = {};
 
     if (step === 1) {
-      if (missingPersonal.length > 0) {
-        newErrors.personal = `Tài khoản còn thiếu ${missingPersonal.join(", ")}.`;
+      const { fullName, dateOfBirth, phoneNumber } = formState.about;
+      if (isNameMissing) {
+        newErrors.personal = "Tài khoản còn thiếu họ tên.";
       }
+      const invalid = validateProfile({
+        fullName,
+        dateOfBirth,
+        phoneNumber,
+        avatarUrl: null,
+      });
+      const dateError = dateOfBirth
+        ? invalid.dateOfBirth
+        : "Vui lòng nhập ngày sinh.";
+      if (dateError) newErrors.dateOfBirth = dateError;
+      const phoneError = phoneNumber.trim()
+        ? invalid.phoneNumber
+        : "Vui lòng nhập số điện thoại.";
+      if (phoneError) newErrors.phoneNumber = phoneError;
       if ((discovery.subjects?.length ?? 0) === 0) {
         newErrors.subjects =
           "Vui lòng chọn ít nhất 1 môn học có sẵn trong danh mục.";
@@ -216,10 +245,6 @@ export function TutorOnboardingWizard() {
       }
       if (discovery.subjects?.some((s) => s.levelCodes.length === 0)) {
         newErrors.teachingLevels = "Vui lòng chọn ít nhất 1 cấp học nhận dạy.";
-      }
-    } else if (step === 2) {
-      if (!formState.avatarUrl) {
-        newErrors.avatarUrl = "Vui lòng tải lên ảnh đại diện của bạn.";
       }
     } else if (step === 3) {
       if (
@@ -239,19 +264,13 @@ export function TutorOnboardingWizard() {
         newErrors.schoolName = "Vui lòng nhập tên trường đại học / cao đẳng.";
       }
     } else if (step === 5) {
+      const { experienceYears } = formState.description;
       if (
-        !formState.description.bio.trim() ||
-        formState.description.bio.trim().length < 20
-      ) {
-        newErrors.bio =
-          "Vui lòng nhập phần giới thiệu bản thân (tối thiểu 20 ký tự).";
-      }
-      if (
-        formState.description.experienceYears === undefined ||
-        formState.description.experienceYears < 0
+        experienceYears !== undefined &&
+        (!Number.isInteger(experienceYears) || experienceYears < 0)
       ) {
         newErrors.experienceYears =
-          "Vui lòng nhập số năm kinh nghiệm hợp lệ (≥ 0).";
+          "Số năm kinh nghiệm phải là số nguyên từ 0 trở lên.";
       }
     } else if (step === 6) {
       const hasRate =
@@ -276,14 +295,6 @@ export function TutorOnboardingWizard() {
         }
       }
       setErrors((prev) => ({ ...prev, ...fieldErrors }));
-      if (fieldErrors.phoneNumber) {
-        // This form has no phone field, so a refused CV number would block every later save.
-        const { phoneNumber } = savedPersonal.current;
-        setFormState((prev) => ({
-          ...prev,
-          about: { ...prev.about, phoneNumber },
-        }));
-      }
       if (
         fieldErrors.phoneNumber ||
         fieldErrors.fullName ||
@@ -420,7 +431,7 @@ export function TutorOnboardingWizard() {
             <TutorReviewHistory accountId={ownerId} />
           </div>
         )}
-        <div className="p-4 bg-amber-50/70 rounded-xl border border-amber-200/80 text-left text-xs text-amber-900 mb-8 space-y-1.5">
+        <div className="p-4 bg-amber-50/70 rounded-xl border border-amber-200/80 text-left text-sm text-amber-900 mb-8 space-y-1.5">
           <p className="font-semibold">💡 Trong thời gian chờ duyệt:</p>
           <p>
             • Bạn có thể xem lại thông tin. Hồ sơ chờ duyệt chưa thể chỉnh sửa.
@@ -448,6 +459,18 @@ export function TutorOnboardingWizard() {
     );
   }
 
+  const { experienceYears, ...descriptionTexts } = formState.description;
+  const isSkippingStep =
+    (currentStep === 2 && !formState.avatarUrl) ||
+    (currentStep === 5 &&
+      experienceYears === undefined &&
+      Object.values(descriptionTexts).every((text) => !text.trim()));
+
+  // Ngày sinh và số điện thoại đã báo lỗi ngay dưới ô nhập.
+  const otherErrors = Object.entries(errors)
+    .filter(([key]) => key !== "dateOfBirth" && key !== "phoneNumber")
+    .map(([, message]) => message);
+
   return (
     <div className="max-w-4xl mx-auto space-y-8 pb-12">
       {/* {ownerId && <TutorReviewHistory accountId={ownerId} />} */}
@@ -473,7 +496,7 @@ export function TutorOnboardingWizard() {
               {isSavingDraft ? "Đang lưu..." : "Lưu nháp"}
             </Button>
             {saveMessage && (
-              <span className="text-xs text-green-700 font-semibold animate-fade-in">
+              <span className="text-sm text-green-700 font-semibold animate-fade-in">
                 {saveMessage}
               </span>
             )}
@@ -506,7 +529,7 @@ export function TutorOnboardingWizard() {
                   }`}
                 />
                 <span
-                  className={`text-xs font-semibold text-center truncate max-w-full hidden sm:block ${
+                  className={`text-sm font-semibold text-center truncate max-w-full hidden sm:block ${
                     isCurrent
                       ? "text-brand-700"
                       : isPassed
@@ -541,22 +564,50 @@ export function TutorOnboardingWizard() {
         {currentStep === 1 && (
           <>
             <div className="mb-6">
-              <h2 className="text-lg font-semibold text-gray-900">
-                1. Chuyên môn giảng dạy
-              </h2>
+              <h2 className="text-lg font-semibold text-gray-900">1. Hồ sơ</h2>
               <p className="text-sm text-gray-500 mt-1">
-                Chọn môn, lớp và hình thức dạy để học viên dễ tìm thấy bạn.
+                Điền thông tin cá nhân, rồi chọn môn, lớp và hình thức dạy.
               </p>
             </div>
-            {missingPersonal.length > 0 && (
+            {isNameMissing && (
               <p className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-                Tài khoản còn thiếu {missingPersonal.join(", ")}.{" "}
+                Tài khoản còn thiếu họ tên.{" "}
                 <Link href="/profile" className="font-semibold underline">
                   Bổ sung ở trang Tài khoản
                 </Link>{" "}
                 trước khi tiếp tục.
               </p>
             )}
+            <div className="mb-5 grid gap-5 sm:grid-cols-2">
+              <TextField
+                label={
+                  <>
+                    Ngày sinh <span className="text-red-500">*</span>
+                  </>
+                }
+                type="date"
+                autoComplete="bday"
+                required
+                value={formState.about.dateOfBirth}
+                onChange={(e) => changePersonal("dateOfBirth", e.target.value)}
+                error={errors.dateOfBirth}
+              />
+              <TextField
+                label={
+                  <>
+                    Số điện thoại <span className="text-red-500">*</span>
+                  </>
+                }
+                type="tel"
+                autoComplete="tel"
+                required
+                maxLength={32}
+                placeholder="Nhập số điện thoại"
+                value={formState.about.phoneNumber}
+                onChange={(e) => changePersonal("phoneNumber", e.target.value)}
+                error={errors.phoneNumber}
+              />
+            </div>
             <TutorDiscoveryFields
               value={discovery}
               subjectNames={formState.about.subjects}
@@ -568,8 +619,8 @@ export function TutorOnboardingWizard() {
                 }));
               }}
             />
-            {Object.values(errors).length > 0 && (
-              <p role="alert">{Object.values(errors).join(" ")}</p>
+            {otherErrors.length > 0 && (
+              <p role="alert">{otherErrors.join(" ")}</p>
             )}
             <Step1About
               data={formState.about}
@@ -593,7 +644,7 @@ export function TutorOnboardingWizard() {
               version.current = latest.version;
               setFormState((prev) => ({ ...prev, avatarUrl: url }));
             }}
-            error={errors.avatarUrl}
+            name={formState.about.fullName}
           />
         )}
 
@@ -679,7 +730,7 @@ export function TutorOnboardingWizard() {
                 disabled={isSavingDraft || isSubmitting || isAvatarUploading}
                 onClick={handleNext}
               >
-                Tiếp theo
+                {isSkippingStep ? "Bỏ qua" : "Tiếp theo"}
               </Button>
             ) : (
               <Button

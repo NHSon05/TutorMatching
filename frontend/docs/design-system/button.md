@@ -185,7 +185,7 @@ export default function ButtonStatesExample() {
 
 | Size                      | Chiều cao       | Padding ngang | Kích thước chữ | Icon gợi ý         |
 | :------------------------ | :-------------- | :------------ | :------------- | :----------------- |
-| **`small`**               | `36px` (`h-9`)  | `px-3.5`      | `text-xs`      | `16px` (`w-4 h-4`) |
+| **`small`**               | `36px` (`h-9`)  | `px-3.5`      | `text-sm`      | `16px` (`w-4 h-4`) |
 | **`medium`** _(Mặc định)_ | `44px` (`h-11`) | `px-4`        | `text-sm`      | `20px` (`w-5 h-5`) |
 | **`large`**               | `48px` (`h-12`) | `px-5`        | `text-base`    | `20px` (`w-5 h-5`) |
 

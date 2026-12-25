@@ -484,7 +484,7 @@ export function NavGroup({
         className={`w-full ${heightClass} px-2 rounded-md flex items-center justify-between cursor-pointer select-none text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 transition-colors`}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <span className="text-xs font-semibold uppercase tracking-wider truncate">
+          <span className="text-sm font-semibold uppercase tracking-wider truncate">
             {label}
           </span>
           {badge && (

@@ -1,7 +1,7 @@
 "use client";
-import Link from "next/link";
 import { useState } from "react";
 import { HireTutorDialog } from "./HireTutorDialog";
+import { ShareTutorDialog } from "./ShareTutorDialog";
 import {
   LoginRequiredDialog,
   useIsViewerAuthenticated,
@@ -14,6 +14,7 @@ import {
 } from "@/lib/api/tutors";
 import { ApiError } from "@/lib/api/http";
 import { Card } from "@/components/ui/card";
+import { BackButton } from "@/components/BackButton";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -47,26 +48,13 @@ export default function TutorDetailClient({
   const canSave =
     isAuthenticated && (!viewer?.role || viewer.role === "LEARNER");
   const saved = useSavedTutor(profileId, viewer?.id, canSave && !!viewer?.id);
-  const [shareNote, setShareNote] = useState<string>();
+  const [shareOpen, setShareOpen] = useState(false);
   const handleSaveClick = () => {
     if (!isAuthenticated) {
       setLoginAlertOpen(true);
       return;
     }
     saved.toggle.mutate(!saved.isSaved);
-  };
-  const handleShare = async () => {
-    const url = window.location.href;
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: document.title, url });
-        return;
-      }
-      await navigator.clipboard.writeText(url);
-      setShareNote("Đã sao chép liên kết hồ sơ.");
-    } catch {
-      setShareNote(undefined);
-    }
   };
   const handleHireClick = () => {
     if (!isAuthenticated) {
@@ -92,11 +80,7 @@ export default function TutorDetailClient({
     staleTime: 0,
     retry: false,
   });
-  const back = (
-    <Button asChild variant="secondary">
-      <Link href="/tutors">Quay lại</Link>
-    </Button>
-  );
+  const back = <BackButton href="/tutors" />;
   const renderContent = () => {
     if (query.isPending)
       return (
@@ -199,17 +183,12 @@ export default function TutorDetailClient({
             className="w-full"
             aria-label="Chia sẻ hồ sơ"
             icon={<ShareIcon className="h-5 w-5" />}
-            onClick={() => void handleShare()}
+            onClick={() => setShareOpen(true)}
           />
         </div>
         {saved.toggle.isError && (
           <p role="alert" className="text-sm text-status-error">
             Không lưu được gia sư. Vui lòng thử lại.
-          </p>
-        )}
-        {shareNote && (
-          <p role="status" className="text-sm text-status-success">
-            {shareNote}
           </p>
         )}
         <div className="flex gap-3 rounded-xl border border-border-default bg-surface-muted p-4 text-sm">
@@ -222,6 +201,7 @@ export default function TutorDetailClient({
     );
     return (
       <div className="mx-auto w-full space-y-6 text-content-primary">
+        {back}
         <div className="grid gap-6 lg:grid-cols-3 lg:items-start">
           <div className="lg:col-span-2">
             <Card padding="none" className="relative overflow-hidden">
@@ -318,10 +298,6 @@ export default function TutorDetailClient({
               <h2 className="text-lg font-bold">Chuyên môn và kinh nghiệm</h2>
               <dl className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <dt className="font-semibold">Bằng cấp</dt>
-                  <dd>{p.qualification ?? "Chưa cập nhật"}</dd>
-                </div>
-                <div>
                   <dt className="font-semibold">Trường / chuyên ngành</dt>
                   <dd>
                     {[p.schoolName, p.specialization]
@@ -330,17 +306,21 @@ export default function TutorDetailClient({
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-semibold">Kinh nghiệm</dt>
-                  <dd>
-                    {p.experienceYears == null
-                      ? "Chưa cập nhật"
-                      : `${p.experienceYears} năm`}
-                  </dd>
+                  <dt className="font-semibold">Bằng cấp</dt>
+                  <dd>{p.qualification ?? "Chưa cập nhật"}</dd>
                 </div>
                 <div>
                   <dt className="font-semibold">Phương pháp giảng dạy</dt>
                   <dd className="whitespace-pre-wrap">
                     {p.teachingMethodology ?? "Chưa cập nhật"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="font-semibold">Kinh nghiệm</dt>
+                  <dd>
+                    {p.experienceYears == null
+                      ? "Chưa cập nhật"
+                      : `${p.experienceYears} năm`}
                   </dd>
                 </div>
                 <div>
@@ -462,12 +442,12 @@ export default function TutorDetailClient({
                           {rev.comment}
                         </p>
                       )}
-                      <p className="text-xs text-content-muted">
+                      <p className="text-sm text-content-muted">
                         {formatVietnamDateTime(rev.createdAt)}
                       </p>
                       {rev.tutorReply && (
                         <div className="mt-2 p-3 rounded-lg bg-gray-50 border border-border-default space-y-1">
-                          <p className="text-xs font-semibold text-brand">
+                          <p className="text-sm font-semibold text-brand">
                             Phản hồi từ gia sư:
                           </p>
                           <p className="text-sm whitespace-pre-wrap">
@@ -497,6 +477,12 @@ export default function TutorDetailClient({
         onClose={() => setHireOpen(false)}
         tutorId={profileId}
       />
+      {shareOpen && query.data && (
+        <ShareTutorDialog
+          tutor={query.data}
+          onClose={() => setShareOpen(false)}
+        />
+      )}
       <LoginRequiredDialog
         isOpen={loginAlertOpen}
         onClose={() => setLoginAlertOpen(false)}

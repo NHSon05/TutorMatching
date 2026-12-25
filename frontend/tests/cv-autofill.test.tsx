@@ -179,7 +179,7 @@ it("fills the picked fields and saves them through the draft", async () => {
   ).not.toHaveProperty("dateOfBirth");
 });
 
-it("drops a CV phone number that another account uses, so saving still works", async () => {
+it("lets the tutor correct a CV phone number that another account uses", async () => {
   vi.mocked(saveTutorOnboardingDraft).mockRejectedValueOnce(
     new ApiError(
       409,
@@ -198,13 +198,56 @@ it("drops a CV phone number that another account uses, so saving still works", a
   expect(
     await screen.findByText(/Số điện thoại này đã được sử dụng/)
   ).toBeInTheDocument();
+  const phone = screen.getByLabelText(/Số điện thoại/);
+  expect(phone).toHaveValue("0100000101");
+  fireEvent.change(phone, { target: { value: "0100000102" } });
+  expect(
+    screen.queryByText(/Số điện thoại này đã được sử dụng/)
+  ).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: /Lưu nháp/ }));
   await waitFor(() =>
     expect(saveTutorOnboardingDraft).toHaveBeenCalledTimes(2)
   );
   const [first, second] = vi.mocked(saveTutorOnboardingDraft).mock.calls;
   expect(first[0].about).toHaveProperty("phoneNumber", "0100000101");
-  expect(second[0].about).not.toHaveProperty("phoneNumber");
+  expect(second[0].about).toHaveProperty("phoneNumber", "0100000102");
+});
+
+it("asks for the birth date and phone in step 1 and saves them with the draft", async () => {
+  view();
+  const birthDate = await screen.findByLabelText(/Ngày sinh/);
+  const phone = screen.getByLabelText(/Số điện thoại/);
+  fireEvent.change(phone, { target: { value: "" } });
+  fireEvent.click(screen.getByRole("button", { name: "Tiếp theo" }));
+  expect(screen.getByText("Vui lòng nhập ngày sinh.")).toBeInTheDocument();
+  expect(screen.getByText("Vui lòng nhập số điện thoại.")).toBeInTheDocument();
+  fireEvent.change(birthDate, { target: { value: "2999-01-01" } });
+  fireEvent.click(screen.getByRole("button", { name: "Tiếp theo" }));
+  expect(screen.getByText(/ngày hợp lệ trong quá khứ/)).toBeInTheDocument();
+  expect(saveTutorOnboardingDraft).not.toHaveBeenCalled();
+
+  fireEvent.change(birthDate, { target: { value: "2003-03-12" } });
+  fireEvent.change(phone, { target: { value: "0100000103" } });
+  fireEvent.click(screen.getByRole("button", { name: /Lưu nháp/ }));
+  await waitFor(() =>
+    expect(saveTutorOnboardingDraft).toHaveBeenCalledTimes(1)
+  );
+  expect(
+    vi.mocked(saveTutorOnboardingDraft).mock.calls[0][0].about
+  ).toMatchObject({ dateOfBirth: "2003-03-12", phoneNumber: "0100000103" });
+
+  // An empty date would be refused by the API, so it is left out.
+  fireEvent.change(birthDate, { target: { value: "" } });
+  await waitFor(() =>
+    expect(screen.getByRole("button", { name: /Lưu nháp/ })).toBeEnabled()
+  );
+  fireEvent.click(screen.getByRole("button", { name: /Lưu nháp/ }));
+  await waitFor(() =>
+    expect(saveTutorOnboardingDraft).toHaveBeenCalledTimes(2)
+  );
+  expect(
+    vi.mocked(saveTutorOnboardingDraft).mock.calls[1][0].about
+  ).not.toHaveProperty("dateOfBirth");
 });
 
 it("forgets the file and the result when the dialog closes", async () => {
@@ -306,5 +349,37 @@ it("says so when the CV has nothing new", async () => {
   await openAndRead();
   expect(
     await screen.findByText("Không tìm thấy thông tin mới trong CV này.")
+  ).toBeInTheDocument();
+});
+
+it("lets the tutor skip the description step but refuses negative years", async () => {
+  vi.mocked(getTutorOnboarding).mockResolvedValue({
+    ...profile,
+    currentStep: 5,
+  });
+  view();
+  const skip = await screen.findByRole("button", { name: "Bỏ qua" });
+  const years = screen.getByLabelText(/Số năm kinh nghiệm/);
+  fireEvent.change(years, { target: { value: "-1" } });
+  fireEvent.click(screen.getByRole("button", { name: "Tiếp theo" }));
+  expect(screen.getByText(/số nguyên từ 0 trở lên/)).toBeInTheDocument();
+  expect(saveTutorOnboardingDraft).not.toHaveBeenCalled();
+  fireEvent.change(years, { target: { value: "" } });
+  fireEvent.click(skip);
+  expect(await screen.findByText(/Chưa nhập/)).toBeInTheDocument();
+  expect(
+    vi.mocked(saveTutorOnboardingDraft).mock.calls[0][0].description
+  ).toEqual({});
+});
+
+it("lets the tutor skip the photo step", async () => {
+  vi.mocked(getTutorOnboarding).mockResolvedValue({
+    ...profile,
+    currentStep: 2,
+  });
+  view();
+  fireEvent.click(await screen.findByRole("button", { name: "Bỏ qua" }));
+  expect(
+    await screen.findByRole("heading", { name: /^3\./ })
   ).toBeInTheDocument();
 });

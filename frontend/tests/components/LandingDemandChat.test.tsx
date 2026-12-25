@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { LandingDemandChat } from "@/components/landing/LandingDemandChat";
@@ -60,7 +61,11 @@ describe("LandingDemandChat", () => {
       ],
     });
 
-    render(<LandingDemandChat />);
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <LandingDemandChat />
+      </QueryClientProvider>
+    );
 
     const textarea = screen.getByPlaceholderText(/cần tìm gia sư dạy toán/i);
     fireEvent.change(textarea, {
@@ -108,7 +113,11 @@ describe("LandingDemandChat", () => {
   });
 
   it("shows validation alert for short messages without opening dialog", async () => {
-    render(<LandingDemandChat />);
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <LandingDemandChat />
+      </QueryClientProvider>
+    );
 
     const textarea = screen.getByPlaceholderText(/cần tìm gia sư dạy toán/i);
     fireEvent.change(textarea, { target: { value: "Toán 9" } });

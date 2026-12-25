@@ -229,13 +229,13 @@ function CvAutofillDialog({
               />
               <dl className="mt-2 pl-7 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
                 <div className="min-w-0">
-                  <dt className="text-xs text-gray-500">Đang có</dt>
+                  <dt className="text-sm text-gray-500">Đang có</dt>
                   <dd className="whitespace-pre-line break-words">
                     {row.current || "Chưa nhập"}
                   </dd>
                 </div>
                 <div className="min-w-0">
-                  <dt className="text-xs text-gray-500">Từ CV</dt>
+                  <dt className="text-sm text-gray-500">Từ CV</dt>
                   <dd className="whitespace-pre-line break-words font-medium text-gray-900">
                     {row.suggested}
                   </dd>

@@ -123,7 +123,7 @@ export function ConversationList({
                       <Badge
                         appearance="outline"
                         variant="gray"
-                        className="text-xs"
+                        className="text-sm"
                       >
                         Đã đóng
                       </Badge>

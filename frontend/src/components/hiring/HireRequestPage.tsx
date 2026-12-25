@@ -19,6 +19,7 @@ import {
   type HireTrackingAction,
 } from "@/hooks/use-hire-requests";
 import { HireRequestDetail } from "@/components/hiring/HireRequestDetail";
+import { BackButton } from "@/components/BackButton";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
@@ -253,6 +254,7 @@ function HireRequestPageContent({
 
   return (
     <div className="space-y-4">
+      <BackButton href={backHref} />
       <HireRequestDetail
         detail={detail}
         onAccept={handleAccept}

@@ -115,7 +115,7 @@ export function Step3Certifications({
             <span
               className={`w-4 h-4 rounded-full border flex items-center justify-center ${
                 !hasCertifications
-                  ? "border-brand-600 bg-brand-600 text-white text-xs"
+                  ? "border-brand-600 bg-brand-600 text-white text-sm"
                   : "border-gray-300"
               }`}
             >
@@ -125,7 +125,7 @@ export function Step3Certifications({
               Tôi chưa có chứng chỉ
             </span>
           </div>
-          <p className="text-xs text-gray-500 pl-6">
+          <p className="text-sm text-gray-500 pl-6">
             Bạn vẫn có thể tiếp tục đăng ký và bổ sung chứng chỉ bất kỳ lúc nào
             sau này.
           </p>
@@ -149,7 +149,7 @@ export function Step3Certifications({
             <span
               className={`w-4 h-4 rounded-full border flex items-center justify-center ${
                 hasCertifications
-                  ? "border-brand-600 bg-brand-600 text-white text-xs"
+                  ? "border-brand-600 bg-brand-600 text-white text-sm"
                   : "border-gray-300"
               }`}
             >
@@ -159,7 +159,7 @@ export function Step3Certifications({
               Tôi có chứng chỉ muốn tải lên
             </span>
           </div>
-          <p className="text-xs text-gray-500 pl-6">
+          <p className="text-sm text-gray-500 pl-6">
             Gia sư có chứng chỉ xác thực sẽ nhận huy hiệu uy tín và được đề xuất
             ưu tiên.
           </p>
@@ -225,11 +225,11 @@ export function Step3Certifications({
                     Tệp minh chứng (PDF hoặc Ảnh):
                   </span>
                   {cert.fileUrl ? (
-                    <span className="text-xs text-green-700 font-medium flex items-center gap-1 mt-0.5">
+                    <span className="text-sm text-green-700 font-medium flex items-center gap-1 mt-0.5">
                       ✓ Đã tải tệp lên thành công
                     </span>
                   ) : (
-                    <span className="text-xs text-gray-400 mt-0.5 block">
+                    <span className="text-sm text-gray-400 mt-0.5 block">
                       Chưa tải tệp
                     </span>
                   )}
@@ -274,12 +274,12 @@ export function Step3Certifications({
           </Button>
 
           {fileError && (
-            <p className="text-xs text-red-600 font-semibold">{fileError}</p>
+            <p className="text-sm text-red-600 font-semibold">{fileError}</p>
           )}
         </div>
       )}
 
-      {error && <p className="text-xs text-red-600 font-semibold">{error}</p>}
+      {error && <p className="text-sm text-red-600 font-semibold">{error}</p>}
     </div>
   );
 }

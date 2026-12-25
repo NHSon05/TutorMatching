@@ -136,7 +136,7 @@ export function LandingDemandChat() {
               key={item.prompt}
               type="button"
               onClick={() => setInputText(item.prompt)}
-              className="inline-flex items-center gap-2 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-xl border border-white/25 px-4 py-2 text-xs sm:text-sm font-medium text-white transition-all cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-2 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-xl border border-white/25 px-4 py-2 text-sm font-medium text-white transition-all cursor-pointer shadow-xs"
             >
               <span className="truncate max-w-xs sm:max-w-md">
                 {item.label}
@@ -150,7 +150,7 @@ export function LandingDemandChat() {
               variant="secondary"
               size="small"
               onClick={() => setIsDialogOpen(true)}
-              className="bg-white/15 hover:bg-white/25 backdrop-blur-xl border border-white/25 px-4 py-2 text-xs sm:text-sm font-medium text-white transition-all cursor-pointer shadow-xs"
+              className="bg-white/15 hover:bg-white/25 backdrop-blur-xl border border-white/25 px-4 py-2 text-sm font-medium text-white transition-all cursor-pointer shadow-xs"
               shape="pill"
             >
               {`Xem lại kết quả (${result.matchedTutors.length})`}
@@ -162,7 +162,7 @@ export function LandingDemandChat() {
       {errorMessage && (
         <div
           role="alert"
-          className="mt-3 rounded-2xl border border-red-200 bg-red-50/95 backdrop-blur-md px-4 py-3 text-xs sm:text-sm font-medium text-red-700 text-left shadow-sm"
+          className="mt-3 rounded-2xl border border-red-200 bg-red-50/95 backdrop-blur-md px-4 py-3 text-sm font-medium text-red-700 text-left shadow-sm"
         >
           {errorMessage}
         </div>

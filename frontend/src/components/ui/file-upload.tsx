@@ -85,7 +85,7 @@ export function FileUpload({
   return (
     <div className={`w-full space-y-2.5 ${disabled ? "opacity-50 cursor-not-allowed" : ""} ${className}`}>
       {label && (
-        <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
+        <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300">
           {label}
         </label>
       )}
@@ -122,19 +122,19 @@ export function FileUpload({
           </svg>
         </div>
 
-        <p className="text-xs font-semibold text-gray-900 dark:text-gray-100 text-center">
+        <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 text-center">
           Nhấn để tải lên <span className="font-normal text-gray-500">hoặc kéo thả tệp vào đây</span>
         </p>
-        <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
+        <p className="text-sm text-gray-400 dark:text-gray-500 mt-1">
           Hỗ trợ định dạng {accept} (Tối đa {maxSizeMB}MB)
         </p>
       </div>
 
       {errorMessage && (
-        <p className="text-xs text-status-error font-medium">{errorMessage}</p>
+        <p className="text-sm text-status-error font-medium">{errorMessage}</p>
       )}
       {helperText && !errorMessage && (
-        <p className="text-xs text-gray-500 dark:text-gray-400">{helperText}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">{helperText}</p>
       )}
 
       {/* Selected Files List */}
@@ -143,7 +143,7 @@ export function FileUpload({
           {files.map((file, idx) => (
             <li
               key={`${file.name}-${idx}`}
-              className="flex items-center justify-between p-2.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs shadow-2xs"
+              className="flex items-center justify-between p-2.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-sm shadow-2xs"
             >
               <div className="flex items-center gap-2.5 truncate mr-2">
                 <svg className="w-4 h-4 text-brand shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -153,7 +153,7 @@ export function FileUpload({
                 <span className="font-medium text-gray-800 dark:text-gray-200 truncate">
                   {file.name}
                 </span>
-                <span className="text-xs text-gray-400 shrink-0">
+                <span className="text-sm text-gray-400 shrink-0">
                   ({(file.size / (1024 * 1024)).toFixed(2)} MB)
                 </span>
               </div>

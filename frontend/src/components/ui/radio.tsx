@@ -100,12 +100,12 @@ export function RadioGroup({
         </div>
       </RadioGroupContext.Provider>
       {helperText && !errorMessage && (
-        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
           {helperText}
         </p>
       )}
       {errorMessage && (
-        <p className="text-xs text-status-error font-medium mt-1">
+        <p className="text-sm text-status-error font-medium mt-1">
           {errorMessage}
         </p>
       )}
@@ -137,14 +137,14 @@ const sizeConfig: Record<
   small: {
     outer: "w-4 h-4",
     dot: "w-1.5 h-1.5",
-    label: "text-xs",
-    helper: "text-xs",
+    label: "text-sm",
+    helper: "text-sm",
   },
   medium: {
     outer: "w-5 h-5",
     dot: "w-2 h-2",
     label: "text-sm",
-    helper: "text-xs",
+    helper: "text-sm",
   },
   large: {
     outer: "w-6 h-6",

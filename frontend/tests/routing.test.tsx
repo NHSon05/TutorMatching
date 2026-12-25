@@ -177,8 +177,8 @@ describe("TutorMatching Routing & Role Architecture", () => {
 
   it("renders Admin Dashboard", () => {
     render(<AdminDashboardPage />);
-    expect(screen.getByText("Bảng Điều Khiển Quản Trị")).toBeInTheDocument();
-    expect(screen.getByText("Hồ sơ gia sư chờ duyệt")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Bảng điều khiển" })).toBeInTheDocument();
+    expect(screen.getByText("Hồ sơ chờ duyệt")).toBeInTheDocument();
   });
 
   it("renders Shared Messages page", () => {

@@ -92,8 +92,7 @@ describe("Admin Navigation Suite", () => {
       );
 
       expect(screen.getByTestId("admin-content")).toBeInTheDocument();
-      expect(screen.getByText("Hệ thống quản trị Edora")).toBeInTheDocument();
-      expect(screen.getByText("Hệ thống trực tuyến")).toBeInTheDocument();
+      expect(screen.getByText("Quản trị Edora")).toBeInTheDocument();
     });
   });
 });

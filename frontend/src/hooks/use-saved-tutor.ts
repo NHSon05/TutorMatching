@@ -8,12 +8,19 @@ import {
   type SavedTutorItem,
 } from "@/lib/api/saved-tutors";
 
-export const savedTutorsKey = (userId: string | undefined) => [
+const savedTutorsKey = (userId: string | undefined) => [
   "saved-tutors",
   userId,
 ];
 
-/** Whether the signed-in learner saved this tutor, with an optimistic toggle. */
+export function useSavedTutors(userId: string | undefined) {
+  return useQuery({
+    queryKey: savedTutorsKey(userId),
+    queryFn: ({ signal }) => getSavedTutors(signal),
+    enabled: Boolean(userId),
+  });
+}
+
 export function useSavedTutor(
   tutorProfileId: string,
   userId: string | undefined,
@@ -21,20 +28,15 @@ export function useSavedTutor(
 ) {
   const queryClient = useQueryClient();
   const key = savedTutorsKey(userId);
-  const list = useQuery({
-    queryKey: key,
-    queryFn: ({ signal }) => getSavedTutors(signal),
-    enabled,
-  });
+  const list = useSavedTutors(enabled ? userId : undefined);
   const isSaved = Boolean(
     list.data?.some((item) => item.tutorProfileId === tutorProfileId)
   );
   const toggle = useMutation({
     mutationFn: (save: boolean) =>
       save ? saveTutor(tutorProfileId) : unsaveTutor(tutorProfileId),
-    onMutate: async (save) => {
+    onSuccess: async (_result, save) => {
       await queryClient.cancelQueries({ queryKey: key });
-      const previous = queryClient.getQueryData<SavedTutorItem[]>(key);
       queryClient.setQueryData<SavedTutorItem[]>(key, (items = []) =>
         save
           ? [
@@ -43,11 +45,8 @@ export function useSavedTutor(
             ]
           : items.filter((i) => i.tutorProfileId !== tutorProfileId)
       );
-      return { previous };
+      await queryClient.invalidateQueries({ queryKey: key });
     },
-    onError: (_error, _save, context) =>
-      queryClient.setQueryData(key, context?.previous),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
   });
   return { isSaved, isLoading: enabled && list.isPending, toggle };
 }
