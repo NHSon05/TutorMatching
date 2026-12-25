@@ -75,8 +75,8 @@ describe("TutorMatching Routing & Role Architecture", () => {
     expect(await screen.findByText("0 gia sư phù hợp")).toBeInTheDocument();
   });
 
-  it("renders Public Login page with authentication form", () => {
-    render(<LoginPage />);
+  it("renders Public Login page with authentication form", async () => {
+    render(await LoginPage({ searchParams: Promise.resolve({}) }));
     expect(screen.getByRole("heading", { name: "Đăng Nhập" })).toBeInTheDocument();
     expect(screen.getByText("Email")).toBeInTheDocument();
     expect(screen.getByText("Mật khẩu")).toBeInTheDocument();
@@ -93,7 +93,7 @@ describe("TutorMatching Routing & Role Architecture", () => {
       status: "ACTIVE",
     });
 
-    render(<LoginPage />);
+    render(await LoginPage({ searchParams: Promise.resolve({}) }));
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/", { transitionTypes: ["auth-in"] }));
     expect(screen.queryByRole("heading", { name: "Đăng Nhập" })).not.toBeInTheDocument();
   });
@@ -108,7 +108,7 @@ describe("TutorMatching Routing & Role Architecture", () => {
       tutorProfileStatus: "APPROVED",
     });
 
-    render(<LoginPage />);
+    render(await LoginPage({ searchParams: Promise.resolve({}) }));
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/", { transitionTypes: ["auth-in"] }));
     expect(screen.queryByRole("heading", { name: "Đăng Nhập" })).not.toBeInTheDocument();
   });
@@ -123,13 +123,13 @@ describe("TutorMatching Routing & Role Architecture", () => {
       tutorProfileStatus: "DRAFT",
     });
 
-    render(<LoginPage />);
+    render(await LoginPage({ searchParams: Promise.resolve({}) }));
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/onboarding", { transitionTypes: ["auth-in"] }));
     expect(screen.queryByRole("heading", { name: "Đăng Nhập" })).not.toBeInTheDocument();
   });
 
-  it("renders Public Register page with 6 standardized fields", () => {
-    render(<RegisterPage />);
+  it("renders Public Register page with 6 standardized fields", async () => {
+    render(await RegisterPage({ searchParams: Promise.resolve({}) }));
     expect(screen.getByRole("heading", { name: "Đăng ký" })).toBeInTheDocument();
     expect(screen.getByText("Bắt đầu hành trình của bạn")).toBeInTheDocument();
     expect(screen.getByText("Đăng ký tài khoản")).toBeInTheDocument();
@@ -177,8 +177,8 @@ describe("TutorMatching Routing & Role Architecture", () => {
 
   it("renders Admin Dashboard", () => {
     render(<AdminDashboardPage />);
-    expect(screen.getByText("Bảng Điều Khiển Quản Trị")).toBeInTheDocument();
-    expect(screen.getByText("Hồ sơ gia sư chờ duyệt")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Bảng điều khiển" })).toBeInTheDocument();
+    expect(screen.getByText("Hồ sơ chờ duyệt")).toBeInTheDocument();
   });
 
   it("renders Shared Messages page", () => {

@@ -37,7 +37,7 @@ export default function LearnerNavbar() {
           <span className="hidden 2xl:inline font-bold tracking-tight">
             Edora
           </span>
-          <span className="hidden sm:inline rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand">
+          <span className="hidden sm:inline rounded-full bg-brand-50 px-2 py-0.5 text-sm font-semibold text-brand">
             Học viên
           </span>
         </Link>
@@ -74,13 +74,13 @@ export default function LearnerNavbar() {
         <div className="flex items-center gap-2 sm:gap-3">
           <Link
             href="/tutors"
-            className="hidden 2xl:inline-flex rounded-md bg-brand-50 px-3 py-1.5 text-xs font-medium text-brand hover:bg-brand-100"
+            className="hidden 2xl:inline-flex rounded-md bg-brand-50 px-3 py-1.5 text-sm font-medium text-brand hover:bg-brand-100"
           >
             + Tìm gia sư mới
           </Link>
           <Link
             href="/profile"
-            className="text-xs font-medium text-content-secondary hover:text-content-primary"
+            className="text-sm font-medium text-content-secondary hover:text-content-primary"
           >
             Hồ sơ
           </Link>

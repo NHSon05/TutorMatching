@@ -197,25 +197,25 @@ const sizeStyles: Record<
   }
 > = {
   small: {
-    button: "text-xs py-1.5 px-2.5 gap-1.5",
-    buttonStacked: "text-xs py-1 px-2 gap-1",
+    button: "text-sm py-1.5 px-2.5 gap-1.5",
+    buttonStacked: "text-sm py-1 px-2 gap-1",
     icon: "w-3.5 h-3.5",
     iconStacked: "w-4 h-4",
-    badge: "text-xs px-1.5 py-0.2",
+    badge: "text-sm px-1.5 py-0.2",
   },
   medium: {
     button: "text-base py-2.5 px-3.5 gap-2",
-    buttonStacked: "text-xs py-2 px-3 gap-1",
+    buttonStacked: "text-sm py-2 px-3 gap-1",
     icon: "w-4 h-4",
     iconStacked: "w-5 h-5",
-    badge: "text-xs px-2 py-0.5",
+    badge: "text-sm px-2 py-0.5",
   },
   large: {
     button: "text-base py-3 px-4.5 gap-2.5",
     buttonStacked: "text-sm py-2.5 px-3.5 gap-1.5",
     icon: "w-5 h-5",
     iconStacked: "w-6 h-6",
-    badge: "text-xs px-2.5 py-0.5",
+    badge: "text-sm px-2.5 py-0.5",
   },
 };
 

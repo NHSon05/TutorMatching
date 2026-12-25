@@ -7,10 +7,16 @@ export const metadata: Metadata = {
   description: "Bắt đầu tạo tài khoản.",
 };
 
-export default function RegisterPage() {
+export default async function RegisterPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string | string[] }>;
+}) {
+  const { next: rawNext } = await searchParams;
+  const next = typeof rawNext === "string" ? rawNext : undefined;
   return (
     <GuestGuard>
-      <RegisterCard />
+      <RegisterCard next={next} />
     </GuestGuard>
   );
 }

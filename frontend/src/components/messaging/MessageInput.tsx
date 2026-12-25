@@ -33,7 +33,7 @@ export function MessageInput({
   return (
     <div className="p-3 bg-white border-t border-gray-200">
       {sendError && (
-        <div className="mb-2 text-xs text-red-600 bg-red-50 p-2 rounded">
+        <div className="mb-2 text-sm text-red-600 bg-red-50 p-2 rounded">
           {sendError}
         </div>
       )}
@@ -78,7 +78,7 @@ export function MessageInput({
           </div>
         </form>
       ) : (
-        <div className="p-2 text-center text-xs text-gray-500 bg-gray-50 rounded">
+        <div className="p-2 text-center text-sm text-gray-500 bg-gray-50 rounded">
           Cuộc trò chuyện này đã đóng. Không thể gửi thêm tin nhắn.
         </div>
       )}

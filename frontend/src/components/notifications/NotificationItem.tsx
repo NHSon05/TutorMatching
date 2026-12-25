@@ -54,21 +54,21 @@ export function NotificationItem({
             {notification.title}
           </span>
           {notification.body && (
-            <span className="block text-xs text-content-secondary line-clamp-2 mt-0.5">
+            <span className="block text-sm text-content-secondary line-clamp-2 mt-0.5">
               {notification.body}
             </span>
           )}
           {unavailable && (
             <span
               role="status"
-              className="block text-xs text-status-warning mt-1"
+              className="block text-sm text-status-warning mt-1"
             >
               Nội dung này không còn khả dụng.
             </span>
           )}
           <time
             dateTime={notification.createdAt}
-            className="block text-xs text-content-secondary mt-1"
+            className="block text-sm text-content-secondary mt-1"
           >
             {formatRelativeTime(notification.createdAt)}
           </time>

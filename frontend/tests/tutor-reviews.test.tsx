@@ -155,3 +155,10 @@ it("shows the owner's latest request-changes reason", async () => {
   expect(await screen.findByText("Bổ sung bằng cấp")).toBeInTheDocument();
   expect(screen.getByText("Yêu cầu chỉnh sửa")).toBeInTheDocument();
 });
+it("hides pagination while the queue fits on one page", async () => {
+  view();
+  await screen.findByRole("button", { name: "Xem hồ sơ Gia sư A" });
+  expect(
+    screen.queryByRole("navigation", { name: "Phân trang hàng đợi" })
+  ).not.toBeInTheDocument();
+});

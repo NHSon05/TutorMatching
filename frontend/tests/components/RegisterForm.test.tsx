@@ -4,15 +4,20 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import RegisterCard from "@/components/auth/RegisterCard";
 import { registerAccount } from "@/lib/api/auth";
+import { login } from "@/lib/auth/session";
 
 vi.mock("@/lib/api/auth", () => ({ registerAccount: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("@/lib/auth/session", () => ({ login: vi.fn(), getSession: vi.fn(async () => null) }));
+const { replace } = vi.hoisted(() => ({ replace: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
 
 const mockedRegister = vi.mocked(registerAccount);
 
 describe("RegisterCard", () => {
   beforeEach(() => {
     mockedRegister.mockReset();
+    vi.mocked(login).mockReset();
+    replace.mockReset();
   });
 
   it("shows field errors and preserves valid values", async () => {
@@ -62,7 +67,24 @@ describe("RegisterCard", () => {
     expect(mockedRegister.mock.calls[0][0]).toMatchObject({ phoneNumber: "+84912345678" });
   });
 
-  it("shows a success state after registration", async () => {
+  it.each([
+    ["TUTOR", "DRAFT", "/onboarding"],
+    ["LEARNER", null, "/tutors/t1?hire=1"],
+  ] as const)("signs a new %s in and continues", async (role, tutorProfileStatus, target) => {
+    const account = { id: "a1", email: "learner@example.com", fullName: "Nguyen Van A", role, status: "ACTIVE" as const, tutorProfileStatus };
+    mockedRegister.mockResolvedValue(account);
+    vi.mocked(login).mockResolvedValue(account);
+    render(<RegisterCard next="/tutors/t1?hire=1" />);
+    await completeForm();
+
+    await userEvent.click(screen.getByRole("button", { name: "Đăng ký" }));
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith(target, { transitionTypes: ["auth-in"] }));
+    expect(login).toHaveBeenCalledWith("learner@example.com", "password");
+  });
+
+  it("offers manual sign-in when the account is created but automatic sign-in fails", async () => {
+    vi.mocked(login).mockRejectedValue({ status: 429 });
     mockedRegister.mockResolvedValue({
       id: "5a55413c-f936-4771-8aca-74392c944ce0",
       email: "learner@example.com",

@@ -62,7 +62,7 @@ Stable, compact facts for agents. Search by heading or keyword and read only the
 
 ## SRS invariants
 
-- Public tutor results require an `APPROVED` tutor profile and an `ACTIVE` account.
+- Public tutor results require an `APPROVED` tutor profile and an `ACTIVE` account. Learner bookmarks reuse those visibility rules and are listed at `/learner/saved-tutors` (spec 013).
 - Private email, phone, birth date, and exact address must not appear in public search/profile responses.
 - Hire-request terminal states are `REJECTED`, `CANCELLED`, and `COMPLETED`; terminal requests cannot continue negotiation.
 - A hire request requires at least one schedule, a start date, sessions per week, and duration per session.

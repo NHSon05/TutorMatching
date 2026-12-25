@@ -8,6 +8,7 @@ import Logo from "@assets/logo/Logo";
 import {
   CalendarIcon,
   DashboardIcon,
+  HeartIcon,
   MessagesIcon,
   RequestIcon,
   SettingsIcon,
@@ -90,7 +91,7 @@ export function LearnerNavigationRail() {
                   >
                     {user.name}
                   </span>
-                  <span className="text-xs text-content-secondary">
+                  <span className="text-sm text-content-secondary">
                     Học viên
                   </span>
                 </div>
@@ -112,6 +113,13 @@ export function LearnerNavigationRail() {
           href="/tutors"
           icon={<TutorsIcon />}
           selected={pathname.startsWith("/tutors")}
+        />
+        <NavItem
+          id="saved-tutors"
+          label="Đã lưu"
+          href="/learner/saved-tutors"
+          icon={<HeartIcon />}
+          selected={pathname === "/learner/saved-tutors"}
         />
         <NavItem
           id="hire-requests"

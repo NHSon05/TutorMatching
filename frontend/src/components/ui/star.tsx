@@ -17,7 +17,7 @@ const sizeConfig = {
   small: {
     star: "w-4 h-4",
     gap: "gap-0.5",
-    text: "text-xs ml-1.5",
+    text: "text-sm ml-1.5",
   },
   medium: {
     star: "w-5 h-5",

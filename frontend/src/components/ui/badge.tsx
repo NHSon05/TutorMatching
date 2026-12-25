@@ -58,7 +58,7 @@ const colorStyles: Record<
 };
 
 const sizeStyles = {
-  small: "text-xs px-2 py-1 gap-1",
+  small: "text-sm px-2 py-1 gap-1",
   medium: "text-sm px-2.5 py-1 gap-1.5",
   large: "text-base px-4 py-2 gap-2",
 };

@@ -6,10 +6,14 @@ import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { AuthenticatedAccountContext } from "@/hooks/use-authenticated-account";
 import { useAuthStore } from "@/stores/use-auth-store";
+import { withNext } from "@/lib/auth/post-login-redirect";
 
 export interface LoginRequiredDialogProps {
   isOpen: boolean;
   onClose: () => void;
+  purpose?: "save";
+  /** Tutor the viewer returns to after signing in. */
+  tutorId?: string | null;
 }
 
 export function useIsViewerAuthenticated(): boolean {
@@ -38,8 +42,14 @@ export function useIsViewerAuthenticated(): boolean {
 export function LoginRequiredDialog({
   isOpen,
   onClose,
+  purpose,
+  tutorId,
 }: LoginRequiredDialogProps) {
   if (!isOpen) return null;
+
+  const next = tutorId
+    ? `/tutors/${encodeURIComponent(tutorId)}${purpose === "save" ? "" : "?hire=1"}`
+    : undefined;
 
   return (
     <Dialog
@@ -53,18 +63,21 @@ export function LoginRequiredDialog({
             Đóng
           </Button>
           <Button asChild variant="brand">
-            <Link href="/login">Đăng nhập ngay</Link>
+            <Link href={withNext("/login", next)}>Đăng nhập ngay</Link>
           </Button>
         </>
       }
     >
       <div role="alert" className="space-y-2 text-content-primary">
         <p className="font-medium">
-          Bạn cần đăng nhập để thực hiện thuê gia sư.
+          {purpose === "save"
+            ? "Bạn cần đăng nhập để lưu gia sư."
+            : "Bạn cần đăng nhập để thực hiện thuê gia sư."}
         </p>
         <p className="text-sm text-content-secondary">
-          Vui lòng đăng nhập tài khoản học viên hoặc đăng ký tài khoản mới để
-          tiếp tục gửi yêu cầu học tập.
+          {purpose === "save"
+            ? "Vui lòng đăng nhập bằng tài khoản học viên."
+            : "Vui lòng đăng nhập tài khoản học viên hoặc đăng ký tài khoản mới để tiếp tục gửi yêu cầu học tập."}
         </p>
       </div>
     </Dialog>

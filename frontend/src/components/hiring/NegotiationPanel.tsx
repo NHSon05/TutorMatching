@@ -19,7 +19,7 @@ export function NegotiationPanel({
   onRefresh: () => Promise<HireDetail | undefined>;
   disabled?: boolean;
 }) {
-  const { draft, edit, busy, submit, refreshDraft } = useNegotiationForm(
+  const { draft, edit, busy, submit } = useNegotiationForm(
     detail,
     onRefresh
   );
@@ -62,7 +62,10 @@ export function NegotiationPanel({
               {draft.editSchedules && (
                 <div className="space-y-3">
                   {draft.schedules.map((slot, index) => (
-                    <div key={index} className="grid gap-2 sm:grid-cols-4">
+                    <div
+                      key={index}
+                      className="grid items-end gap-2 sm:grid-cols-[repeat(3,minmax(0,1fr))_auto]"
+                    >
                       <Dropdown
                         label={`Ngày trong tuần ${index + 1}`}
                         value={String(slot.dayOfWeek)}
@@ -112,7 +115,8 @@ export function NegotiationPanel({
                       />
                       <Button
                         type="button"
-                        variant="secondary"
+                        variant="danger"
+                        className="justify-self-end"
                         onClick={() =>
                           edit({
                             schedules: draft.schedules.filter(
@@ -156,9 +160,11 @@ export function NegotiationPanel({
                 value={draft.note}
                 onChange={(e) => edit({ note: e.target.value })}
               />
-              <Button type="submit" disabled={draft.conflict} isLoading={busy}>
-                Gửi đề xuất
-              </Button>
+              <div className="flex justify-end">
+                <Button type="submit" variant="brand" isLoading={busy}>
+                  Gửi đề xuất
+                </Button>
+              </div>
             </fieldset>
           </form>
         )}
@@ -166,15 +172,6 @@ export function NegotiationPanel({
           <p role="alert" className="text-status-error">
             {draft.error}
           </p>
-        )}
-        {canPropose && (
-          <Button
-            variant="secondary"
-            disabled={busy || disabled}
-            onClick={() => void refreshDraft()}
-          >
-            Làm mới để kiểm tra đề xuất
-          </Button>
         )}
       </CardContent>
     </Card>

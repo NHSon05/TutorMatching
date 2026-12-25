@@ -107,7 +107,7 @@ export default function BasicRailDemo() {
               <span className="text-sm font-semibold text-gray-900 dark:text-white truncate">
                 Nguyễn Hồng Sơn
               </span>
-              <span className="text-xs text-gray-500 truncate">Học sinh</span>
+              <span className="text-sm text-gray-500 truncate">Học sinh</span>
             </div>
           </div>
         }
@@ -217,7 +217,7 @@ export default function AppRailDemo() {
             <p className="text-sm font-semibold text-blue-900 dark:text-blue-100">
               Nâng cấp gói Gia sư Pro
             </p>
-            <p className="text-xs text-blue-700 dark:text-blue-300 mb-2">
+            <p className="text-sm text-blue-700 dark:text-blue-300 mb-2">
               Tiếp cận không giới hạn học viên.
             </p>
             <Button variant="primary" size="small" isFullWidth>
@@ -337,5 +337,5 @@ export default function SmallRailDemo() {
 ## 3. Quy chuẩn Design System
 
 - **Màu sắc thương hiệu (`brand`):** Mục được chọn (`selected`) sử dụng màu nền `bg-blue-50 dark:bg-blue-950/40` và chữ màu `text-brand-700 dark:text-blue-300`.
-- **Typography:** Kích thước chữ chuẩn là `text-base` (hoặc `text-sm` khi ở chế độ `size="sm"`), tiêu đề nhóm là `text-xs font-semibold uppercase tracking-wider`.
+- **Typography:** Kích thước chữ chuẩn là `text-base` (hoặc `text-sm` khi ở chế độ `size="sm"`), tiêu đề nhóm là `text-sm font-semibold uppercase tracking-wider`.
 - **Khả năng tiếp cận (Accessibility):** Tuân thủ tiêu chuẩn WAI-ARIA với các thuộc tính `role="button"`, `aria-label`, `aria-selected`, `aria-disabled`, `aria-expanded` cùng đầy đủ điều hướng bằng bàn phím (`Enter`, `Space`).

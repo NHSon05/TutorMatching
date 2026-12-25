@@ -73,7 +73,7 @@ export function Step4Education({
                   <span
                     className={`w-4 h-4 rounded-full border flex items-center justify-center ${
                       isSelected
-                        ? "border-brand-600 bg-brand-600 text-white text-xs"
+                        ? "border-brand-600 bg-brand-600 text-white text-sm"
                         : "border-gray-300"
                     }`}
                   >
@@ -83,13 +83,13 @@ export function Step4Education({
                     {item.label}
                   </span>
                 </div>
-                <p className="text-xs text-gray-500 pl-6">{item.desc}</p>
+                <p className="text-sm text-gray-500 pl-6">{item.desc}</p>
               </button>
             );
           })}
         </div>
         {errors.educationType && (
-          <p className="text-xs text-red-600 font-medium">
+          <p className="text-sm text-red-600 font-medium">
             {errors.educationType}
           </p>
         )}

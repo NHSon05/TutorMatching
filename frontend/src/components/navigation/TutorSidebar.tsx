@@ -147,7 +147,7 @@ export function TutorSidebar({ onCloseMobile }: TutorSidebarProps) {
                 <span>{item.label}</span>
                 {"badge" in item && item.badge ? (
                   <span
-                    className="ml-auto min-w-5 h-5 px-1.5 rounded-full bg-status-error text-white text-xs font-bold flex items-center justify-center"
+                    className="ml-auto min-w-5 h-5 px-1.5 rounded-full bg-status-error text-white text-sm font-bold flex items-center justify-center"
                     aria-label={`${item.badge} tin nhắn chưa đọc`}
                   >
                     {formatBadgeCount(item.badge)}
@@ -206,7 +206,7 @@ export function TutorSidebar({ onCloseMobile }: TutorSidebarProps) {
             >
               {user.name}
             </span>
-            <span className="text-xs text-content-secondary">Gia sư</span>
+            <span className="text-sm text-content-secondary">Gia sư</span>
           </span>
         </Link>
         <button

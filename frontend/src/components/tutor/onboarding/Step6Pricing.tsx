@@ -101,7 +101,7 @@ export function Step6Pricing({
       </div>
 
       {errors.pricing && (
-        <p className="text-xs text-red-600 font-medium">{errors.pricing}</p>
+        <p className="text-sm text-red-600 font-medium">{errors.pricing}</p>
       )}
 
       {/* Checkbox thương lượng */}
@@ -124,7 +124,7 @@ export function Step6Pricing({
         <h4 className="font-bold text-brand-950 text-sm flex items-center gap-1.5">
           <span>📋</span> Tóm tắt hồ sơ gia sư của bạn:
         </h4>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-gray-700">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-gray-700">
           <div>
             • <strong>Họ tên:</strong> {fullState.about.fullName || "Chưa nhập"}
           </div>
@@ -147,7 +147,9 @@ export function Step6Pricing({
           </div>
           <div>
             • <strong>Kinh nghiệm:</strong>{" "}
-            {fullState.description.experienceYears ?? 0} năm
+            {fullState.description.experienceYears === undefined
+              ? "Chưa nhập"
+              : `${fullState.description.experienceYears} năm`}
           </div>
         </div>
       </div>

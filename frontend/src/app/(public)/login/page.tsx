@@ -7,10 +7,16 @@ export const metadata: Metadata = {
   description: "Đăng nhập vào hệ thống Edora.",
 };
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string | string[] }>;
+}) {
+  const { next: rawNext } = await searchParams;
+  const next = typeof rawNext === "string" ? rawNext : undefined;
   return (
     <GuestGuard>
-      <LoginCard />
+      <LoginCard next={next} />
     </GuestGuard>
   );
 }

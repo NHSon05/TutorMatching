@@ -221,6 +221,7 @@ export function buildCvRows(
       label: "Số năm kinh nghiệm",
       current: experienceYears === undefined ? "" : `${experienceYears} năm`,
       suggested: `${years} năm`,
+      // Older drafts were saved with a prefilled 1.
       isUnfilled: experienceYears === undefined || experienceYears === 1,
       apply: (t) => ({
         ...t,

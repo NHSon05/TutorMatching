@@ -7,7 +7,10 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
+import { HeartIcon } from "@/components/icons/HeartIcon";
+import { useSavedTutor } from "@/hooks/use-saved-tutor";
 import { publicAvatarUrl } from "@/lib/api/tutors";
+import { useAuthStore } from "@/stores/use-auth-store";
 import { HireTutorDialog } from "./HireTutorDialog";
 import {
   LoginRequiredDialog,
@@ -130,10 +133,14 @@ export function TutorCard({
   matchScore,
   matchHighlights,
 }: TutorCardProps) {
-  const [isFavorite, setIsFavorite] = useState(false);
+  const [callbackFavorite, setCallbackFavorite] = useState(false);
   const [isHireOpen, setIsHireOpen] = useState(false);
-  const [isLoginAlertOpen, setIsLoginAlertOpen] = useState(false);
+  const [loginPurpose, setLoginPurpose] = useState<"hire" | "save" | null>(null);
   const isAuthenticated = useIsViewerAuthenticated();
+  const viewer = useAuthStore((state) => state.user);
+  const canSave = viewer?.role === "LEARNER";
+  const saved = useSavedTutor(tutor.id, viewer?.id, canSave && !onToggleFavorite);
+  const isFavorite = onToggleFavorite ? callbackFavorite : saved.isSaved;
 
   const id = tutor.id;
   const name = tutor.displayName;
@@ -163,7 +170,7 @@ export function TutorCard({
     if (onBookTrial) {
       onBookTrial(id);
     } else if (!isAuthenticated) {
-      setIsLoginAlertOpen(true);
+      setLoginPurpose("hire");
     } else {
       setIsHireOpen(true);
     }
@@ -179,8 +186,14 @@ export function TutorCard({
   const handleToggleFavorite = (e: React.MouseEvent) => {
     e.preventDefault();
     const next = !isFavorite;
-    setIsFavorite(next);
-    onToggleFavorite?.(id, next);
+    if (onToggleFavorite) {
+      setCallbackFavorite(next);
+      onToggleFavorite(id, next);
+    } else if (canSave) {
+      saved.toggle.mutate(next);
+    } else if (!viewer) {
+      setLoginPurpose("save");
+    }
   };
 
   return (
@@ -223,7 +236,7 @@ export function TutorCard({
                 </span>
               )}
               {locationText && (
-                <span className="inline-flex items-center gap-1 text-xs text-content-secondary">
+                <span className="inline-flex items-center gap-1 text-sm text-content-secondary">
                   <MapPinIcon className="w-3.5 h-3.5 text-content-muted" />
                   {locationText}
                 </span>
@@ -329,37 +342,34 @@ export function TutorCard({
               <span className="text-3xl font-bold text-neutral-900 tracking-tight">
                 {tutor.sessionRateVnd.toLocaleString("vi-VN")}đ
               </span>
-              <span className="text-xs sm:text-sm text-content-secondary mt-0.5 font-medium">
+              <span className="text-sm text-content-secondary mt-0.5 font-medium">
                 Học phí theo buổi
               </span>
             </div>
 
-            {/* Component IconButton cho nút yêu thích */}
-            <IconButton
-              aria-label="Lưu gia sư yêu thích"
-              variant="ghost"
-              shape="circle"
-              size="large"
-              onClick={handleToggleFavorite}
-              icon={
-                <svg
-                  className={`w-6 h-6 transition-transform active:scale-90 ${
-                    isFavorite
-                      ? "fill-status-error text-status-error"
-                      : "fill-none stroke-current stroke-2 text-neutral-900"
-                  }`}
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"
+            {(canSave || !viewer || onToggleFavorite) && (
+              <IconButton
+                aria-label={isFavorite ? "Bỏ lưu gia sư" : "Lưu gia sư yêu thích"}
+                aria-pressed={isFavorite}
+                variant="ghost"
+                shape="circle"
+                size="large"
+                disabled={saved.isLoading || saved.toggle.isPending}
+                onClick={handleToggleFavorite}
+                icon={
+                  <HeartIcon
+                    filled={isFavorite}
+                    className={`h-6 w-6 ${isFavorite ? "text-status-error" : "text-neutral-900"}`}
                   />
-                </svg>
-              }
-            />
+                }
+              />
+            )}
           </div>
+          {saved.toggle.isError && (
+            <p role="alert" className="text-sm text-status-error">
+              Không thể cập nhật gia sư đã lưu. Vui lòng thử lại.
+            </p>
+          )}
 
           {/* Hàng giữa: Khối thông số thực tế từ DB (Kinh nghiệm, Môn dạy, Hình thức) */}
           <div className="flex items-center gap-6 sm:gap-7 my-5">
@@ -369,19 +379,19 @@ export function TutorCard({
                   ? `${tutor.experienceYears} năm`
                   : "—"}
               </div>
-              <div className="text-xs text-content-secondary">kinh nghiệm</div>
+              <div className="text-sm text-content-secondary">kinh nghiệm</div>
             </div>
             <div>
               <div className="font-bold text-base text-neutral-900">
                 {tutor.subjects?.length ?? 0}
               </div>
-              <div className="text-xs text-content-secondary">môn dạy</div>
+              <div className="text-sm text-content-secondary">môn dạy</div>
             </div>
             <div>
               <div className="font-bold text-base text-neutral-900">
                 {tutor.teachingModes?.length ?? 0}
               </div>
-              <div className="text-xs text-content-secondary">hình thức</div>
+              <div className="text-sm text-content-secondary">hình thức</div>
             </div>
           </div>
         </div>
@@ -414,19 +424,19 @@ export function TutorCard({
       </div>
 
       {!onBookTrial && (
-        <>
-          <HireTutorDialog
-            isOpen={isHireOpen}
-            onClose={() => setIsHireOpen(false)}
-            tutorId={id}
-            tutor={tutor}
-          />
-          <LoginRequiredDialog
-            isOpen={isLoginAlertOpen}
-            onClose={() => setIsLoginAlertOpen(false)}
-          />
-        </>
+        <HireTutorDialog
+          isOpen={isHireOpen}
+          onClose={() => setIsHireOpen(false)}
+          tutorId={id}
+          tutor={tutor}
+        />
       )}
+      <LoginRequiredDialog
+        isOpen={loginPurpose !== null}
+        purpose={loginPurpose === "save" ? "save" : undefined}
+        tutorId={id}
+        onClose={() => setLoginPurpose(null)}
+      />
     </Card>
   );
 }

@@ -6,10 +6,12 @@ import { useSession } from "@/hooks/use-session";
 import { useAuthStore } from "@/stores/use-auth-store";
 import type { TutorProfileStatus, UserRole } from "@/types/user";
 import { AUTH_IN_TYPES } from "@/lib/navigation/transition-types";
+import { safeNextPath } from "@/lib/auth/post-login-redirect";
 
 export function getHomeRouteForRole(
   role?: UserRole | "ADMIN" | "LEARNER" | "TUTOR" | string | null,
-  tutorProfileStatus?: TutorProfileStatus | string | null
+  tutorProfileStatus?: TutorProfileStatus | string | null,
+  next?: string | null
 ): string {
   if (role === "ADMIN") return "/admin/dashboard";
   if (role === "TUTOR") {
@@ -22,7 +24,7 @@ export function getHomeRouteForRole(
     }
     return "/";
   }
-  return "/";
+  return (role === "LEARNER" && safeNextPath(next)) || "/";
 }
 
 export interface GuestGuardProps {
@@ -35,7 +37,7 @@ export interface GuestGuardProps {
  * như /login, /register, /select-role.
  *
  * Nếu người dùng đã đăng nhập:
- * - Điều hướng tự động về trang tương ứng theo vai trò (ADMIN -> /admin/dashboard, TUTOR -> /onboarding hoặc /, LEARNER -> /).
+ * - Điều hướng tự động về trang tương ứng theo vai trò (ADMIN -> /admin/dashboard, TUTOR -> /onboarding hoặc /, LEARNER -> `next` hoặc /).
  * - Không render nội dung form (tránh chớp UI form đăng nhập).
  */
 export function GuestGuard({ children, initialRole }: GuestGuardProps) {
@@ -54,7 +56,9 @@ export function GuestGuard({ children, initialRole }: GuestGuardProps) {
 
   useEffect(() => {
     if (isAuthenticated) {
-      router.replace(getHomeRouteForRole(activeRole, activeTutorStatus), {
+      // Read from the URL so nested guards (layout and page) agree on the destination.
+      const next = new URLSearchParams(window.location.search).get("next");
+      router.replace(getHomeRouteForRole(activeRole, activeTutorStatus, next), {
         transitionTypes: AUTH_IN_TYPES,
       });
     }

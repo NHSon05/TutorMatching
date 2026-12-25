@@ -1,12 +1,22 @@
-import { screen, fireEvent, render as testingRender } from "@testing-library/react";
+import { screen, fireEvent, waitFor, render as testingRender } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TutorCard } from "@/components/tutors/TutorCard";
+import { SavedTutorsClient } from "@/components/learner/SavedTutorsClient";
+import { AuthenticatedAccountContext } from "@/hooks/use-authenticated-account";
+import { getTutorById } from "@/lib/api/tutors";
 import type { TutorListItemResponse } from "@/lib/api/tutors";
+import { getSavedTutors, saveTutor, unsaveTutor, type SavedTutorItem } from "@/lib/api/saved-tutors";
 import { useAuthStore } from "@/stores/use-auth-store";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
+}));
+
+vi.mock("@/lib/api/saved-tutors");
+vi.mock("@/lib/api/tutors", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/api/tutors")>()),
+  getTutorById: vi.fn(),
 }));
 
 function renderWithQuery(ui: React.ReactElement) {
@@ -114,6 +124,59 @@ describe("TutorCard Component", () => {
     expect(onToggleFavorite).toHaveBeenCalledWith("profile-100", false);
   });
 
+  it("saves from discovery, reloads the saved list and removes the tutor", async () => {
+    const learner = {
+      id: "learner-1",
+      email: "learner@example.test",
+      fullName: "Learner Test",
+      role: "LEARNER",
+      status: "ACTIVE",
+    } as const;
+    useAuthStore.getState().setAuth({ user: learner });
+    const entry = { tutorProfileId: realDbTutor.id, savedAt: "2026-12-26T00:00:00Z" };
+    let saved: SavedTutorItem[] = [];
+    vi.mocked(getSavedTutors).mockImplementation(async () => saved);
+    vi.mocked(saveTutor)
+      .mockRejectedValueOnce(new Error("Network"))
+      .mockImplementation(async () => { saved = [entry]; });
+    vi.mocked(unsaveTutor).mockImplementation(async () => { saved = []; });
+    vi.mocked(getTutorById).mockResolvedValue({
+      ...realDbTutor,
+      availability: [],
+      courses: [],
+    });
+
+    const discovery = renderWithQuery(<TutorCard tutor={realDbTutor} />);
+    const heart = screen.getByRole("button", { name: "Lưu gia sư yêu thích" });
+    await waitFor(() => expect(heart).toBeEnabled());
+    fireEvent.click(heart);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Không thể cập nhật");
+    expect(heart).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(heart);
+    expect(await screen.findByRole("button", { name: "Bỏ lưu gia sư" })).toHaveAttribute("aria-pressed", "true");
+    expect(saveTutor).toHaveBeenCalledWith(realDbTutor.id);
+    discovery.unmount();
+
+    renderWithQuery(
+      <AuthenticatedAccountContext.Provider value={learner}>
+        <SavedTutorsClient />
+      </AuthenticatedAccountContext.Provider>
+    );
+    expect(await screen.findByRole("link", { name: realDbTutor.displayName })).toHaveAttribute(
+      "href", "/tutors/profile-100"
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Bỏ lưu gia sư" }));
+    expect(await screen.findByText("Bạn chưa lưu gia sư nào.")).toBeInTheDocument();
+    expect(unsaveTutor).toHaveBeenCalledWith(realDbTutor.id);
+  });
+
+  it("prompts guests to sign in to save from discovery", () => {
+    renderWithQuery(<TutorCard tutor={realDbTutor} onBookTrial={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Lưu gia sư yêu thích" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("Bạn cần đăng nhập để lưu gia sư.");
+    expect(saveTutor).not.toHaveBeenCalled();
+  });
+
   it("triggers onBookTrial and onSendMessage callbacks when clicked", () => {
     const onBookTrial = vi.fn();
     const onSendMessage = vi.fn();
@@ -147,7 +210,7 @@ describe("TutorCard Component", () => {
     );
     expect(
       screen.getByRole("link", { name: "Đăng nhập ngay" })
-    ).toHaveAttribute("href", "/login");
+    ).toHaveAttribute("href", "/login?next=%2Ftutors%2Fprofile-100%3Fhire%3D1");
   });
 
   it("opens HireTutorDialog when clicking Đăng ký ngay while authenticated", () => {

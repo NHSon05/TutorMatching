@@ -44,6 +44,10 @@ describe("LearnerNavigationRail and DashboardTopBar synchronization", () => {
     // Initial state: expanded
     expect(useUIStore.getState().mode).toBe("expanded");
     expect(screen.getByText("Edora")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Đã lưu" })).toHaveAttribute(
+      "href",
+      "/learner/saved-tutors"
+    );
 
     const toggleButton = screen.getByRole("button", {
       name: "Thu gọn thanh điều hướng",

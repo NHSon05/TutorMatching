@@ -34,7 +34,7 @@ export default function AdminNavbar() {
           <span className="hidden 2xl:inline font-bold tracking-tight">
             Edora
           </span>
-          <span className="hidden sm:inline rounded-full bg-red-50 text-status-error px-2.5 py-0.5 text-xs font-semibold border border-red-200 dark:bg-red-950/60 dark:border-red-900">
+          <span className="hidden sm:inline rounded-full bg-red-50 text-status-error px-2.5 py-0.5 text-sm font-semibold border border-red-200 dark:bg-red-950/60 dark:border-red-900">
             Quản trị
           </span>
         </Link>
@@ -69,13 +69,13 @@ export default function AdminNavbar() {
       }
       rightContent={
         <div className="flex items-center gap-2 sm:gap-3">
-          <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-green-50 dark:bg-green-950/60 text-green-700 dark:text-green-300 text-xs font-medium border border-green-200 dark:border-green-800">
+          <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-green-50 dark:bg-green-950/60 text-green-700 dark:text-green-300 text-sm font-medium border border-green-200 dark:border-green-800">
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
             <span>Superuser</span>
           </div>
           <Link
             href="/settings"
-            className="text-xs font-medium text-content-secondary hover:text-content-primary"
+            className="text-sm font-medium text-content-secondary hover:text-content-primary"
           >
             Cài đặt
           </Link>

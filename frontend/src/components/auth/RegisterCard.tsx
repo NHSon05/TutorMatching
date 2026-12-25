@@ -2,10 +2,11 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { TextField } from "@/components/ui/text-field";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import { useRegister } from "@/hooks/use-auth";
+import { useLogin, useRegister } from "@/hooks/use-auth";
 import Logo from "@assets/logo/Logo";
 import {
   DEFAULT_COUNTRY,
@@ -20,13 +21,17 @@ import {
   type RegistrationField,
 } from "./RegisterCard.types";
 import { AUTH_OPEN_TYPES } from "@/lib/navigation/transition-types";
+import { redirectAfterSignIn, withNext } from "@/lib/auth/post-login-redirect";
 
 export type * from "./RegisterCard.types";
 
 export default function RegisterCard({
   className = "",
+  next,
   onSuccess,
 }: RegisterCardProps = {}) {
+  const router = useRouter();
+
   // 1. Vai trò (Gia sư, Phụ Huynh, Học Sinh)
   const [role, setRole] = useState("TUTOR");
 
@@ -50,9 +55,11 @@ export default function RegisterCard({
   const [generalError, setGeneralError] = useState("");
   const {
     mutateAsync: registerAccount,
-    isPending: isSubmitting,
+    isPending: isRegistering,
     reset,
   } = useRegister();
+  const { mutateAsync: login, isPending: isSigningIn } = useLogin();
+  const isSubmitting = isRegistering || isSigningIn;
   const [isSuccess, setIsSuccess] = useState(false);
 
   const clearFieldError = (field: RegistrationField) => {
@@ -91,8 +98,19 @@ export default function RegisterCard({
         passwordConfirmation: confirmPassword,
         role: role === "TUTOR" ? "TUTOR" : "LEARNER",
       });
-      setIsSuccess(true);
       onSuccess?.();
+      try {
+        const account = await login({ email, password });
+        redirectAfterSignIn(
+          router,
+          account.role,
+          account.tutorProfileStatus,
+          next
+        );
+      } catch {
+        // The account exists; only the automatic sign-in failed.
+        setIsSuccess(true);
+      }
     } catch (error) {
       const apiError = error as RegistrationError;
       if (apiError.status === 409) {
@@ -422,7 +440,7 @@ export default function RegisterCard({
             >
               Đăng ký thành công. Bạn có thể{" "}
               <Link
-                href="/login"
+                href={withNext("/login", next)}
                 transitionTypes={AUTH_OPEN_TYPES}
                 className="font-semibold underline"
               >
@@ -451,7 +469,7 @@ export default function RegisterCard({
         <p className="text-center text-base text-gray-600 mt-3.5">
           Bạn đã có tài khoản?{" "}
           <Link
-            href="/login"
+            href={withNext("/login", next)}
             transitionTypes={AUTH_OPEN_TYPES}
             className="text-brand font-semibold hover:underline"
           >

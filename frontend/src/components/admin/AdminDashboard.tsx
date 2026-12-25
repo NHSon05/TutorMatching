@@ -5,11 +5,9 @@ import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getAdminDashboard } from "@/lib/api/admin-dashboard";
 import { getReviewQueue } from "@/lib/api/tutor-reviews";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
-  AlertTriangleIcon,
   ArrowRightIcon,
   BookOpenIcon,
   FileCheckIcon,
@@ -63,7 +61,6 @@ export default function AdminDashboard() {
   const totalRequests = requests
     ? Object.values(requests).reduce((sum, count) => sum + count, 0)
     : 0;
-  const pendingReviews = queue.data?.totalCount ?? 0;
   const loading = dashboard.isPending;
   const show = (value: number | undefined) =>
     loading || value === undefined ? "—" : fmt(value);
@@ -71,22 +68,13 @@ export default function AdminDashboard() {
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       <div className="flex flex-col gap-4 border-b border-border-default pb-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-semibold text-content-primary">
-              Bảng Điều Khiển Quản Trị
-            </h1>
-            <Badge variant="admin">Admin Portal</Badge>
-          </div>
-          <p className="mt-1 text-sm text-content-secondary">
-            Tổng quan chỉ số hoạt động toàn hệ thống Edora & vận hành ghép gia
-            sư.
-          </p>
-        </div>
+        <h1 className="text-2xl font-semibold text-content-primary">
+          Bảng điều khiển
+        </h1>
         <div className="flex items-center gap-3 text-sm text-content-secondary">
           {snapshot && (
             <span>
-              Cập nhật lúc{" "}
+              Cập nhật{" "}
               <time dateTime={snapshot.asOf}>
                 {formatVietnamDateTime(snapshot.asOf)}
               </time>
@@ -121,37 +109,9 @@ export default function AdminDashboard() {
         </Card>
       )}
 
-      {pendingReviews > 0 && (
-        <div className="flex flex-col justify-between gap-3 rounded-xl border border-status-warning/40 bg-status-warning-bg p-4 sm:flex-row sm:items-center">
-          <div className="flex items-start gap-3 sm:items-center">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-status-warning/15 text-status-warning">
-              <AlertTriangleIcon className="h-5 w-5" />
-            </span>
-            <div>
-              <p className="text-sm font-semibold text-status-warning-dark">
-                Có {fmt(pendingReviews)} hồ sơ gia sư mới đang chờ xét duyệt
-              </p>
-              <p className="mt-0.5 text-sm text-status-warning-dark/80">
-                Vui lòng kiểm tra bằng cấp, CCCD và thông tin giảng dạy để đảm
-                bảo gia sư đủ điều kiện hiển thị trên sàn.
-              </p>
-            </div>
-          </div>
-          <Button
-            asChild
-            variant="danger"
-            size="small"
-            className="shrink-0"
-            trailingIcon={<ArrowRightIcon className="h-4 w-4" />}
-          >
-            <Link href="/admin/tutor-approvals">Duyệt hồ sơ ngay</Link>
-          </Button>
-        </div>
-      )}
-
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          label="Tổng người dùng"
+          label="Người dùng"
           value={show(users ? totalUsers : undefined)}
           icon={<UsersIcon className="h-4 w-4" />}
           iconClass="bg-brand-50 text-brand"
@@ -165,27 +125,15 @@ export default function AdminDashboard() {
           }
         />
         <StatCard
-          label="Hồ sơ gia sư chờ duyệt"
+          label="Hồ sơ chờ duyệt"
           value={show(profiles?.PENDING_REVIEW)}
           tone="warning"
           icon={<FileCheckIcon className="h-4 w-4" />}
           iconClass="bg-status-warning/15 text-status-warning"
-          footer={
-            profiles && (
-              <>
-                <span>{fmt(profiles.APPROVED)} hồ sơ đã duyệt</span>
-                <Link
-                  href="/admin/tutor-approvals"
-                  className="font-semibold text-brand hover:underline"
-                >
-                  Xem chi tiết
-                </Link>
-              </>
-            )
-          }
+          footer={profiles && <span>{fmt(profiles.APPROVED)} đã duyệt</span>}
         />
         <StatCard
-          label="Lớp học đang diễn ra"
+          label="Lớp đang học"
           value={show(requests?.ACCEPTED)}
           tone="success"
           icon={<GraduationCapIcon className="h-4 w-4" />}
@@ -194,7 +142,7 @@ export default function AdminDashboard() {
             requests && (
               <>
                 <span className="font-semibold text-status-success">
-                  {fmt(requests.COMPLETED)} đã hoàn thành
+                  {fmt(requests.COMPLETED)} hoàn thành
                 </span>
                 <span>
                   {share(requests.ACCEPTED + requests.COMPLETED, totalRequests)}{" "}
@@ -205,7 +153,7 @@ export default function AdminDashboard() {
           }
         />
         <StatCard
-          label="Yêu cầu thuê chờ xử lý"
+          label="Yêu cầu chờ xử lý"
           value={show(
             requests ? requests.PENDING + requests.NEGOTIATING : undefined
           )}
@@ -215,7 +163,7 @@ export default function AdminDashboard() {
             requests && (
               <span>
                 {fmt(requests.PENDING)} chờ phản hồi •{" "}
-                {fmt(requests.NEGOTIATING)} đang thương lượng
+                {fmt(requests.NEGOTIATING)} thương lượng
               </span>
             )
           }
@@ -224,22 +172,39 @@ export default function AdminDashboard() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <QuickLink
+              href="/admin/tutor-approvals"
+              icon={<FileCheckIcon className="h-5 w-5" />}
+              iconClass="bg-status-error-bg text-status-error"
+              title="Duyệt hồ sơ gia sư"
+            />
+            <QuickLink
+              href="/admin/catalog"
+              icon={<BookOpenIcon className="h-5 w-5" />}
+              iconClass="bg-brand-50 text-brand"
+              title="Quản lý danh mục"
+            />
+            <QuickLink
+              href="/admin/users"
+              icon={<UsersIcon className="h-5 w-5" />}
+              iconClass="bg-admin-50 text-admin-600"
+              title="Quản lý tài khoản"
+            />
+          </div>
+
           <Card padding="medium">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-default pb-4">
               <div>
                 <h2 className="text-lg font-bold text-content-primary">
-                  Hồ sơ gia sư mới gửi yêu cầu
+                  Hồ sơ mới
                 </h2>
-                <p className="mt-0.5 text-sm text-content-secondary">
-                  Danh sách gia sư đã hoàn thiện hồ sơ onboarding và đang chờ
-                  duyệt lý lịch.
-                </p>
               </div>
               <Link
                 href="/admin/tutor-approvals"
                 className="flex items-center gap-1 text-sm font-semibold text-status-error hover:underline"
               >
-                Xem tất cả {fmt(pendingReviews)} hồ sơ
+                Xem tất cả
                 <ArrowRightIcon className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -253,7 +218,6 @@ export default function AdminDashboard() {
                   <tr>
                     <th className="px-3 py-3">Gia sư</th>
                     <th className="px-3 py-3">Thời gian nộp</th>
-                    <th className="px-3 py-3">Trạng thái</th>
                     <th className="px-3 py-3 text-right">Hành động</th>
                   </tr>
                 </thead>
@@ -261,7 +225,7 @@ export default function AdminDashboard() {
                   {queue.isPending ? (
                     <tr>
                       <td
-                        colSpan={4}
+                        colSpan={3}
                         className="px-3 py-6 text-center"
                         role="status"
                       >
@@ -270,7 +234,7 @@ export default function AdminDashboard() {
                     </tr>
                   ) : queue.isError ? (
                     <tr>
-                      <td colSpan={4} className="px-3 py-6 text-center">
+                      <td colSpan={3} className="px-3 py-6 text-center">
                         <span role="alert" className="text-status-error">
                           Không thể tải hàng đợi duyệt hồ sơ.
                         </span>
@@ -279,7 +243,7 @@ export default function AdminDashboard() {
                   ) : queue.data.items.length === 0 ? (
                     <tr>
                       <td
-                        colSpan={4}
+                        colSpan={3}
                         className="px-3 py-6 text-center text-content-secondary"
                       >
                         Không có hồ sơ nào đang chờ duyệt.
@@ -292,25 +256,15 @@ export default function AdminDashboard() {
                           <p className="font-semibold text-content-primary">
                             {item.displayName}
                           </p>
-                          <p className="text-sm text-content-secondary">
-                            Mã: {item.id.slice(0, 8)}...
-                          </p>
                         </td>
                         <td className="px-3 py-3 text-sm text-content-secondary">
                           {item.submittedAt
                             ? formatVietnamDateTime(item.submittedAt)
                             : "—"}
                         </td>
-                        <td className="px-3 py-3">
-                          <Badge variant="warning" shape="pill">
-                            Chờ duyệt
-                          </Badge>
-                        </td>
                         <td className="px-3 py-3 text-right">
                           <Button asChild variant="tertiary" size="small">
-                            <Link href="/admin/tutor-approvals">
-                              Xem xét duyệt
-                            </Link>
+                            <Link href="/admin/tutor-approvals">Duyệt</Link>
                           </Button>
                         </td>
                       </tr>
@@ -320,39 +274,12 @@ export default function AdminDashboard() {
               </table>
             </div>
           </Card>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <QuickLink
-              href="/admin/tutor-approvals"
-              icon={<FileCheckIcon className="h-5 w-5" />}
-              iconClass="bg-status-error-bg text-status-error"
-              title="Duyệt hồ sơ gia sư"
-              description="Xác thực bằng cấp & lý lịch"
-            />
-            <QuickLink
-              href="/admin/catalog"
-              icon={<BookOpenIcon className="h-5 w-5" />}
-              iconClass="bg-brand-50 text-brand"
-              title="Quản lý danh mục"
-              description="Môn học & khối lớp chuẩn"
-            />
-            <QuickLink
-              href="/admin/users"
-              icon={<UsersIcon className="h-5 w-5" />}
-              iconClass="bg-admin-50 text-admin-600"
-              title="Quản lý tài khoản"
-              description="Tìm kiếm & khóa tài khoản"
-            />
-          </div>
         </div>
 
         <Card padding="medium" className="h-fit">
-          <h2 className="text-lg font-bold text-content-primary">
-            Nhu cầu môn học hàng đầu
+          <h2 className="mb-4 text-lg font-bold text-content-primary">
+            Môn học được thuê nhiều
           </h2>
-          <p className="mb-4 mt-0.5 text-sm text-content-secondary">
-            Tỷ lệ yêu cầu thuê theo từng môn học trên tổng số yêu cầu.
-          </p>
           {loading ? (
             <p role="status" className="text-sm text-content-secondary">
               Đang tải...
@@ -376,7 +303,7 @@ export default function AdminDashboard() {
                         className={`shrink-0 ${TEXT_COLORS[index % TEXT_COLORS.length]}`}
                       >
                         {share(subject.requestCount, totalRequests)} (
-                        {fmt(subject.requestCount)} yêu cầu)
+                        {fmt(subject.requestCount)})
                       </span>
                     </div>
                     <div
@@ -405,13 +332,6 @@ export default function AdminDashboard() {
               </strong>{" "}
               yêu cầu thuê
             </span>
-            <Link
-              href="/admin/catalog"
-              className="flex items-center gap-1 font-semibold text-brand hover:underline"
-            >
-              Cập nhật danh mục
-              <ArrowRightIcon className="h-3.5 w-3.5" />
-            </Link>
           </div>
         </Card>
       </div>
@@ -470,13 +390,11 @@ function QuickLink({
   icon,
   iconClass,
   title,
-  description,
 }: {
   href: string;
   icon: ReactNode;
   iconClass: string;
   title: string;
-  description: string;
 }) {
   return (
     <Link href={href} className="group block">
@@ -490,10 +408,7 @@ function QuickLink({
         >
           {icon}
         </span>
-        <div>
-          <p className="text-sm font-semibold text-content-primary">{title}</p>
-          <p className="mt-0.5 text-sm text-content-secondary">{description}</p>
-        </div>
+        <p className="text-sm font-semibold text-content-primary">{title}</p>
       </Card>
     </Link>
   );

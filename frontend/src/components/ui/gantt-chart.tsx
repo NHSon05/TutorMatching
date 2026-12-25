@@ -39,7 +39,7 @@ export function GanttChart({
         <h3 className="text-base font-bold text-gray-900 dark:text-gray-100">
           {title}
         </h3>
-        <div className="flex items-center gap-3 text-xs">
+        <div className="flex items-center gap-3 text-sm">
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
             <span className="text-gray-500">Đã học xong</span>
@@ -58,7 +58,7 @@ export function GanttChart({
       <div className="overflow-x-auto">
         <div className="min-w-[650px]">
           {/* Header row: Chuyên đề & các Tuần */}
-          <div className="grid grid-cols-12 border-b border-gray-200 dark:border-gray-800 pb-2 text-xs font-semibold text-gray-400">
+          <div className="grid grid-cols-12 border-b border-gray-200 dark:border-gray-800 pb-2 text-sm font-semibold text-gray-400">
             <div className="col-span-4 pl-2">Chuyên đề học tập</div>
             <div className="col-span-8 grid" style={{ gridTemplateColumns: `repeat(${totalWeeks}, minmax(0, 1fr))` }}>
               {weeks.map((w) => (
@@ -77,14 +77,14 @@ export function GanttChart({
               const statusClass = statusStyles[task.status || "in-progress"] || statusStyles["in-progress"];
 
               return (
-                <div key={task.id} className="grid grid-cols-12 items-center py-2.5 text-xs">
+                <div key={task.id} className="grid grid-cols-12 items-center py-2.5 text-sm">
                   {/* Task name & category */}
                   <div className="col-span-4 pr-3 pl-2 truncate">
                     <span className="font-semibold text-gray-900 dark:text-gray-100 truncate block">
                       {task.name}
                     </span>
                     {task.category && (
-                      <span className="text-xs text-gray-400 font-normal">
+                      <span className="text-sm text-gray-400 font-normal">
                         {task.category}
                       </span>
                     )}

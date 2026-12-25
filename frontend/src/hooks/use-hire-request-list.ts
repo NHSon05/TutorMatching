@@ -2,6 +2,9 @@
 import { useReducer } from "react";
 import { useHireRequests } from "@/hooks/use-hire-requests";
 
+// Fills whole rows at every grid width (1, 2 or 4 columns).
+const PAGE_SIZE = 12;
+
 type Pages = { status: string; cursors: (string | undefined)[] };
 type Action =
   | { type: "filter"; status: string }
@@ -34,6 +37,7 @@ export function useHireRequestList() {
   const query = useHireRequests({
     status: pages.status || undefined,
     cursor: pages.cursors.at(-1),
+    pageSize: PAGE_SIZE,
   });
   return {
     ...query,

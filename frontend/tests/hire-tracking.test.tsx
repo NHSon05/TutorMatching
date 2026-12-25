@@ -26,6 +26,7 @@ const row = (id: string, status = "PENDING") => ({
   status,
   version: "v",
   createdAt: "2026-10-30T01:00:00Z",
+  conversationId: `chat-${id}`,
   learner: { id: "learner", displayName: "Học viên A" },
   tutor: { id: "tutor", displayName: "Gia sư B" },
 });
@@ -51,25 +52,28 @@ it("resets cursor on filter and account changes, supports keyboard filters and r
     })
   );
   const view = mount();
-  await screen.findByText(/Mã: first/);
-  expect(screen.getByRole("link", { name: "Xem chi tiết →" })).toHaveAttribute(
-    "href",
-    "/learner/requests/first"
+  expect(
+    await screen.findByRole("link", { name: "Xem chi tiết" })
+  ).toHaveAttribute("href", "/learner/requests/first");
+  fireEvent.click(screen.getByRole("button", { name: "Trang sau" }));
+  await waitFor(() =>
+    expect(screen.getByRole("link", { name: "Xem chi tiết" })).toHaveAttribute(
+      "href",
+      "/learner/requests/second"
+    )
   );
-  fireEvent.click(screen.getByRole("button", { name: "Tải trang tiếp theo" }));
-  await screen.findByText(/Mã: second/);
   expect(screen.getByText("Trang 2")).toBeInTheDocument();
   const all = screen.getByRole("tab", { name: "Tất cả trạng thái" });
   all.focus();
   await userEvent.keyboard("{ArrowRight}");
   await waitFor(() =>
     expect(state.list).toHaveBeenLastCalledWith(
-      { status: "PENDING", cursor: undefined },
+      { status: "PENDING", cursor: undefined, pageSize: 12 },
       expect.any(AbortSignal)
     )
   );
-  expect(screen.getByText("Trang 1")).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Tải trang tiếp theo" }));
+  expect(await screen.findByText("Trang 1")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Trang sau" }));
   await screen.findByText("Trang 2");
   state.account = { id: "learner-b" };
   view.rerender(
@@ -82,9 +86,9 @@ it("resets cursor on filter and account changes, supports keyboard filters and r
       screen.getByRole("tab", { name: "Tất cả trạng thái" })
     ).toHaveAttribute("aria-selected", "true")
   );
-  expect(screen.getByText("Trang 1")).toBeInTheDocument();
+  expect(await screen.findByText("Trang 1")).toBeInTheDocument();
   expect(state.list).toHaveBeenLastCalledWith(
-    { status: undefined, cursor: undefined },
+    { status: undefined, cursor: undefined, pageSize: 12 },
     expect.any(AbortSignal)
   );
 });
@@ -104,8 +108,8 @@ it("shows loading, failure with retry, and an empty result", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
   await screen.findByText("Không có yêu cầu nào phù hợp.");
   expect(
-    screen.getByRole("button", { name: "Tải trang tiếp theo" })
-  ).toBeDisabled();
+    screen.queryByRole("navigation", { name: "Phân trang yêu cầu" })
+  ).not.toBeInTheDocument();
 });
 it("renders all six Vietnamese status labels", async () => {
   const statuses = [
@@ -201,10 +205,47 @@ it("orders tied history by sequence, identifies participants and preserves missi
   const rows = within(
     screen.getByRole("region", { name: "Lịch sử trạng thái" })
   ).getAllByRole("listitem");
-  expect(rows[0]).toHaveTextContent("#1");
+  expect(rows[0]).toHaveTextContent("1 — Tạo yêu cầu");
   expect(rows[0]).toHaveTextContent("Người thực hiện: Học viên A");
   expect(rows[1]).toHaveTextContent("Người thực hiện: Gia sư B");
   expect(rows[2]).toHaveTextContent("Không có thông tin người thực hiện");
   expect(rows[2]).toHaveTextContent("Lý do: Bận lịch");
   expect(detail.history[0].sequence).toBe(3);
+});
+it("switches between list and grid and keeps the choice after leaving the page", async () => {
+  const item = row("first");
+  state.list.mockResolvedValue({
+    items: [
+      {
+        ...item,
+        tutor: { ...item.tutor, avatarUrl: "https://example.com/tutor.png" },
+      },
+    ],
+    nextCursor: null,
+  });
+  const view = mount();
+  const requests = () =>
+    screen.findByRole("list", { name: "Danh sách yêu cầu" });
+  expect(await requests()).not.toHaveClass("grid");
+  expect(screen.queryByAltText("Gia sư B")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("tab", { name: "Lưới" }));
+  expect(await requests()).toHaveClass("grid");
+  expect(screen.getByAltText("Gia sư B")).toHaveAttribute(
+    "src",
+    "https://example.com/tutor.png"
+  );
+  const messageLink = () => screen.getByRole("link", { name: "Nhắn tin" });
+  expect(messageLink()).toHaveAttribute(
+    "href",
+    "/messages?conversationId=chat-first"
+  );
+  view.unmount();
+  mount();
+  expect(await requests()).toHaveClass("grid");
+  fireEvent.click(screen.getByRole("tab", { name: "Danh sách" }));
+  expect(await requests()).not.toHaveClass("grid");
+  expect(messageLink()).toHaveAttribute(
+    "href",
+    "/messages?conversationId=chat-first"
+  );
 });

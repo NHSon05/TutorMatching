@@ -47,7 +47,7 @@ export function TutorLiveMatchedPostsFeed() {
           <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
             Yêu cầu tìm gia sư phù hợp theo thời gian thực
           </h2>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
             Tự động cập nhật khi học viên đăng nhu cầu khớp hồ sơ của bạn.
           </p>
         </div>
@@ -96,11 +96,11 @@ export function TutorLiveMatchedPostsFeed() {
                 </div>
               </div>
 
-              <p className="text-xs text-gray-700 dark:text-gray-300">
+              <p className="text-sm text-gray-700 dark:text-gray-300">
                 {item.rawContent}
               </p>
 
-              <div className="flex items-center gap-2 flex-wrap text-xs text-gray-500">
+              <div className="flex items-center gap-2 flex-wrap text-sm text-gray-500">
                 <span>
                   {item.districtName
                     ? `${item.districtName}, ${item.provinceName}`

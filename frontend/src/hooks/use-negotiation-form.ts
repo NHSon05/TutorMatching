@@ -54,12 +54,9 @@ export function useNegotiationForm(
   const edit = (patch: Partial<Draft>) => dispatch({ type: "edit", patch });
   const busy = mutation.isPending || draft.refreshing;
   async function submit() {
-    if (lock.current || draft.conflict) return;
-    if (draft.version !== detail.version) {
-      edit({
-        conflict: true,
-        error: "Điều khoản đã thay đổi. Làm mới và kiểm tra trước khi gửi lại.",
-      });
+    if (lock.current) return;
+    if (draft.conflict || draft.version !== detail.version) {
+      await refreshDraft("Điều khoản đã thay đổi. Hãy kiểm tra trước khi gửi lại.");
       return;
     }
     const price = draft.price.trim() ? Number(draft.price) : undefined;
@@ -92,6 +89,7 @@ export function useNegotiationForm(
     }
     lock.current = true;
     edit({ error: "", success: false });
+    let refreshMessage = "";
     try {
       const result = await mutation.mutateAsync({
         expectedVersion: draft.version,
@@ -101,33 +99,32 @@ export function useNegotiationForm(
       });
       dispatch({ type: "sent", version: result.version });
     } catch (error) {
-      edit({
-        conflict: error instanceof ApiError && error.status === 409,
-        error:
-          error instanceof ApiError && error.status === 409
-            ? "Yêu cầu đã thay đổi. Nội dung được giữ lại; hãy làm mới và kiểm tra trước khi gửi lại."
-            : error instanceof ApiError
-              ? Object.values(error.errors ?? {})
-                  .flat()
-                  .join(" ") || error.title
-              : "Chưa nhận được xác nhận. Hãy làm mới để kiểm tra đề xuất trước khi thử lại.",
-      });
+      if (error instanceof ApiError && error.status !== 409) {
+        edit({
+          error: Object.values(error.errors ?? {}).flat().join(" ") || error.title,
+        });
+      } else {
+        refreshMessage =
+          error instanceof ApiError
+            ? "Yêu cầu đã thay đổi. Hãy kiểm tra điều khoản trước khi gửi lại."
+            : "Chưa nhận được xác nhận. Hãy kiểm tra lịch sử đề xuất trước khi gửi lại.";
+      }
     } finally {
       lock.current = false;
     }
+    if (refreshMessage) await refreshDraft(refreshMessage);
   }
-  async function refreshDraft() {
-    if (lock.current) return;
+  async function refreshDraft(message: string) {
     lock.current = true;
-    edit({ refreshing: true });
+    edit({ refreshing: true, conflict: true, error: message, success: false });
+    const refreshError =
+      "Không thể làm mới. Nội dung đề xuất đã được giữ lại. Bấm Gửi đề xuất để thử làm mới lại.";
     try {
       const latest = await refresh();
       if (latest)
         edit({
           version: latest.version,
           conflict: false,
-          error: "",
-          success: false,
           ...(!draft.editSchedules
             ? {
                 schedules: latest.currentTerms.schedules.map((s) => ({ ...s })),
@@ -135,13 +132,13 @@ export function useNegotiationForm(
             : {}),
         });
       else
-        edit({ error: "Không thể làm mới. Nội dung đề xuất đã được giữ lại." });
+        edit({ error: refreshError });
     } catch {
-      edit({ error: "Không thể làm mới. Nội dung đề xuất đã được giữ lại." });
+      edit({ error: refreshError });
     } finally {
       edit({ refreshing: false });
       lock.current = false;
     }
   }
-  return { draft, edit, busy, submit, refreshDraft };
+  return { draft, edit, busy, submit };
 }

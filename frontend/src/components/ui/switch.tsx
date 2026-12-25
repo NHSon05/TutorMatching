@@ -30,8 +30,8 @@ const sizeConfig: Record<
     track: "w-8 h-4.5 p-0.5",
     thumb: "w-3.5 h-3.5",
     translate: "translate-x-3.5",
-    label: "text-xs",
-    helper: "text-xs",
+    label: "text-sm",
+    helper: "text-sm",
     spinner: "w-2.5 h-2.5",
   },
   medium: {
@@ -39,7 +39,7 @@ const sizeConfig: Record<
     thumb: "w-5 h-5",
     translate: "translate-x-5",
     label: "text-sm",
-    helper: "text-xs",
+    helper: "text-sm",
     spinner: "w-3.5 h-3.5",
   },
   large: {

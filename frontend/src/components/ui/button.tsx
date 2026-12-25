@@ -113,22 +113,22 @@ const sizeStyles: Record<
   }
 > = {
   small: {
-    button: "h-9 px-3.5 text-xs gap-1.5",
-    icon: "w-4 h-4 text-xs",
+    button: "h-9 px-3.5 text-sm gap-1.5",
+    icon: "w-4 h-4 text-sm",
     spinner: "w-3.5 h-3.5",
-    badge: "text-xs px-1.5 py-0.5 min-w-[18px]",
+    badge: "text-sm px-1.5 py-0.5 min-w-[18px]",
   },
   medium: {
     button: "h-11 px-4 text-sm gap-2",
     icon: "w-5 h-5 text-sm",
     spinner: "w-4 h-4",
-    badge: "text-xs px-2 py-0.5 min-w-[20px]",
+    badge: "text-sm px-2 py-0.5 min-w-[20px]",
   },
   large: {
     button: "h-12 px-5 text-base gap-2.5",
     icon: "w-5 h-5 text-base",
     spinner: "w-5 h-5",
-    badge: "text-xs px-2 py-0.5 min-w-[22px]",
+    badge: "text-sm px-2 py-0.5 min-w-[22px]",
   },
 };
 

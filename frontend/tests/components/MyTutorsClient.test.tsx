@@ -73,6 +73,7 @@ it("lists only in-progress (accepted) hires with agreed terms and actions", asyn
         learner: detail.learner,
         tutor: detail.tutor,
         createdAt: detail.createdAt,
+        conversationId: detail.conversationId,
       },
     ],
     nextCursor: null,

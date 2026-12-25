@@ -55,7 +55,7 @@ export default function MobileFilterSheetDemo() {
         }
       >
         <div className="space-y-4">
-          <p className="text-xs text-gray-600">Nội dung form bộ lọc chi tiết...</p>
+          <p className="text-sm text-gray-600">Nội dung form bộ lọc chi tiết...</p>
         </div>
       </Sheet>
     </div>

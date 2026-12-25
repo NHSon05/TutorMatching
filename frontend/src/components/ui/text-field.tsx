@@ -32,25 +32,25 @@ const sizeConfig: Record<
   }
 > = {
   small: {
-    input: "h-9 text-xs px-3",
-    container: "h-9 text-xs",
+    input: "h-9 text-sm px-3",
+    container: "h-9 text-sm",
     icon: "w-3.5 h-3.5",
-    label: "text-xs mb-1",
-    helper: "text-xs mt-1",
+    label: "text-sm mb-1",
+    helper: "text-sm mt-1",
   },
   medium: {
     input: "h-11 text-sm px-3.5",
     container: "h-11 text-sm",
     icon: "w-4 h-4",
     label: "text-sm font-semibold mb-1.5",
-    helper: "text-xs mt-1.5",
+    helper: "text-sm mt-1.5",
   },
   large: {
     input: "h-12 text-base px-4",
     container: "h-12 text-base",
     icon: "w-5 h-5",
     label: "text-sm font-semibold mb-1.5",
-    helper: "text-xs mt-1.5",
+    helper: "text-sm mt-1.5",
   },
 };
 
@@ -178,7 +178,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
           )}
 
           {suffix && (
-            <span className="pr-3 text-xs font-medium text-gray-500 dark:text-gray-400 shrink-0 select-none">
+            <span className="pr-3 text-sm font-medium text-gray-500 dark:text-gray-400 shrink-0 select-none">
               {suffix}
             </span>
           )}

@@ -327,9 +327,7 @@ public sealed class TutorOnboardingService(
         if (profile.TeachingLevels.Count == 0)
             AddError(errors, "teachingLevels", "Vui lòng chọn ít nhất một trình độ học sinh.");
 
-        // Step 2: Photo validation
-        if (string.IsNullOrWhiteSpace(profile.AvatarUrl) && string.IsNullOrWhiteSpace(user.AvatarUrl))
-            AddError(errors, "avatarUrl", "Vui lòng tải lên ảnh đại diện.");
+        // Step 2: the photo is optional; profiles without one show the tutor's initials.
 
         // Step 3: Certifications validation
         if (profile.HasCertifications && profile.Certifications.Count == 0)
@@ -339,11 +337,7 @@ public sealed class TutorOnboardingService(
         if (string.IsNullOrWhiteSpace(profile.EducationType))
             AddError(errors, "educationType", "Vui lòng chọn thông tin học vấn.");
 
-        // Step 5: Description validation
-        if (string.IsNullOrWhiteSpace(profile.Bio))
-            AddError(errors, "bio", "Vui lòng nhập giới thiệu bản thân (Bio).");
-        if (profile.ExperienceYears is null or < 0)
-            AddError(errors, "experienceYears", "Vui lòng nhập số năm kinh nghiệm hợp lệ.");
+        // Step 5: the description is optional; SaveDraftAsync already refuses negative years.
 
         // Step 6: Pricing validation
         if (profile.SessionRateVnd is not > 0)

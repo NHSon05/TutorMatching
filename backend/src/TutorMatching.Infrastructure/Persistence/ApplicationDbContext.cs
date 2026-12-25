@@ -126,6 +126,10 @@ public sealed class ApplicationDbContext(
             .HasDatabaseName("ux_asp_net_user_logins_user_id_login_provider");
         builder.Entity<TutorProfile>().Property(x => x.Version).IsConcurrencyToken();
         builder.Entity<TutorProfile>().Property(x => x.NormalizedDisplayName).HasMaxLength(100);
+        // Trigram index: serves both the substring and the typo-tolerant tutor name search.
+        builder.HasPostgresExtension("pg_trgm");
+        builder.Entity<TutorProfile>().HasIndex(x => x.NormalizedDisplayName)
+            .HasMethod("gin").HasOperators("gin_trgm_ops").HasDatabaseName("ix_tutor_profiles_name_trgm");
         SnakeCaseNaming.Apply(builder);
     }
 

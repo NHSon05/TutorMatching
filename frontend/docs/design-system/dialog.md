@@ -55,7 +55,7 @@ export default function DialogDemo() {
           </>
         }
       >
-        <p className="text-xs text-gray-600">
+        <p className="text-sm text-gray-600">
           Vui lòng nhập lý do khóa vào sổ nhật ký kiểm toán (Audit Log) theo quy định của hệ thống TutorMatching.
         </p>
       </Dialog>

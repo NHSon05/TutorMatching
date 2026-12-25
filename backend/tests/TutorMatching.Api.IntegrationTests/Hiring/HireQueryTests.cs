@@ -62,6 +62,36 @@ public sealed class HireQueryTests(PostgreSqlFixture postgres)
     }
 
     [Fact]
+    public async Task ListAndDetailAgreeOnConversationAndAvatarsPreferringTheTutorProfilePhoto()
+    {
+        await using var f = await HiringFixture.CreateAsync(postgres);
+        var id = (await Seed(f, 1, true))[0];
+        using var client = await f.CreateClientAsync(f.Learner);
+        async Task Expect(string? learner, string? tutor)
+        {
+            var item = (await Page(client))["items"]![0]!;
+            var detail = (await client.GetFromJsonAsync<JsonObject>($"/api/v1/hire-requests/{id}"))!;
+            foreach (var node in new[] { item, detail })
+            {
+                Assert.Equal(learner, node["learner"]!["avatarUrl"]?.GetValue<string>());
+                Assert.Equal(tutor, node["tutor"]!["avatarUrl"]?.GetValue<string>());
+            }
+            Assert.Equal(detail["conversationId"]!.GetValue<Guid>(), item["conversationId"]!.GetValue<Guid>());
+        }
+        async Task SetTutorPhotos(string? account, string? profile) => await f.WithDbAsync(async db => {
+            (await db.Users.SingleAsync(u => u.Id == f.Tutor.Id)).AvatarUrl = account;
+            (await db.TutorProfiles.SingleAsync(p => p.Id == f.TutorProfileId)).AvatarUrl = profile;
+            await db.SaveChangesAsync(); return true; });
+
+        await SetTutorPhotos(null, null);
+        await Expect(null, null);
+        await SetTutorPhotos("https://example.test/account.png", null);
+        await Expect(null, "https://example.test/account.png");
+        await SetTutorPhotos("https://example.test/account.png", "/uploads/avatars/profile.png");
+        await Expect(null, "/uploads/avatars/profile.png");
+    }
+
+    [Fact]
     public async Task FilterMembershipUsesCurrentStateWithoutDuplicatingSeenRows()
     {
         await using var f = await HiringFixture.CreateAsync(postgres); var ids = await Seed(f, 4, true);

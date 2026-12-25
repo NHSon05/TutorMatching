@@ -23,6 +23,7 @@ vi.mock("@/lib/auth/session", () => ({
 describe("GuestGuard", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    window.history.replaceState(null, "", "/login");
     useAuthStore.getState().clearAuth();
     vi.mocked(getSession).mockResolvedValue(null);
   });
@@ -59,6 +60,27 @@ describe("GuestGuard", () => {
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/", { transitionTypes: ["auth-in"] }));
     expect(screen.queryByText("Login Form Content")).not.toBeInTheDocument();
+  });
+
+  it("returns an authenticated LEARNER to the page they came from", async () => {
+    window.history.replaceState(null, "", "/login?next=%2Ftutors%2Ft1%3Fhire%3D1");
+    vi.mocked(getSession).mockResolvedValue({
+      id: "learner-1",
+      email: "learner@example.com",
+      fullName: "Learner User",
+      role: "LEARNER",
+      status: "ACTIVE",
+    });
+
+    render(
+      <QueryProvider>
+        <GuestGuard>
+          <p>Login Form Content</p>
+        </GuestGuard>
+      </QueryProvider>
+    );
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/tutors/t1?hire=1", { transitionTypes: ["auth-in"] }));
   });
 
   it("blocks and redirects authenticated TUTOR to /", async () => {

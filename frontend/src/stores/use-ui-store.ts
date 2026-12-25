@@ -16,6 +16,12 @@ export interface UIState {
   mode: NavigationRailMode;
 
   /**
+   * Kiểu hiển thị danh sách yêu cầu thuê
+   */
+  requestView: "list" | "grid";
+  setRequestView: (view: "list" | "grid") => void;
+
+  /**
    * Toggle trạng thái sidebar
    */
   toggleSidebar: () => void;
@@ -71,6 +77,8 @@ export const useUIStore = create<UIState>()(
     (set) => ({
       sidebarCollapsed: false,
       mode: "expanded",
+      requestView: "list",
+      setRequestView: (requestView) => set({ requestView }),
 
       toggleSidebar: () =>
         set((state) => {
@@ -139,6 +147,7 @@ export const useUIStore = create<UIState>()(
       partialize: (state) => ({
         sidebarCollapsed: state.sidebarCollapsed,
         mode: state.mode,
+        requestView: state.requestView,
       }),
     }
   )

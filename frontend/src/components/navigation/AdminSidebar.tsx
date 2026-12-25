@@ -79,7 +79,7 @@ export default function AdminSidebar({ onCloseMobile }: AdminSidebarProps) {
               <span className="font-bold text-lg tracking-tight text-content-primary group-hover:text-status-error transition-colors">
                 Edora
               </span>
-              <span className="text-xs font-semibold px-2 py-0.5 bg-red-50 text-status-error dark:bg-red-950/60 dark:text-red-300 rounded-full border border-red-200 dark:border-red-900">
+              <span className="text-sm font-semibold px-2 py-0.5 bg-red-50 text-status-error dark:bg-red-950/60 dark:text-red-300 rounded-full border border-red-200 dark:border-red-900">
                 Admin
               </span>
             </div>
@@ -152,14 +152,10 @@ export default function AdminSidebar({ onCloseMobile }: AdminSidebarProps) {
               />
               <div className="flex flex-col min-w-0">
                 <span
-                  className="text-xs font-semibold text-gray-900 dark:text-gray-100 truncate"
+                  className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate"
                   title={user.name}
                 >
                   {user.name}
-                </span>
-                <span className="text-xs text-green-600 font-medium flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-500 inline-block animate-pulse" />
-                  Superuser
                 </span>
               </div>
             </div>

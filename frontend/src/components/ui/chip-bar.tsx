@@ -82,7 +82,7 @@ export function ChipBar({
               key={chip.id}
               type="button"
               onClick={() => handleChipClick(chip.id)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 select-none cursor-pointer border ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-150 select-none cursor-pointer border ${
                 isSelected
                   ? "bg-gray-900 border-gray-900 text-white dark:bg-white dark:border-white dark:text-gray-900 shadow-2xs"
                   : "bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600"
@@ -92,7 +92,7 @@ export function ChipBar({
               <span>{chip.label}</span>
               {chip.count !== undefined && (
                 <span
-                  className={`text-xs px-1.5 py-0.2 rounded-full font-bold ${
+                  className={`text-sm px-1.5 py-0.2 rounded-full font-bold ${
                     isSelected
                       ? "bg-white/20 text-white dark:bg-gray-900/20 dark:text-gray-900"
                       : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400"

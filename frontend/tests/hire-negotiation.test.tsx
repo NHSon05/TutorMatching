@@ -60,7 +60,7 @@ describe("negotiation", () => {
       priceVnd: 170000,
     });
   });
-  it("preserves price and note on conflict; refresh never automatically resubmits", async () => {
+  it("refreshes automatically on conflict and preserves the draft for review", async () => {
     mutate.mockRejectedValueOnce(
       new ApiError(409, "Conflict", undefined, null, "/hire-requests")
     );
@@ -75,10 +75,12 @@ describe("negotiation", () => {
       target: { value: "Giữ bản nháp" },
     });
     send();
-    await screen.findByRole("alert");
-    expect(screen.getByRole("button", { name: "Gửi đề xuất" })).toBeDisabled();
-    fireEvent.click(
-      screen.getByRole("button", { name: "Làm mới để kiểm tra đề xuất" })
+    await waitFor(() => expect(refresh).toHaveBeenCalledOnce());
+    expect(
+      screen.queryByRole("button", { name: "Làm mới để kiểm tra đề xuất" })
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Hãy kiểm tra điều khoản trước khi gửi lại"
     );
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Gửi đề xuất" })).toBeEnabled()
@@ -104,39 +106,42 @@ describe("negotiation", () => {
       note: "Giữ bản nháp",
     });
   });
-  it("retains schedule edits on a network failure", async () => {
+  it("retains schedule edits and retries a failed refresh without resending", async () => {
     mutate.mockRejectedValue(new Error("Network"));
-    render(<NegotiationPanel detail={detail} onRefresh={vi.fn()} />);
+    const refresh = vi.fn().mockRejectedValueOnce(new Error("Network"));
+    refresh.mockResolvedValue(detail);
+    render(<NegotiationPanel detail={detail} onRefresh={refresh} />);
     fireEvent.click(screen.getByLabelText("Đề xuất lịch mới"));
     fireEvent.change(screen.getByLabelText("Giờ bắt đầu 1"), {
       target: { value: "19:00" },
     });
     send();
-    await screen.findByRole("alert");
+    await screen.findByText(/Không thể làm mới/);
     expect(screen.getByLabelText("Giờ bắt đầu 1")).toHaveValue("19:00");
     expect(mutate).toHaveBeenCalledWith({
       expectedVersion: "v1",
       schedules: [{ dayOfWeek: 1, startTime: "19:00", endTime: "20:00" }],
     });
+    send();
+    await waitFor(() => expect(refresh).toHaveBeenCalledTimes(2));
+    expect(mutate).toHaveBeenCalledOnce();
   });
-  it("blocks stale draft versions after background refresh", () => {
+  it("blocks stale draft versions after background refresh", async () => {
+    const latest = { ...detail, version: "v2" };
+    const refresh = vi.fn().mockResolvedValue(latest);
     const { rerender } = render(
-      <NegotiationPanel detail={detail} onRefresh={vi.fn()} />
+      <NegotiationPanel detail={detail} onRefresh={refresh} />
     );
     fireEvent.change(screen.getByLabelText("Giá thương lượng (VND/buổi)"), {
       target: { value: "170000" },
     });
     rerender(
-      <NegotiationPanel
-        detail={{ ...detail, version: "v2" }}
-        onRefresh={vi.fn()}
-      />
+      <NegotiationPanel detail={latest} onRefresh={refresh} />
     );
     send();
     expect(mutate).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert")).toHaveTextContent(
-      "Điều khoản đã thay đổi"
-    );
+    await screen.findByText(/Điều khoản đã thay đổi/);
+    await waitFor(() => expect(refresh).toHaveBeenCalledOnce());
   });
   it("renders ordered proposal snapshots and only exposes server-authorized acceptance", () => {
     const proposed = {

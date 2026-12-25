@@ -55,6 +55,33 @@ public sealed class TutorSearchTests(PostgreSqlFixture fixture)
         var missing = await client.GetFromJsonAsync<JsonElement>("/api/v1/tutors?name=unmatched"); Assert.Equal(0, missing.GetProperty("totalCount").GetInt32());
     }
     [Fact]
+    public async Task NameSearchToleratesTyposAndRanksExactNamesFirst()
+    {
+        await using var factory = await fixture.CreateFactoryAsync(); var ids = await Seed(factory);
+        async Task Rename(Guid id, string name)
+        {
+            await using var scope = factory.Services.CreateAsyncScope();
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            await db.TutorProfiles.Where(p => p.Id == id).ExecuteUpdateAsync(s => s.SetProperty(p => p.NormalizedDisplayName, ApplicationDbContext.NormalizeSearchName(name)));
+        }
+        await Rename(ids[0], "Nguyễn Thị Thảo"); await Rename(ids[1], "Huỳnh Đức Thanh");
+        using var client = factory.CreateApiClient();
+        async Task<Guid[]> Find(string name, string sort = "newest") =>
+            (await client.GetFromJsonAsync<JsonElement>($"/api/v1/tutors?sort={sort}&name={Uri.EscapeDataString(name)}"))
+                .GetProperty("items").EnumerateArray().Select(x => x.GetProperty("id").GetGuid()).ToArray();
+
+        Assert.Equal([ids[0]], await Find("Nguyn"));
+        Assert.Equal([ids[0]], await Find("thảo nguyen"));
+        Assert.Equal([ids[1]], await Find("hunh duc"));
+        Assert.Equal([ids[1]], await Find("Thah Huỳnh"));
+        Assert.Empty(await Find("pham thao"));
+        // Both names resemble the query; the exact one leads whatever the sort.
+        Assert.Equal([ids[0], ids[1]], await Find("Thảo", "priceDesc"));
+        Assert.Equal([ids[1], ids[0]], await Find("Thanh", "priceAsc"));
+        Assert.Empty(await Find("!&|:*"));
+        Assert.Equal([ids[0]], await Find("nguyen & !("));
+    }
+    [Fact]
     public async Task PagingUsesSessionPriceStableOrderAndNoStore()
     {
         await using var factory = await fixture.CreateFactoryAsync(); await Seed(factory); using var client = factory.CreateApiClient();

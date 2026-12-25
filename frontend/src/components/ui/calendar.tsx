@@ -120,7 +120,7 @@ export function Calendar({
           <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100">
             Tháng {currentMonth.getMonth() + 1}, {currentMonth.getFullYear()}
           </h3>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
             Tổng cộng {events.length} sự kiện & ca học được lên lịch
           </p>
         </div>
@@ -129,7 +129,7 @@ export function Calendar({
           <button
             type="button"
             onClick={handleToday}
-            className="px-3 py-1 text-xs font-semibold rounded-lg border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer"
+            className="px-3 py-1 text-sm font-semibold rounded-lg border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer"
           >
             Hôm nay
           </button>
@@ -176,7 +176,7 @@ export function Calendar({
         {DAYS_OF_WEEK.map((w) => (
           <div
             key={w}
-            className="text-xs font-semibold text-gray-400 dark:text-gray-500 py-1"
+            className="text-sm font-semibold text-gray-400 dark:text-gray-500 py-1"
           >
             {w}
           </div>
@@ -212,7 +212,7 @@ export function Calendar({
               }`}
             >
               <span
-                className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold ${
+                className={`w-6 h-6 rounded-full flex items-center justify-center text-sm font-semibold ${
                   isToday
                     ? "bg-brand text-white font-bold"
                     : "text-gray-800 dark:text-gray-200"

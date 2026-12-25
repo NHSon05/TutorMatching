@@ -184,7 +184,7 @@ export function DateRangePicker({
       {isOpen && (
         <div className="absolute z-50 mt-1.5 p-3.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-xl w-72 animate-in fade-in-50 zoom-in-95 duration-100">
           <div className="flex items-center justify-between mb-3 px-1">
-            <span className="text-xs font-bold text-gray-900 dark:text-gray-100">
+            <span className="text-sm font-bold text-gray-900 dark:text-gray-100">
               Tháng {viewMonth.getMonth() + 1}, {viewMonth.getFullYear()}
             </span>
             <div className="flex items-center gap-1">
@@ -275,7 +275,7 @@ export function DateRangePicker({
                   <button
                     type="button"
                     onClick={() => handleDayClick(dateObj)}
-                    className={`h-7 w-7 mx-auto rounded-lg text-xs flex items-center justify-center transition-all ${
+                    className={`h-7 w-7 mx-auto rounded-lg text-sm flex items-center justify-center transition-all ${
                       isStart || isEnd
                         ? "bg-brand text-white font-bold shadow-xs"
                         : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
@@ -291,7 +291,7 @@ export function DateRangePicker({
       )}
 
       {helperText && (
-        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
           {helperText}
         </p>
       )}

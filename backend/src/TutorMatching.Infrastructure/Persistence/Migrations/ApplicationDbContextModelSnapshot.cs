@@ -21,6 +21,7 @@ namespace TutorMatching.Infrastructure.Persistence.Migrations
                 .HasAnnotation("ProductVersion", "10.0.12")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
@@ -1979,6 +1980,12 @@ namespace TutorMatching.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("DistrictCode")
                         .HasDatabaseName("ix_tutor_profiles_district_code");
+
+                    b.HasIndex("NormalizedDisplayName")
+                        .HasDatabaseName("ix_tutor_profiles_name_trgm");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("NormalizedDisplayName"), "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("NormalizedDisplayName"), new[] { "gin_trgm_ops" });
 
                     b.HasIndex("ProvinceCode")
                         .HasDatabaseName("ix_tutor_profiles_province_code");

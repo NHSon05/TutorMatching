@@ -162,12 +162,12 @@ function ToastItem({
 
       <div className="flex-1 min-w-0 pt-0.5">
         {toast.title && (
-          <h4 className="text-xs font-bold text-gray-900 dark:text-gray-100">
+          <h4 className="text-sm font-bold text-gray-900 dark:text-gray-100">
             {toast.title}
           </h4>
         )}
         {toast.description && (
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
             {toast.description}
           </p>
         )}

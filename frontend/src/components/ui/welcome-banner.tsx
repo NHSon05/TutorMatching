@@ -65,7 +65,7 @@ export function WelcomeBanner({
           {title}
         </h2>
         {description && (
-          <p className={`text-xs sm:text-sm leading-relaxed ${styles.desc}`}>
+          <p className={`text-sm leading-relaxed ${styles.desc}`}>
             {description}
           </p>
         )}

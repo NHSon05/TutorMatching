@@ -38,7 +38,7 @@ export default function TutorNavbar() {
             <Logo variant="gradient" size={32} className="shrink-0" />
             <span className="font-bold text-gray-900 tracking-tight">
               Edora{" "}
-              <span className="text-xs font-semibold px-2 py-0.5 bg-brand-50 text-brand-700 rounded-full ml-1">
+              <span className="text-sm font-semibold px-2 py-0.5 bg-brand-50 text-brand-700 rounded-full ml-1">
                 {isOnboarding ? "Hoàn thiện hồ sơ" : "Gia sư"}
               </span>
             </span>
@@ -71,7 +71,7 @@ export default function TutorNavbar() {
           {visibleItems.length > 0 && isTutor && (
             <Link
               href="/profile"
-              className="text-xs font-medium text-gray-600 hover:text-gray-900"
+              className="text-sm font-medium text-gray-600 hover:text-gray-900"
             >
               Tài khoản
             </Link>

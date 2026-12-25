@@ -47,21 +47,21 @@ describe("Tutor request pages", () => {
       refetch: mocks.refresh,
     }));
     render(<TutorRequestsPage />);
-    fireEvent.click(screen.getByRole("button", { name: "Tải trang tiếp theo" }));
-    expect(mocks.list).toHaveBeenLastCalledWith({ cursor: "page2" });
-    fireEvent.click(screen.getByRole("button", { name: "Tải trang tiếp theo" }));
-    expect(mocks.list).toHaveBeenLastCalledWith({ cursor: "page3" });
+    fireEvent.click(screen.getByRole("button", { name: "Trang sau" }));
+    expect(mocks.list).toHaveBeenLastCalledWith({ cursor: "page2", pageSize: 12 });
+    fireEvent.click(screen.getByRole("button", { name: "Trang sau" }));
+    expect(mocks.list).toHaveBeenLastCalledWith({ cursor: "page3", pageSize: 12 });
     fireEvent.click(screen.getByRole("button", { name: "Trang trước" }));
-    expect(mocks.list).toHaveBeenLastCalledWith({ cursor: "page2" });
+    expect(mocks.list).toHaveBeenLastCalledWith({ cursor: "page2", pageSize: 12 });
     fireEvent.click(screen.getByRole("button", { name: "Về trang đầu" }));
-    expect(mocks.list).toHaveBeenLastCalledWith({ cursor: undefined });
+    expect(mocks.list).toHaveBeenLastCalledWith({ cursor: undefined, pageSize: 12 });
   });
 
   it("retains draft after actual ApiError 409 and failed refresh without resubmitting", async () => {
     mocks.reject.mockRejectedValue(new ApiError(409, "Conflict", undefined, null, "/hire-requests"));
     const params = Promise.resolve({ id: "request-1" });
     await act(async () => { render(<Suspense><TutorRequestDetailPage params={params} /></Suspense>); });
-    fireEvent.click(screen.getByRole("button", { name: "Từ chối yêu cầu..." }));
+    fireEvent.click(screen.getByRole("button", { name: /^Từ chối$/ }));
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "Bận lịch" } });
     fireEvent.click(screen.getByRole("button", { name: "Xác nhận từ chối" }));
     await screen.findByText("Dữ liệu yêu cầu đã được cập nhật bởi thao tác khác.");
@@ -94,11 +94,11 @@ describe("Tutor request pages", () => {
   it("clears private drafts when the account changes", async () => {
     const params = Promise.resolve({ id: "request-1" });
     const view = await act(async () => render(<Suspense><TutorRequestDetailPage params={params} /></Suspense>));
-    fireEvent.click(screen.getByRole("button", { name: "Từ chối yêu cầu..." }));
+    fireEvent.click(screen.getByRole("button", { name: /^Từ chối$/ }));
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "Private draft" } });
     mocks.account = { id: "tutor-2" };
     view.rerender(<Suspense><TutorRequestDetailPage params={params} /></Suspense>);
-    fireEvent.click(screen.getByRole("button", { name: "Từ chối yêu cầu..." }));
+    fireEvent.click(screen.getByRole("button", { name: /^Từ chối$/ }));
     expect(screen.getByRole("textbox")).toHaveValue("");
   });
 });

@@ -4,6 +4,8 @@ export interface SegmentedControlOption {
   value: string;
   label: React.ReactNode;
   icon?: React.ReactNode;
+  /** Shows only the icon; the label stays as the accessible name and tooltip. */
+  iconOnly?: boolean;
   badge?: string | number;
   disabled?: boolean;
 }
@@ -21,22 +23,22 @@ export interface SegmentedControlProps {
 
 const sizeConfig = {
   small: {
-    container: "p-0.5 rounded-lg text-xs",
-    button: "px-2.5 py-1 text-xs gap-1.5",
+    container: "p-0.5 rounded-lg text-sm",
+    button: "px-2.5 py-1 text-sm gap-1.5",
     icon: "w-3.5 h-3.5",
-    badge: "text-xs px-1 py-0.2",
+    badge: "text-sm px-1 py-0.2",
   },
   medium: {
     container: "p-1 rounded-xl text-sm",
-    button: "px-3.5 py-1.5 text-xs font-semibold gap-2",
+    button: "px-3.5 py-1.5 text-sm font-semibold gap-2",
     icon: "w-4 h-4",
-    badge: "text-xs px-1.5 py-0.5",
+    badge: "text-sm px-1.5 py-0.5",
   },
   large: {
     container: "p-1.5 rounded-xl text-base",
     button: "px-4 py-2 text-sm font-semibold gap-2",
     icon: "w-4.5 h-4.5",
-    badge: "text-xs px-2 py-0.5",
+    badge: "text-sm px-2 py-0.5",
   },
 };
 
@@ -85,6 +87,11 @@ export function SegmentedControl({
             type="button"
             role="tab"
             aria-selected={isSelected}
+            title={
+              opt.iconOnly && typeof opt.label === "string"
+                ? opt.label
+                : undefined
+            }
             disabled={isItemDisabled}
             onClick={() => handleSelect(opt.value, opt.disabled)}
             className={`inline-flex items-center justify-center rounded-lg transition-all duration-150 cursor-pointer font-medium ${
@@ -100,7 +107,9 @@ export function SegmentedControl({
             {opt.icon && (
               <span className={`shrink-0 ${currentSize.icon}`}>{opt.icon}</span>
             )}
-            <span>{opt.label}</span>
+            <span className={opt.iconOnly ? "sr-only" : undefined}>
+              {opt.label}
+            </span>
             {opt.badge !== undefined && (
               <span
                 className={`ml-1 rounded-full font-bold leading-none ${currentSize.badge} ${

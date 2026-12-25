@@ -155,8 +155,18 @@ it("shows login required alert when clicking Thuê gia sư while unauthenticated
   );
   expect(screen.getByRole("link", { name: "Đăng nhập ngay" })).toHaveAttribute(
     "href",
-    "/login"
+    "/login?next=%2Ftutors%2Fprofile-1%3Fhire%3D1"
   );
+});
+
+it("reopens the hire form only once the returning learner is signed in", async () => {
+  window.history.replaceState(null, "", "/tutors/profile-1?hire=1");
+  view();
+  await screen.findByRole("button", { name: "Thuê gia sư" });
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  act(() => signInAs("LEARNER"));
+  expect(await screen.findByRole("dialog")).toHaveTextContent("Đăng ký học");
+  expect(window.location.search).toBe("");
 });
 
 function signInAs(role: "LEARNER" | "TUTOR") {
@@ -270,4 +280,33 @@ it("shows the cover header with qualification and a subjects chip", async () => 
   ).toBeInTheDocument();
   expect(screen.getByText("Cử nhân · ĐH Sư phạm")).toBeInTheDocument();
   expect(screen.getByText(/Toán · Vật lý\s*\+1/)).toBeInTheDocument();
+});
+
+it("shares the profile link with a short summary, and says so when copying fails", async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+  try {
+    view();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Chia sẻ hồ sơ" })
+    );
+    const dialog = within(screen.getByRole("dialog"));
+    const url = `${window.location.origin}/tutors/profile-1`;
+    expect(dialog.getByLabelText("Liên kết hồ sơ")).toHaveValue(url);
+    expect(dialog.getByText(/đ \/ buổi học/)).toBeInTheDocument();
+
+    fireEvent.click(dialog.getByRole("button", { name: "Sao chép liên kết" }));
+    expect(
+      await dialog.findByRole("button", { name: "Đã sao chép" })
+    ).toBeInTheDocument();
+    expect(writeText).toHaveBeenCalledWith(url);
+
+    writeText.mockRejectedValue(new Error("denied"));
+    fireEvent.click(dialog.getByRole("button", { name: "Đã sao chép" }));
+    expect(await dialog.findByRole("alert")).toHaveTextContent(
+      "Không sao chép được"
+    );
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

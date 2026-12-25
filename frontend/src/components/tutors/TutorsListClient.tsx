@@ -150,11 +150,11 @@ export function TutorSearchView({
   const [isLoginAlertOpen, setIsLoginAlertOpen] = useState(false);
   const isAuthenticated = useIsViewerAuthenticated();
   const handleHireTutorClick = (tutorId: string) => {
+    setSelectedHireTutorId(tutorId);
     if (!isAuthenticated) {
       setIsLoginAlertOpen(true);
       return;
     }
-    setSelectedHireTutorId(tutorId);
     setIsHireOpen(true);
   };
   const [name, setName] = useState(params.get("name") ?? "");
@@ -642,6 +642,7 @@ export function TutorSearchView({
         />
         <LoginRequiredDialog
           isOpen={isLoginAlertOpen}
+          tutorId={selectedHireTutorId}
           onClose={() => setIsLoginAlertOpen(false)}
         />
       </div>

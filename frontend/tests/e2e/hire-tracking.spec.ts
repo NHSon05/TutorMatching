@@ -40,16 +40,20 @@ test("both participants track six states, pagination and history; outsiders see 
     await login(`${role}@example.test`);
     await page.goto(`/${role}/requests`);
     const list = page.getByRole("list", { name: "Danh sách yêu cầu" });
-    await expect(list.getByRole("link")).toHaveCount(20);
+    await expect(list.getByRole("link", { name: "Xem chi tiết" })).toHaveCount(
+      12
+    );
     const firstLinks = await list
-      .getByRole("link")
+      .getByRole("link", { name: "Xem chi tiết" })
       .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
     privateId = firstLinks[0]!.split("/").at(-1)!;
-    await page.getByRole("button", { name: "Tải trang tiếp theo" }).click();
+    await page.getByRole("button", { name: "Trang sau" }).click();
     await expect(page.getByText("Trang 2", { exact: true })).toBeVisible();
-    await expect(list.getByRole("link")).toHaveCount(4);
+    await expect(list.getByRole("link", { name: "Xem chi tiết" })).toHaveCount(
+      12
+    );
     const nextLinks = await list
-      .getByRole("link")
+      .getByRole("link", { name: "Xem chi tiết" })
       .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
     expect(nextLinks.some((link) => firstLinks.includes(link))).toBe(false);
     for (const label of labels) {
@@ -57,10 +61,14 @@ test("both participants track six states, pagination and history; outsiders see 
       await expect(
         page.getByRole("tab", { name: label, exact: true })
       ).toHaveAttribute("aria-selected", "true");
-      await expect(page.getByText("Trang 1", { exact: true })).toBeVisible();
-      await expect(list.getByRole("link")).toHaveCount(4);
+      await expect(
+        page.getByRole("navigation", { name: "Phân trang yêu cầu" })
+      ).toHaveCount(0);
+      await expect(
+        list.getByRole("link", { name: "Xem chi tiết" })
+      ).toHaveCount(4);
       await expect(list.getByText(label, { exact: true })).toHaveCount(4);
-      await list.getByRole("link").first().click();
+      await list.getByRole("link", { name: "Xem chi tiết" }).first().click();
       await expect(
         page.getByRole("status", { name: "Trạng thái yêu cầu" })
       ).toHaveText(label);
@@ -86,9 +94,7 @@ test("both participants track six states, pagination and history; outsiders see 
         await expect(
           page.getByText("Thỏa thuận đã thống nhất (Final Agreement)")
         ).toBeVisible();
-      await page
-        .getByRole("link", { name: "← Quay lại danh sách yêu cầu" })
-        .click();
+      await page.getByRole("link", { name: "Quay lại" }).click();
     }
   }
   for (const role of ["learner", "tutor"]) {

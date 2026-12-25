@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import type { HireTrackingAction } from "@/hooks/use-hire-requests";
 import { HireSessionsCard } from "./HireSessionsCard";
 import { HireRequestTimeline } from "./HireRequestTimeline";
@@ -353,12 +352,6 @@ export function HireRequestDetail({
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-2">
               <HireRequestTimeline detail={detail} />
-              <Link
-                href="/messages"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition-colors"
-              >
-                Nhắn tin
-              </Link>
             </div>
           </div>
 
@@ -381,8 +374,9 @@ export function HireRequestDetail({
             </div>
           </div>
 
-          {/* Action buttons (pay/review/cancel/complete) when permitted */}
-          {(canPay ||
+          {(canAccept ||
+            canReject ||
+            canPay ||
             canIssueBill ||
             canConfirmCash ||
             canConfirmTransfer ||
@@ -392,6 +386,27 @@ export function HireRequestDetail({
             completeBlockedReason) && (
             <div className="space-y-2 mt-4">
               <div className="flex flex-wrap justify-end gap-2">
+                {canAccept && (
+                  <Button
+                    variant="success"
+                    onClick={onAccept}
+                    isLoading={isAccepting}
+                    disabled={isAccepting || isRejecting}
+                  >
+                    {detail.proposals.length
+                      ? "Chấp nhận đề xuất mới nhất"
+                      : "Chấp nhận"}
+                  </Button>
+                )}
+                {canReject && !showRejectForm && (
+                  <Button
+                    variant="danger"
+                    onClick={() => setShowRejectForm(true)}
+                    disabled={isAccepting || isRejecting}
+                  >
+                    Từ chối
+                  </Button>
+                )}
                 {canIssueBill && (
                   <Button
                     variant="brand"
@@ -506,6 +521,47 @@ export function HireRequestDetail({
                   </Button>
                 )}
               </div>
+              {canReject && showRejectForm && (
+                <form
+                  onSubmit={handleRejectSubmit}
+                  className="mt-4 p-4 rounded-xl border border-rose-200 bg-rose-50/50 space-y-3"
+                >
+                  <TextArea
+                    label="Lý do từ chối (bắt buộc)"
+                    placeholder="Nhập lý do từ chối để học viên nắm thông tin (1–1000 ký tự)..."
+                    rows={4}
+                    maxLength={1000}
+                    showCount
+                    value={reason}
+                    onChange={(e) => {
+                      setReason(e.target.value);
+                      if (reasonError) setReasonError(null);
+                    }}
+                    error={reasonError || undefined}
+                    helperText="Lý do không được chỉ chứa khoảng trắng, tối đa 1000 ký tự."
+                  />
+                  <div className="flex items-center gap-2 pt-2">
+                    <Button
+                      type="submit"
+                      variant="danger"
+                      size="small"
+                      isLoading={isRejecting}
+                      disabled={isAccepting || isRejecting}
+                    >
+                      Xác nhận từ chối
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="small"
+                      onClick={() => setShowRejectForm(false)}
+                      disabled={isRejecting}
+                    >
+                      Hủy
+                    </Button>
+                  </div>
+                </form>
+              )}
               {(canIssueBill && !showsOpenBill) ||
               (canConfirmCash && billsPerLesson) ? (
                 <p className="text-sm text-content-secondary text-end">
@@ -682,87 +738,6 @@ export function HireRequestDetail({
             disabled={isAccepting || isRejecting}
           />
         )}
-
-      {/* Response Actions for participants */}
-      {(canAccept || canReject) && (
-        <Card className="border-brand/40">
-          <CardHeader>
-            <CardTitle>Phản hồi yêu cầu</CardTitle>
-            <p className="text-sm text-content-secondary">
-              Kiểm tra điều khoản hiện tại trước khi phản hồi. Chỉ bên nhận được
-              chấp nhận đề xuất mới nhất.
-            </p>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex flex-wrap gap-3">
-              {canAccept && (
-                <Button
-                  variant="success"
-                  onClick={onAccept}
-                  isLoading={isAccepting}
-                  disabled={isAccepting || isRejecting}
-                >
-                  {detail.proposals.length
-                    ? "Chấp nhận đề xuất mới nhất"
-                    : "Chấp nhận yêu cầu"}
-                </Button>
-              )}
-              {canReject && !showRejectForm && (
-                <Button
-                  variant="danger"
-                  onClick={() => setShowRejectForm(true)}
-                  disabled={isAccepting || isRejecting}
-                >
-                  Từ chối yêu cầu...
-                </Button>
-              )}
-            </div>
-
-            {/* Rejection Form */}
-            {canReject && showRejectForm && (
-              <form
-                onSubmit={handleRejectSubmit}
-                className="mt-4 p-4 rounded-xl border border-rose-200 bg-rose-50/50 space-y-3"
-              >
-                <TextArea
-                  label="Lý do từ chối (bắt buộc)"
-                  placeholder="Nhập lý do từ chối để học viên nắm thông tin (1–1000 ký tự)..."
-                  rows={4}
-                  maxLength={1000}
-                  showCount
-                  value={reason}
-                  onChange={(e) => {
-                    setReason(e.target.value);
-                    if (reasonError) setReasonError(null);
-                  }}
-                  error={reasonError || undefined}
-                  helperText="Lý do không được chỉ chứa khoảng trắng, tối đa 1000 ký tự."
-                />
-                <div className="flex items-center gap-2 pt-2">
-                  <Button
-                    type="submit"
-                    variant="danger"
-                    size="small"
-                    isLoading={isRejecting}
-                    disabled={isAccepting || isRejecting}
-                  >
-                    Xác nhận từ chối
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="small"
-                    onClick={() => setShowRejectForm(false)}
-                    disabled={isRejecting}
-                  >
-                    Hủy
-                  </Button>
-                </div>
-              </form>
-            )}
-          </CardContent>
-        </Card>
-      )}
 
       {detail.review && (
         <HireReviewCard

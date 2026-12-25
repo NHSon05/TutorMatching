@@ -50,7 +50,7 @@ export function TutorLayoutShell({ children }: { children: React.ReactNode }) {
               <span className="font-bold text-lg sm:text-xl tracking-tight text-content-primary group-hover:text-brand-600 transition-colors">
                 Edora
               </span>
-              <span className="text-xs font-semibold px-2.5 py-0.5 bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300 rounded-full border border-brand-200 dark:border-brand-800">
+              <span className="hidden sm:inline text-sm font-semibold px-2.5 py-0.5 bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300 rounded-full border border-brand-200 dark:border-brand-800">
                 {isOnboarding ? "Hoàn thiện hồ sơ" : "Gia sư"}
               </span>
             </div>
@@ -66,7 +66,7 @@ export function TutorLayoutShell({ children }: { children: React.ReactNode }) {
                   data-testid="tutor-header-avatar"
                 />
                 <span
-                  className="hidden sm:inline text-xs font-medium text-content-secondary"
+                  className="hidden sm:inline text-sm font-medium text-content-secondary"
                   title={user.name}
                 >
                   {user.name}

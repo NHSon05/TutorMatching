@@ -22,7 +22,7 @@ const sizeConfig: Record<
   }
 > = {
   xsmall: { box: "w-6 h-6", text: "text-[10px]", status: "w-1.5 h-1.5 border" },
-  small: { box: "w-8 h-8", text: "text-xs", status: "w-2 h-2 border" },
+  small: { box: "w-8 h-8", text: "text-sm", status: "w-2 h-2 border" },
   medium: { box: "w-10 h-10", text: "text-sm", status: "w-2.5 h-2.5 border-2" },
   large: { box: "w-12 h-12", text: "text-base", status: "w-3 h-3 border-2" },
   xlarge: { box: "w-16 h-16", text: "text-lg", status: "w-3.5 h-3.5 border-2" },
@@ -126,7 +126,7 @@ export function AvatarGroup({
         </div>
       ))}
       {remaining > 0 && (
-        <div className="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 ring-2 ring-white dark:ring-gray-900 flex items-center justify-center text-xs font-bold shrink-0">
+        <div className="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 ring-2 ring-white dark:ring-gray-900 flex items-center justify-center text-sm font-bold shrink-0">
           +{remaining}
         </div>
       )}

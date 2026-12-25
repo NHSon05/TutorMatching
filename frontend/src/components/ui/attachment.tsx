@@ -94,11 +94,11 @@ export function Attachment({
         {getFileTypeIcon(fileType)}
 
         <div className="flex flex-col min-w-0 truncate">
-          <span className="text-xs font-semibold text-gray-900 dark:text-gray-100 truncate hover:text-brand transition-colors">
+          <span className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate hover:text-brand transition-colors">
             {fileName}
           </span>
           {fileSize && (
-            <span className="text-xs text-gray-400 dark:text-gray-500 font-normal">
+            <span className="text-sm text-gray-400 dark:text-gray-500 font-normal">
               {formatFileSize(fileSize)}
             </span>
           )}

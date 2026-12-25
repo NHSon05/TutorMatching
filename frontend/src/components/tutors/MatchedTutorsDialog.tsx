@@ -148,7 +148,7 @@ export function MatchedTutorsDialog({
           {extractedCriteria.isLocationAmbiguous && (
             <div
               role="status"
-              className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-800"
+              className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-sm text-amber-800"
             >
               Chưa xác định rõ Quận/Huyện cụ thể từ mô tả. Hệ thống đang hiển
               thị các gia sư nhận dạy toàn Tỉnh/Thành phố hoặc dạy Online.

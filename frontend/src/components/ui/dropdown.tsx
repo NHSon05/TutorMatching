@@ -28,8 +28,8 @@ export interface DropdownProps {
 
 const sizeStyles = {
   small: {
-    trigger: "h-9 text-xs px-3",
-    menuItem: "text-xs py-1.5 px-3",
+    trigger: "h-9 text-sm px-3",
+    menuItem: "text-sm py-1.5 px-3",
     icon: "w-3.5 h-3.5",
   },
   medium: {
@@ -199,7 +199,7 @@ export function Dropdown({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="w-full px-3 py-1.5 text-xs bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:border-gray-400"
+                className="w-full px-3 py-1.5 text-sm bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:border-gray-400"
               />
             </div>
           )}
@@ -210,7 +210,7 @@ export function Dropdown({
             className="max-h-60 overflow-y-auto divide-y divide-gray-50 dark:divide-gray-800/50 py-1"
           >
             {filteredOptions.length === 0 ? (
-              <li className="px-3.5 py-3 text-xs text-center text-gray-400 dark:text-gray-500">
+              <li className="px-3.5 py-3 text-sm text-center text-gray-400 dark:text-gray-500">
                 Không tìm thấy tùy chọn phù hợp
               </li>
             ) : (
@@ -239,7 +239,7 @@ export function Dropdown({
                       <div className="truncate">
                         <div>{opt.label}</div>
                         {opt.description && (
-                          <p className="text-xs text-gray-400 dark:text-gray-500 font-normal truncate">
+                          <p className="text-sm text-gray-400 dark:text-gray-500 font-normal truncate">
                             {opt.description}
                           </p>
                         )}
@@ -266,12 +266,12 @@ export function Dropdown({
       )}
 
       {errorMessage && (
-        <p className="text-xs text-status-error font-medium mt-1">
+        <p className="text-sm text-status-error font-medium mt-1">
           {errorMessage}
         </p>
       )}
       {helperText && !errorMessage && (
-        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
           {helperText}
         </p>
       )}

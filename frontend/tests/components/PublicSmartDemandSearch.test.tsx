@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { PublicSmartDemandSearch } from "@/components/tutors/PublicSmartDemandSearch";
@@ -52,7 +53,11 @@ describe("PublicSmartDemandSearch", () => {
       ],
     });
 
-    render(<PublicSmartDemandSearch />);
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <PublicSmartDemandSearch />
+      </QueryClientProvider>
+    );
 
     const textarea = screen.getByLabelText(/nhập nhu cầu tìm gia sư/i);
     fireEvent.change(textarea, {
@@ -107,7 +112,11 @@ describe("PublicSmartDemandSearch", () => {
       matchedTutors: [],
     });
 
-    render(<PublicSmartDemandSearch />);
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <PublicSmartDemandSearch />
+      </QueryClientProvider>
+    );
 
     const textarea = screen.getByLabelText(/nhập nhu cầu tìm gia sư/i);
     fireEvent.change(textarea, {

@@ -88,7 +88,7 @@ export function LeaveReviewDialog({
         {(validationError || externalError) && (
           <div
             role="alert"
-            className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs font-medium"
+            className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-sm font-medium"
           >
             {validationError || externalError}
           </div>

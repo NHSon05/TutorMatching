@@ -5,7 +5,7 @@ test.describe("Registration Journey", () => {
   const apiBaseUrl = (process.env.PLAYWRIGHT_API_BASE_URL || "http://localhost:5000/api/v1")
     .replace(/\/+$/, "");
 
-  test("can register as a learner and see success confirmation", async ({ page }) => {
+  test("can register as a learner and is signed in", async ({ page }) => {
     const email = `learner-${uniqueId}@example.com`;
 
     await page.goto("/register");
@@ -17,8 +17,7 @@ test.describe("Registration Journey", () => {
 
     await page.getByRole("button", { name: "Đăng ký" }).click();
 
-    await expect(page.getByRole("status")).toContainText("Đăng ký thành công");
-    await expect(page.getByRole("link", { name: "Đăng nhập" })).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
   });
 
   test("can register as a tutor", async ({ page }) => {
@@ -33,7 +32,7 @@ test.describe("Registration Journey", () => {
 
     await page.getByRole("button", { name: "Đăng ký" }).click();
 
-    await expect(page.getByRole("status")).toContainText("Đăng ký thành công");
+    await expect(page).toHaveURL(/\/onboarding$/);
   });
 
   test("shows conflict error on duplicate normalized email", async ({ page }) => {
@@ -46,7 +45,9 @@ test.describe("Registration Journey", () => {
     await page.getByLabel("Mật khẩu", { exact: true }).fill("SecurePass123");
     await page.getByLabel("Xác nhận mật khẩu").fill("SecurePass123");
     await page.getByRole("button", { name: "Đăng ký" }).click();
-    await expect(page.getByRole("status")).toContainText("Đăng ký thành công");
+    await expect(page).toHaveURL(/\/onboarding$/);
+    await page.context().clearCookies();
+    await page.evaluate(() => sessionStorage.clear());
 
     // 2nd registration with whitespace and uppercase
     await page.goto("/register");

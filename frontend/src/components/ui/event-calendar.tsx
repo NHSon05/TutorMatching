@@ -90,13 +90,13 @@ export function EventCalendar({
         <div className="min-w-[700px]">
           {/* Days Header */}
           <div className="grid grid-cols-8 border-b border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-800/40">
-            <div className="p-3 text-xs font-semibold text-gray-400 text-center border-r border-gray-200 dark:border-gray-800">
+            <div className="p-3 text-sm font-semibold text-gray-400 text-center border-r border-gray-200 dark:border-gray-800">
               Giờ
             </div>
             {DAYS.map((d) => (
               <div
                 key={d.key}
-                className="p-3 text-xs font-bold text-gray-900 dark:text-gray-100 text-center border-r last:border-r-0 border-gray-200 dark:border-gray-800"
+                className="p-3 text-sm font-bold text-gray-900 dark:text-gray-100 text-center border-r last:border-r-0 border-gray-200 dark:border-gray-800"
               >
                 {d.label}
               </div>
@@ -173,7 +173,7 @@ export function EventCalendar({
                               }
                             }}
                             style={{ top: top + 1, height }}
-                            className={`absolute overflow-hidden rounded-lg border text-xs shadow-2xs transition-shadow ${
+                            className={`absolute overflow-hidden rounded-lg border text-sm shadow-2xs transition-shadow ${
                               isBackground
                                 ? "left-0.5 right-0.5 z-[1] p-1"
                                 : "left-2 right-0.5 z-10 p-1.5"

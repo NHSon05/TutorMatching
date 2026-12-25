@@ -43,6 +43,7 @@ function hire(
       learner: { id: "learner-1", displayName: "Học viên" },
       tutor: { id: `${id}-tutor`, displayName: tutorName },
       createdAt: "2026-11-01T00:00:00Z",
+      conversationId: `${id}-conv`,
     },
     detail: {
       id,
