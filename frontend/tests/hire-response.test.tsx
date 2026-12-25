@@ -188,6 +188,7 @@ describe("HireRequestDetail component", () => {
       ],
     };
     render(<HireRequestDetail detail={historyDetail} />);
+    fireEvent.click(screen.getByRole("button", { name: "Lịch sử yêu cầu" }));
 
     expect(screen.getByText("#1")).toBeInTheDocument();
     expect(screen.getByText("#2")).toBeInTheDocument();

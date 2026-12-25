@@ -1,11 +1,14 @@
+import { useState } from "react";
 import type { HireDetail } from "@/lib/api/hire-requests";
 import { formatVietnamDateTime } from "@/lib/date-time";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { hireStatuses } from "./hire-status";
 
 const days = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"];
 export function HireRequestTimeline({ detail }: { detail: HireDetail }) {
+  const [isOpen, setIsOpen] = useState(false);
   const actorName = (id?: string | null) =>
     id === detail.learner.id
       ? detail.learner.displayName
@@ -13,11 +16,23 @@ export function HireRequestTimeline({ detail }: { detail: HireDetail }) {
         ? detail.tutor.displayName
         : "Không có thông tin người thực hiện";
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Lịch sử yêu cầu</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-5">
+    <>
+      <Button
+        type="button"
+        variant="secondary"
+        size="small"
+        aria-haspopup="dialog"
+        onClick={() => setIsOpen(true)}
+      >
+        Lịch sử yêu cầu
+      </Button>
+      <Dialog
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+        title="Lịch sử yêu cầu"
+        maxWidth="xl"
+      >
+        <div className="max-h-[70vh] space-y-5 overflow-y-auto pr-2">
         <section aria-label="Lịch sử trạng thái">
           <h3 className="font-semibold mb-3">Lịch sử trạng thái</h3>
           <ol className="space-y-3">
@@ -98,7 +113,8 @@ export function HireRequestTimeline({ detail }: { detail: HireDetail }) {
             </ol>
           </section>
         )}
-      </CardContent>
-    </Card>
+        </div>
+      </Dialog>
+    </>
   );
 }

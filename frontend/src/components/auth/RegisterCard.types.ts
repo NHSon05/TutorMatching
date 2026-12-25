@@ -12,6 +12,7 @@ export const MAX_PASSWORD_LENGTH = 128;
 export type RegistrationField =
   | "fullName"
   | "email"
+  | "phoneNumber"
   | "password"
   | "passwordConfirmation"
   | "role";

@@ -196,6 +196,8 @@ it("orders tied history by sequence, identifies participants and preserves missi
     proposals: [],
   } as unknown as import("@/lib/api/hire-requests").HireDetail;
   render(<HireRequestTimeline detail={detail} />);
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Lịch sử yêu cầu" }));
   const rows = within(
     screen.getByRole("region", { name: "Lịch sử trạng thái" })
   ).getAllByRole("listitem");

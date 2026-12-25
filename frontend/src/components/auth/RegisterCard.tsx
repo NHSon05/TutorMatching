@@ -81,10 +81,12 @@ export default function RegisterCard({
     }
 
     if (isSubmitting) return;
+    const localPhone = phoneNumber.replace(/\D/g, "").replace(/^0/, "");
     try {
       await registerAccount({
         fullName: fullName.trim(),
         email: email.trim(),
+        phoneNumber: localPhone ? selectedCountry.code + localPhone : undefined,
         password,
         passwordConfirmation: confirmPassword,
         role: role === "TUTOR" ? "TUTOR" : "LEARNER",
@@ -94,7 +96,12 @@ export default function RegisterCard({
     } catch (error) {
       const apiError = error as RegistrationError;
       if (apiError.status === 409) {
-        setFieldErrors({ email: "Email này đã được sử dụng." });
+        // The API tells the two conflicts apart only by title.
+        setFieldErrors(
+          apiError.message?.startsWith("Điện thoại")
+            ? { phoneNumber: "Số điện thoại này đã được sử dụng." }
+            : { email: "Email này đã được sử dụng." }
+        );
       } else if (apiError.errors) {
         const serverErrors = Object.fromEntries(
           Object.entries(apiError.errors)
@@ -103,6 +110,7 @@ export default function RegisterCard({
                 [
                   "fullName",
                   "email",
+                  "phoneNumber",
                   "password",
                   "passwordConfirmation",
                   "role",
@@ -293,10 +301,21 @@ export default function RegisterCard({
                 type="tel"
                 placeholder="0000 00 00"
                 value={phoneNumber}
-                onChange={(e) => setPhoneNumber(e.target.value)}
+                aria-label="Số điện thoại"
+                aria-invalid={!!fieldErrors.phoneNumber}
+                maxLength={20}
+                onChange={(e) => {
+                  setPhoneNumber(e.target.value);
+                  clearFieldError("phoneNumber");
+                }}
                 className="w-full bg-transparent text-base text-gray-900 placeholder-gray-400 pl-3 focus:outline-none"
               />
             </div>
+            {fieldErrors.phoneNumber && (
+              <p role="alert" className="mt-1 text-xs font-medium text-status-error">
+                {fieldErrors.phoneNumber}
+              </p>
+            )}
           </div>
 
           {/* TRƯỜNG 4: Họ và tên */}

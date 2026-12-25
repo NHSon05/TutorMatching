@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "@/hooks/use-session";
 import { TutorReviewHistory } from "@/components/profile/TutorReviewHistory";
@@ -132,10 +133,7 @@ export function TutorOnboardingWizard() {
     expectedVersion: version.current,
     discovery,
     about: {
-      fullName: formState.about.fullName,
-      dateOfBirth: formState.about.dateOfBirth || undefined,
-      phoneNumber: formState.about.phoneNumber || undefined,
-
+      subjects: formState.about.subjects,
       languages: formState.about.languages,
     },
     avatarUrl: formState.avatarUrl || undefined,
@@ -164,25 +162,23 @@ export function TutorOnboardingWizard() {
     },
   });
 
+  // Backend bắt buộc các thông tin này khi nộp; chúng được sửa ở trang Tài khoản.
+  const missingPersonal = [
+    formState.about.fullName.trim().length < 2 && "họ tên",
+    !formState.about.dateOfBirth && "ngày sinh",
+    !formState.about.phoneNumber.trim() && "số điện thoại",
+  ].filter(Boolean);
+
   // 2. Validate theo từng bước
   const validateStep = (step: number): boolean => {
     const newErrors: Record<string, string> = {};
 
     if (step === 1) {
-      if (
-        !formState.about.fullName.trim() ||
-        formState.about.fullName.trim().length < 2
-      ) {
-        newErrors.fullName = "Vui lòng nhập họ và tên (tối thiểu 2 ký tự).";
-      }
-      if (!formState.about.dateOfBirth) {
-        newErrors.dateOfBirth = "Vui lòng chọn ngày sinh.";
-      }
-      if (!formState.about.phoneNumber.trim()) {
-        newErrors.phoneNumber = "Vui lòng nhập số điện thoại liên hệ.";
+      if (missingPersonal.length > 0) {
+        newErrors.personal = `Tài khoản còn thiếu ${missingPersonal.join(", ")}.`;
       }
       if ((discovery.subjects?.length ?? 0) === 0) {
-        newErrors.subjects = "Vui lòng chọn ít nhất 1 môn học nhận dạy.";
+        newErrors.subjects = "Vui lòng chọn ít nhất 1 môn học có sẵn trong danh mục.";
       }
       if (formState.about.languages.length === 0) {
         newErrors.languages = "Vui lòng chọn ít nhất 1 ngôn ngữ giảng dạy.";
@@ -276,7 +272,7 @@ export function TutorOnboardingWizard() {
     } catch (err) {
       handleBackendError(err);
       if (err instanceof ApiError && err.status === 409) {
-        setSaveMessage("Số điện thoại đã tồn tại trên hệ thống.");
+        setSaveMessage("Hồ sơ đã thay đổi. Vui lòng tải lại trang.");
       } else {
         setSaveMessage("Không thể lưu nháp. Vui lòng kiểm tra lại thông tin.");
       }
@@ -302,7 +298,7 @@ export function TutorOnboardingWizard() {
       handleBackendError(err);
       if (err instanceof ApiError && err.status === 409) {
         alert(
-          "Số điện thoại bạn nhập đã được sử dụng bởi một tài khoản khác. Vui lòng kiểm tra lại."
+          "Hồ sơ đã thay đổi hoặc đang chờ duyệt. Vui lòng tải lại trang trước khi chỉnh sửa."
         );
       }
     }
@@ -504,7 +500,34 @@ export function TutorOnboardingWizard() {
       <div className="bg-white rounded-3xl border border-gray-200 p-6 sm:p-8 shadow-sm">
         {currentStep === 1 && (
           <>
-            <TutorDiscoveryFields value={discovery} onChange={setDiscovery} />
+            <div className="mb-6">
+              <h2 className="text-lg font-bold text-gray-900">
+                1. Chuyên môn giảng dạy
+              </h2>
+              <p className="text-sm text-gray-500 mt-1">
+                Chọn môn, lớp và hình thức dạy để học viên dễ tìm thấy bạn.
+              </p>
+            </div>
+            {missingPersonal.length > 0 && (
+              <p className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                Tài khoản còn thiếu {missingPersonal.join(", ")}.{" "}
+                <Link href="/profile" className="font-semibold underline">
+                  Bổ sung ở trang Tài khoản
+                </Link>{" "}
+                trước khi tiếp tục.
+              </p>
+            )}
+            <TutorDiscoveryFields
+              value={discovery}
+              subjectNames={formState.about.subjects}
+              onChange={(next, subjects) => {
+                setDiscovery(next);
+                setFormState((prev) => ({
+                  ...prev,
+                  about: { ...prev.about, subjects },
+                }));
+              }}
+            />
             {Object.values(errors).length > 0 && (
               <p role="alert">{Object.values(errors).join(" ")}</p>
             )}

@@ -162,6 +162,7 @@ describe("negotiation", () => {
     const { rerender } = render(
       <HireRequestDetail detail={proposed} {...props} />
     );
+    fireEvent.click(screen.getByRole("button", { name: "Lịch sử yêu cầu" }));
     expect(
       screen.getByRole("list", { name: "Lịch sử đề xuất" }).textContent
     ).toMatch(/Đề xuất #1.*Đề xuất #2/);

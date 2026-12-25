@@ -5,6 +5,7 @@ export type { ApiProblemDetails } from "@/types/api";
 export interface RegisterRequest {
   fullName: string;
   email: string;
+  phoneNumber?: string;
   password: string;
   passwordConfirmation: string;
   role: "LEARNER" | "TUTOR";

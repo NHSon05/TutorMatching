@@ -11,6 +11,8 @@ export interface SelectCheckProps {
   values?: string[];
   defaultValues?: string[];
   onChange?: (values: string[]) => void;
+  /** Lets the user add an entry that is not in `options`; the parent adds and selects it. */
+  onCreateOption?: (label: string) => void;
   placeholder?: string;
   label?: React.ReactNode;
   helperText?: React.ReactNode;
@@ -28,6 +30,7 @@ export function SelectCheck({
   values: controlledValues,
   defaultValues = [],
   onChange,
+  onCreateOption,
   placeholder = "Chọn các mục...",
   label,
   helperText,
@@ -96,6 +99,16 @@ export function SelectCheck({
     const lower = searchQuery.toLowerCase();
     return options.filter((opt) => opt.label.toLowerCase().includes(lower));
   }, [options, searchQuery]);
+
+  const newLabel = searchQuery.trim();
+  const canCreate =
+    !!onCreateOption &&
+    newLabel !== "" &&
+    !options.some((o) => o.label.toLowerCase() === newLabel.toLowerCase());
+  const handleCreate = () => {
+    onCreateOption?.(newLabel);
+    setSearchQuery("");
+  };
 
   const hasError = Boolean(error);
   const errorMessage = typeof error === "string" ? error : undefined;
@@ -180,7 +193,14 @@ export function SelectCheck({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Tìm kiếm..."
+                onKeyDown={(e) => {
+                  if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+                  e.preventDefault(); // never submit the surrounding form
+                  if (canCreate) handleCreate();
+                }}
+                maxLength={100}
+                aria-label={onCreateOption ? "Tìm hoặc ghi thêm" : "Tìm kiếm"}
+                placeholder={onCreateOption ? "Tìm hoặc ghi thêm..." : "Tìm kiếm..."}
                 className="w-full px-2.5 py-1 text-xs bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:border-gray-400"
               />
             ) : null}
@@ -254,6 +274,15 @@ export function SelectCheck({
               })
             )}
           </ul>
+          {canCreate && (
+            <button
+              type="button"
+              onClick={handleCreate}
+              className="w-full border-t border-gray-100 dark:border-gray-800 px-3.5 py-2 text-left text-xs font-semibold text-brand hover:bg-gray-100 dark:hover:bg-gray-800"
+            >
+              + Thêm “{newLabel}”
+            </button>
+          )}
         </div>
       )}
 

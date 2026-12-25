@@ -64,9 +64,7 @@ test("both participants track six states, pagination and history; outsiders see 
       await expect(
         page.getByRole("status", { name: "Trạng thái yêu cầu" })
       ).toHaveText(label);
-      await expect(
-        page.getByRole("heading", { name: "Lịch sử yêu cầu" })
-      ).toBeVisible();
+      await page.getByRole("button", { name: "Lịch sử yêu cầu" }).click();
       await expect(
         page
           .getByRole("region", { name: "Lịch sử trạng thái" })
@@ -83,6 +81,7 @@ test("both participants track six states, pagination and history; outsiders see 
           page.getByText("Điều khoản ban đầu", { exact: true })
         ).toBeVisible();
       }
+      await page.getByRole("button", { name: "Đóng hộp thoại" }).click();
       if (["Đã chấp nhận", "Đã hoàn thành"].includes(label))
         await expect(
           page.getByText("Thỏa thuận đã thống nhất (Final Agreement)")
@@ -102,7 +101,7 @@ test("both participants track six states, pagination and history; outsiders see 
     await page.goto(`/${role}/requests/${privateId}`);
     expect((await response).status()).toBe(404);
     await expect(
-      page.getByRole("heading", { name: "Lịch sử yêu cầu" })
+      page.getByRole("button", { name: "Lịch sử yêu cầu" })
     ).toHaveCount(0);
   }
   writeFileSync(

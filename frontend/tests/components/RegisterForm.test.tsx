@@ -50,6 +50,18 @@ describe("RegisterCard", () => {
     expect(await screen.findByText("Email này đã được sử dụng.")).toBeInTheDocument();
   });
 
+  it("sends the phone number and reports a duplicate on its field", async () => {
+    mockedRegister.mockRejectedValue({ status: 409, message: "Điện thoại đã được sử dụng" });
+    render(<RegisterCard />);
+    await completeForm();
+    fireEvent.change(screen.getByLabelText("Số điện thoại"), { target: { value: "0912 345 678" } });
+
+    await userEvent.click(screen.getByRole("button", { name: "Đăng ký" }));
+
+    expect(await screen.findByText("Số điện thoại này đã được sử dụng.")).toBeInTheDocument();
+    expect(mockedRegister.mock.calls[0][0]).toMatchObject({ phoneNumber: "+84912345678" });
+  });
+
   it("shows a success state after registration", async () => {
     mockedRegister.mockResolvedValue({
       id: "5a55413c-f936-4771-8aca-74392c944ce0",
