@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using TutorMatching.Application.Tutors;
 using TutorMatching.Domain.Catalog;
@@ -20,6 +21,7 @@ public sealed class PublicTutorService(ApplicationDbContext db) : IPublicTutorSe
     {
         if (!c.IsValid) throw new ArgumentException("Invalid search criteria.");
         var profiles = db.PublicTutorProfiles();
+        string? exactName = null;
         if (c.Windows.Count > 0)
         {
             var count = c.Windows.Count;
@@ -46,7 +48,16 @@ public sealed class PublicTutorService(ApplicationDbContext db) : IPublicTutorSe
             profiles = profiles.Where(p => matchingIds.Contains(p.Id));
         }
         if (!string.IsNullOrWhiteSpace(c.Name))
-        { var name = ApplicationDbContext.NormalizeSearchName(c.Name.Trim()); profiles = profiles.Where(p => p.NormalizedDisplayName.Contains(name)); }
+        {
+            var words = Regex.Matches(ApplicationDbContext.NormalizeSearchName(c.Name), @"[\p{L}\p{N}]+").Select(m => m.Value).ToArray();
+            if (words.Length == 0) return new([], 0, c.Page, c.PageSize);
+            // Every word must appear in the name or resemble part of it; 0.4 still catches short typos ("hunh" finds "huynh").
+            await db.Database.ExecuteSqlRawAsync("SET LOCAL pg_trgm.word_similarity_threshold = 0.4", ct);
+            foreach (var word in words)
+                profiles = profiles.Where(p => p.NormalizedDisplayName.Contains(word) || EF.Functions.TrigramsAreWordSimilar(word, p.NormalizedDisplayName));
+            // Words hold only letters and digits, so they cannot inject tsquery operators.
+            exactName = string.Join(" & ", words.Select(word => word + ":*"));
+        }
         if (!string.IsNullOrWhiteSpace(c.Qualification))
         { var term = c.Qualification.Trim().ToLowerInvariant(); profiles = profiles.Where(p => p.Degree != null && p.Degree.ToLower().Contains(term)); }
         if (c.MinPrice.HasValue) profiles = profiles.Where(p => p.SessionRateVnd >= c.MinPrice);
@@ -67,11 +78,15 @@ public sealed class PublicTutorService(ApplicationDbContext db) : IPublicTutorSe
                     db.Set<TeachingLevel>().Any(level => level.Code == l.LevelCode && level.IsActive)))));
         // SQL count/page first; associations are loaded only for the bounded page.
         var total = await profiles.CountAsync(ct);
+        // Full-text matches come first, then approximate names; the chosen sort applies within each group.
+        var ranked = exactName is null
+            ? profiles.OrderBy(p => 0)
+            : profiles.OrderByDescending(p => EF.Functions.ToTsVector("simple", p.NormalizedDisplayName).Matches(EF.Functions.ToTsQuery("simple", exactName)));
         var sorted = c.Sort switch
         {
-            "priceAsc" => profiles.OrderBy(p => p.SessionRateVnd).ThenBy(p => p.Id),
-            "priceDesc" => profiles.OrderByDescending(p => p.SessionRateVnd).ThenBy(p => p.Id),
-            _ => profiles.OrderByDescending(p => p.ApprovedAt).ThenByDescending(p => p.CreatedAt).ThenBy(p => p.Id)
+            "priceAsc" => ranked.ThenBy(p => p.SessionRateVnd).ThenBy(p => p.Id),
+            "priceDesc" => ranked.ThenByDescending(p => p.SessionRateVnd).ThenBy(p => p.Id),
+            _ => ranked.ThenByDescending(p => p.ApprovedAt).ThenByDescending(p => p.CreatedAt).ThenBy(p => p.Id)
         };
         var ids = await sorted.Skip((c.Page - 1) * c.PageSize).Take(c.PageSize).Select(p => p.Id).ToListAsync(ct);
         var items = await Summaries(ids, ct);
