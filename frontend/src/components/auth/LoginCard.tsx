@@ -10,7 +10,7 @@ import type { TutorProfileStatus, UserRole } from "@/types";
 import { useLogin } from "@/hooks/use-auth";
 import type { LoginCardProps } from "./LoginCard.types";
 import { AUTH_OPEN_TYPES } from "@/lib/navigation/transition-types";
-import { redirectAfterSignIn } from "@/lib/auth/post-login-redirect";
+import { redirectAfterSignIn, withNext } from "@/lib/auth/post-login-redirect";
 import type { AccountResponse } from "@/lib/api/auth";
 import type { GoogleRoleRequired } from "@/lib/auth/session";
 import { GoogleSignInButton } from "./GoogleSignInButton";
@@ -20,6 +20,7 @@ export type * from "./LoginCard.types";
 
 export default function LoginCard({
   className = "",
+  next,
   onSuccess,
 }: LoginCardProps = {}) {
   const router = useRouter();
@@ -35,7 +36,7 @@ export default function LoginCard({
     tutorProfileStatus?: TutorProfileStatus | null
   ) => {
     onSuccess?.(role, tutorProfileStatus);
-    redirectAfterSignIn(router, role, tutorProfileStatus);
+    redirectAfterSignIn(router, role, tutorProfileStatus, next);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -231,7 +232,7 @@ export default function LoginCard({
         <p className="text-center text-base text-gray-600 mt-3.5">
           Chưa có tài khoản?{" "}
           <Link
-            href="/register"
+            href={withNext("/register", next)}
             transitionTypes={AUTH_OPEN_TYPES}
             className="text-brand font-semibold hover:underline"
           >

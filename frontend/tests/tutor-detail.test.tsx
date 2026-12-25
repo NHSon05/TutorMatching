@@ -155,8 +155,18 @@ it("shows login required alert when clicking Thuê gia sư while unauthenticated
   );
   expect(screen.getByRole("link", { name: "Đăng nhập ngay" })).toHaveAttribute(
     "href",
-    "/login"
+    "/login?next=%2Ftutors%2Fprofile-1%3Fhire%3D1"
   );
+});
+
+it("reopens the hire form only once the returning learner is signed in", async () => {
+  window.history.replaceState(null, "", "/tutors/profile-1?hire=1");
+  view();
+  await screen.findByRole("button", { name: "Thuê gia sư" });
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  act(() => signInAs("LEARNER"));
+  expect(await screen.findByRole("dialog")).toHaveTextContent("Đăng ký học");
+  expect(window.location.search).toBe("");
 });
 
 function signInAs(role: "LEARNER" | "TUTOR") {

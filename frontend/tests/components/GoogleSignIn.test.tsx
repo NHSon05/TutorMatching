@@ -7,8 +7,8 @@ import { GOOGLE_SIGNUP_EXPIRED_MESSAGE } from "@/components/auth/GoogleRoleDialo
 import { ApiError } from "@/lib/api/http";
 import { completeGoogleRegistration, googleSignIn } from "@/lib/auth/session";
 
-const { push } = vi.hoisted(() => ({ push: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+const { replace } = vi.hoisted(() => ({ replace: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
 vi.mock("@/lib/auth/session", () => ({
   login: vi.fn(),
   googleSignIn: vi.fn(),
@@ -96,7 +96,7 @@ it("signs a linked account in and routes by role", async () => {
   });
   await signInWithGoogle();
   expect(googleSignIn).toHaveBeenCalledWith("google-id-token");
-  await waitFor(() => expect(push).toHaveBeenCalledWith("/", { transitionTypes: ["auth-in"] }));
+  await waitFor(() => expect(replace).toHaveBeenCalledWith("/", { transitionTypes: ["auth-in"] }));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
 
@@ -104,7 +104,7 @@ it("shows a generic error when Google sign-in is refused", async () => {
   vi.mocked(googleSignIn).mockRejectedValue(new ApiError(401, "Google sign-in failed.", undefined, null, "/auth/google"));
   await signInWithGoogle();
   expect(await screen.findByRole("alert")).toHaveTextContent(GOOGLE_SIGN_IN_FAILED_MESSAGE);
-  expect(push).not.toHaveBeenCalled();
+  expect(replace).not.toHaveBeenCalled();
 });
 
 it.each([
@@ -132,7 +132,7 @@ it.each([
   fireEvent.click(continueButton);
 
   await waitFor(() => expect(completeGoogleRegistration).toHaveBeenCalledWith("pending-token", role));
-  await waitFor(() => expect(push).toHaveBeenCalledWith(path, { transitionTypes: ["auth-in"] }));
+  await waitFor(() => expect(replace).toHaveBeenCalledWith(path, { transitionTypes: ["auth-in"] }));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
 
@@ -149,5 +149,5 @@ it("explains an expired registration and lets the user close the dialog", async 
   expect(screen.getByRole("button", { name: "Tiếp tục" })).toBeDisabled();
   fireEvent.click(screen.getByRole("button", { name: "Hủy" }));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  expect(push).not.toHaveBeenCalled();
+  expect(replace).not.toHaveBeenCalled();
 });

@@ -79,6 +79,8 @@ export interface RegisterFormData {
  */
 export interface RegisterCardProps {
   className?: string;
+  /** Page a learner returns to once signed in. */
+  next?: string;
   onSuccess?: () => void;
 }
 

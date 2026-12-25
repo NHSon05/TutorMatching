@@ -434,6 +434,7 @@ export function TutorCard({
       <LoginRequiredDialog
         isOpen={loginPurpose !== null}
         purpose={loginPurpose === "save" ? "save" : undefined}
+        tutorId={id}
         onClose={() => setLoginPurpose(null)}
       />
     </Card>

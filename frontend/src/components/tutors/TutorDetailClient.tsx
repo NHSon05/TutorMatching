@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { HireTutorDialog } from "./HireTutorDialog";
 import { ShareTutorDialog } from "./ShareTutorDialog";
 import {
@@ -41,7 +41,9 @@ export default function TutorDetailClient({
   profileId: string;
 }) {
   const [hireOpen, setHireOpen] = useState(false);
-  const [loginAlertOpen, setLoginAlertOpen] = useState(false);
+  const [loginPurpose, setLoginPurpose] = useState<"hire" | "save" | null>(
+    null
+  );
   const isAuthenticated = useIsViewerAuthenticated();
   const viewer = useAuthStore((state) => state.user);
   // Bookmarks are a learner feature; other signed-in roles do not see the button.
@@ -49,16 +51,26 @@ export default function TutorDetailClient({
     isAuthenticated && (!viewer?.role || viewer.role === "LEARNER");
   const saved = useSavedTutor(profileId, viewer?.id, canSave && !!viewer?.id);
   const [shareOpen, setShareOpen] = useState(false);
+  const isSignedIn = viewer !== null;
+  useEffect(() => {
+    // ?hire=1 marks a learner coming back from sign-in. Read the live URL and drop the
+    // flag, so reload, Back and Forward do not reopen the form.
+    const { pathname, search } = window.location;
+    if (!isSignedIn || new URLSearchParams(search).get("hire") !== "1") return;
+    window.history.replaceState(null, "", pathname);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the URL is readable only after navigation commits
+    setHireOpen(true);
+  }, [isSignedIn]);
   const handleSaveClick = () => {
     if (!isAuthenticated) {
-      setLoginAlertOpen(true);
+      setLoginPurpose("save");
       return;
     }
     saved.toggle.mutate(!saved.isSaved);
   };
   const handleHireClick = () => {
     if (!isAuthenticated) {
-      setLoginAlertOpen(true);
+      setLoginPurpose("hire");
       return;
     }
     setHireOpen(true);
@@ -484,8 +496,10 @@ export default function TutorDetailClient({
         />
       )}
       <LoginRequiredDialog
-        isOpen={loginAlertOpen}
-        onClose={() => setLoginAlertOpen(false)}
+        isOpen={loginPurpose !== null}
+        purpose={loginPurpose === "save" ? "save" : undefined}
+        tutorId={profileId}
+        onClose={() => setLoginPurpose(null)}
       />
     </>
   );

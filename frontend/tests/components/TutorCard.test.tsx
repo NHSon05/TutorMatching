@@ -210,7 +210,7 @@ describe("TutorCard Component", () => {
     );
     expect(
       screen.getByRole("link", { name: "Đăng nhập ngay" })
-    ).toHaveAttribute("href", "/login");
+    ).toHaveAttribute("href", "/login?next=%2Ftutors%2Fprofile-100%3Fhire%3D1");
   });
 
   it("opens HireTutorDialog when clicking Đăng ký ngay while authenticated", () => {
