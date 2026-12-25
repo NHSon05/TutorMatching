@@ -62,8 +62,11 @@ public sealed class HireRequestQueries(ApplicationDbContext db, ICurrentUser use
             .Select(r => new HireSummary
             {
                 Id = r.Id, Version = r.Version, Status = r.StatusCode, CreatedAt = r.CreatedAt,
-                Learner = new HireIdentity { Id = r.RequesterUserId, DisplayName = db.Users.Where(u => u.Id == r.RequesterUserId).Select(u => u.FullName).First() },
-                Tutor = new HireIdentity { Id = r.TutorProfile!.UserId, DisplayName = db.Users.Where(u => u.Id == r.TutorProfile.UserId).Select(u => u.FullName).First() }
+                ConversationId = db.Conversations.Where(c => c.HireRequestId == r.Id).Select(c => c.Id).First(),
+                Learner = new HireIdentity { Id = r.RequesterUserId, DisplayName = db.Users.Where(u => u.Id == r.RequesterUserId).Select(u => u.FullName).First(),
+                    AvatarUrl = db.Users.Where(u => u.Id == r.RequesterUserId).Select(u => u.AvatarUrl).First() },
+                Tutor = new HireIdentity { Id = r.TutorProfile!.UserId, DisplayName = db.Users.Where(u => u.Id == r.TutorProfile.UserId).Select(u => u.FullName).First(),
+                    AvatarUrl = r.TutorProfile.AvatarUrl ?? db.Users.Where(u => u.Id == r.TutorProfile.UserId).Select(u => u.AvatarUrl).First() }
             }).ToListAsync(ct);
         string? next = null;
         if (rows.Count > pageSize)
@@ -84,7 +87,8 @@ public sealed class HireRequestQueries(ApplicationDbContext db, ICurrentUser use
         var request = await Scoped(actor).SingleOrDefaultAsync(r => r.Id == id, ct) ?? throw new HireStoreException("not_found");
         var profile = await db.TutorProfiles.AsNoTracking().SingleAsync(p => p.Id == request.TutorProfileId, ct);
         var identities = await db.Users.AsNoTracking().Where(u => u.Id == request.RequesterUserId || u.Id == profile.UserId)
-            .Select(u => new HireIdentity { Id = u.Id, DisplayName = u.FullName }).ToListAsync(ct);
+            .Select(u => new HireIdentity { Id = u.Id, DisplayName = u.FullName,
+                AvatarUrl = u.Id == profile.UserId ? profile.AvatarUrl ?? u.AvatarUrl : u.AvatarUrl }).ToListAsync(ct);
         var proposals = await db.Negotiations.AsNoTracking().Where(p => p.HireRequestId == id).OrderBy(p => p.Sequence).ToListAsync(ct);
         var history = await db.RequestStatusHistories.AsNoTracking().Where(e => e.HireRequestId == id).OrderBy(e => e.Sequence)
             .Select(e => new HireEvent { Sequence = e.Sequence, ActorId = e.ActorUserId, FromStatus = e.FromStatusCode,

@@ -19,8 +19,8 @@ public sealed class TutorProfileTests(PostgreSqlFixture fixture)
         var initial=await client.GetFromJsonAsync<JsonElement>("/api/v1/tutor/onboarding/me");
         Assert.True(initial.TryGetProperty("version",out var version));
         using var saved=await Write(client,new { expectedVersion=version.GetString(), discovery=new { subjects=new[]{new {subjectId=TutorDiscoverySeed.MathId,levelCodes=new[]{"HIGH_SCHOOL"}}},teachingModes=new[]{"ONLINE"}},
-            about=new {fullName="Contract Tutor",dateOfBirth="1995-01-01",phoneNumber="+84911111111",languages=new[]{"Vietnamese"}}, avatarUrl="/uploads/avatars/test.jpg",
-            education=new {educationType="GRADUATED",degree="Bachelor"},description=new {bio="Tutor bio",experienceYears=2},pricing=new {sessionRateVnd=150000,isNegotiable=false} });
+            about=new {fullName="Contract Tutor",dateOfBirth="1995-01-01",phoneNumber="+84911111111",languages=new[]{"Vietnamese"}}, avatarUrl=complete?"/uploads/avatars/test.jpg":null, // The photo and the description are optional.
+            education=new {educationType="GRADUATED",degree="Bachelor"},description=new {bio=complete?"Tutor bio":null,experienceYears=complete?2:(int?)null},pricing=new {sessionRateVnd=150000,isNegotiable=false} });
         Assert.Equal(HttpStatusCode.OK,saved.StatusCode);
         var current=await saved.Content.ReadFromJsonAsync<JsonElement>();
         using var stale=await Write(client,new {expectedVersion=version.GetString(),description=new {bio="Stale"}});
@@ -31,7 +31,7 @@ public sealed class TutorProfileTests(PostgreSqlFixture fixture)
         Assert.Equal(HttpStatusCode.Conflict,pending.StatusCode);
         await using(var scope=factory.Services.CreateAsyncScope()) {var db=scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();var p=await db.TutorProfiles.SingleAsync();p.Status=TutorProfileStatus.APPROVED;await db.SaveChangesAsync();}
         var approved=await client.GetFromJsonAsync<JsonElement>("/api/v1/tutor/onboarding/me");
-        using var edited=await Write(client,new {expectedVersion=approved.GetProperty("version").GetString(),description=new {bio=complete?"Updated bio":"",experienceYears=2}});
+        using var edited=await Write(client,new {expectedVersion=approved.GetProperty("version").GetString(),education=new {educationType="GRADUATED",degree=complete?"Master":""}});
         Assert.Equal(HttpStatusCode.OK,edited.StatusCode);
         Assert.Equal(complete?"PENDING_REVIEW":"DRAFT",(await edited.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("status").GetString());
     }

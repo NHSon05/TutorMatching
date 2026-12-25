@@ -102,6 +102,8 @@ public sealed class HireIdentity
     public Guid Id { get; init; }
     [JsonPropertyName("displayName"), JsonRequired, Required]
     public string DisplayName { get; init; } = null!;
+    [JsonPropertyName("avatarUrl"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? AvatarUrl { get; init; }
 }
 
 // ==============================================================
@@ -251,6 +253,8 @@ public sealed class HireSummary
     public HireIdentity Tutor { get; init; } = null!;
     [JsonPropertyName("createdAt"), JsonRequired, Required]
     public DateTimeOffset CreatedAt { get; init; }
+    [JsonPropertyName("conversationId"), JsonRequired, Required]
+    public Guid ConversationId { get; init; }
 }
 
 [JsonNumberHandling(JsonNumberHandling.Strict)]

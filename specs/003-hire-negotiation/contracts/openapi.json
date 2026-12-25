@@ -1230,6 +1230,12 @@
           },
           "displayName": {
             "type": "string"
+          },
+          "avatarUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -1409,6 +1415,10 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "conversationId": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [
@@ -1417,7 +1427,8 @@
           "status",
           "learner",
           "tutor",
-          "createdAt"
+          "createdAt",
+          "conversationId"
         ]
       },
       "Detail": {
