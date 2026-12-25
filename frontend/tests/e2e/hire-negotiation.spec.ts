@@ -64,9 +64,11 @@ test("tutor and learner negotiate price and schedule; recipient accepts latest",
   await expect(
     page.getByRole("button", { name: "Chấp nhận đề xuất mới nhất" })
   ).toHaveCount(0);
+  await page.getByRole("button", { name: "Lịch sử yêu cầu" }).click();
   await expect(
     page.getByRole("list", { name: "Lịch sử đề xuất" })
   ).toContainText("Đề xuất #1");
+  await page.getByRole("button", { name: "Đóng hộp thoại" }).click();
 
   await login("learner@example.test");
   await page.goto(`/learner/requests/${id}`);
@@ -80,9 +82,11 @@ test("tutor and learner negotiate price and schedule; recipient accepts latest",
   await page.getByLabel("Ghi chú đề xuất").fill("Học viên muốn học muộn hơn");
   await page.getByRole("button", { name: "Gửi đề xuất", exact: true }).click();
   await expect(page.getByText("Đã gửi đề xuất.")).toBeVisible();
+  await page.getByRole("button", { name: "Lịch sử yêu cầu" }).click();
   await expect(
     page.getByRole("list", { name: "Lịch sử đề xuất" })
   ).toContainText("Đề xuất #2");
+  await page.getByRole("button", { name: "Đóng hộp thoại" }).click();
   await expect(
     page.getByRole("button", { name: "Chấp nhận đề xuất mới nhất" })
   ).toHaveCount(0);
@@ -105,9 +109,11 @@ test("tutor and learner negotiate price and schedule; recipient accepts latest",
   await expect(
     page.getByRole("button", { name: "Gửi đề xuất", exact: true })
   ).toHaveCount(0);
+  await page.getByRole("button", { name: "Lịch sử yêu cầu" }).click();
   await expect(
     page.getByRole("list", { name: "Lịch sử đề xuất" })
   ).toContainText("175.000");
+  await page.getByRole("button", { name: "Đóng hộp thoại" }).click();
   writeFileSync(
     join(output, "hire-negotiation-browser.json"),
     JSON.stringify({

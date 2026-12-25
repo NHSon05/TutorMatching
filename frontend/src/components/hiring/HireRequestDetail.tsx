@@ -351,12 +351,15 @@ export function HireRequestDetail({
                   )}
               </div>
             </div>
-            <Link
-              href="/messages"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition-colors"
-            >
-              Nhắn tin
-            </Link>
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <HireRequestTimeline detail={detail} />
+              <Link
+                href="/messages"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition-colors"
+              >
+                Nhắn tin
+              </Link>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
@@ -775,8 +778,6 @@ export function HireRequestDetail({
           }}
         />
       )}
-
-      <HireRequestTimeline detail={detail} />
 
       <CloseRequestDialog
         isOpen={closeDialogAction !== null}
