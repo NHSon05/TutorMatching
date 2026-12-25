@@ -42,9 +42,9 @@
 
 ## Giai đoạn 6: Kiểm tra cuối
 
-- [ ] T018 Chạy toàn bộ test backend và frontend, tsc, ESLint, build production.
-- [ ] T019 Thử thật bằng CV giả qua giao diện cho đủ 5 loại file, xem trên trình duyệt.
-- [ ] T020 Cập nhật `backend/.env.example`, `render.yaml` (`GEMINI_API_KEY`, `sync: false`), `docs/PROJECT-MAP.md`, `docs/agent-memory/`.
+- [x] T018 Chạy toàn bộ test backend và frontend, tsc, ESLint, build production. Bằng chứng: 2026-12-25: Domain 146, Application 153, API integration 358 (139+117+102), Vitest 395; tsc, ESLint, build production sạch (build trên bản sao của thư mục làm việc).
+- [x] T019 Thử thật bằng CV giả qua giao diện cho đủ 5 loại file, xem trên trình duyệt. Bằng chứng: bản build production, API và database tạm, Gemini thật: PDF chữ, PDF scan, JPG, PNG, DOCX đều đúng tên, số điện thoại, trường, môn, 1,3 đến 5,4 giây. File có mật khẩu bị từ chối và không mất lượt; lần thứ 6 báo hết lượt; đóng hộp thoại thì hồ sơ không đổi. Chưa thử WEBP.
+- [x] T020 Cập nhật `backend/.env.example`, `render.yaml` (`GEMINI_API_KEY`, `sync: false`), `docs/PROJECT-MAP.md`, `docs/agent-memory/`. Bằng chứng: đã cập nhật; thêm `README.md` và ADR-019.
 
 ## Trước khi mở cho người dùng thật (chủ dự án làm)
 

@@ -33,6 +33,9 @@ services:
         sync: false # https://app.<your-domain>
       - key: Google__ClientId
         sync: false
+      # CV autofill stays hidden while this is empty. Use a paid-tier key only (specs/012-cv-autofill, T021-T023).
+      - key: GEMINI_API_KEY
+        sync: false
       - key: Jwt__Issuer
         value: tutormatching-api
       - key: Jwt__Audience

@@ -228,6 +228,7 @@ The development seeder provides test accounts:
 | `Smtp__Host`                           | `localhost`                     | Mailpit SMTP host                  |
 | `Smtp__Port`                           | `1025`                          | Mailpit SMTP port                  |
 | `Google__ClientId`                     | _(Optional)_                    | Google OAuth Web client ID         |
+| `GEMINI_API_KEY`                       | _(Optional)_                    | Turns on CV autofill for tutors    |
 | `SeedAdmin__Enabled`                   | `true`                          | Seed admin account on startup      |
 
 ### Frontend (`frontend/.env.local`)

@@ -64,6 +64,7 @@ TutorMatching/
 │   │   │   ├── Persistence/            # ApplicationDbContext, Model Configurations, Migrations
 │   │   │   ├── Hiring/                 # HireRequestStore (quản lý transaction/lock), HireRequestQueries
 │   │   │   ├── Security/               # TokenSessions, PasswordHasher, Custom UserStore
+│   │   │   ├── Tutors/                 # Hồ sơ gia sư, CvFileInspector (kiểm tra file), GeminiCvExtractor (đọc CV)
 │   │   │   └── Email/                  # MailKit SMTP client & CapturedEmailSender cho tests
 │   │   └── TutorMatching.Api/          # Điểm vào ứng dụng HTTP, Controllers, Middleware
 │   │       ├── Controllers/            # Auth, Users, Tutors, TutorOffers, TutorReviews, HireRequests, Catalog
@@ -127,6 +128,7 @@ TutorMatching/
 └── specs/                              # Spec Kit cho các tính năng
     ├── 001-foundation-accounts/        # Đặc tả & kế hoạch Auth & Account
     ├── 002-tutor-discovery/            # Đặc tả & kế hoạch Tìm kiếm & Duyệt hồ sơ gia sư
+    ├── 012-cv-autofill/                # Điền nhanh hồ sơ gia sư từ CV: research, spec, contract, bộ CV giả
     └── 003-hire-negotiation/           # Đặc tả, kế hoạch, task & evidence của Yêu cầu thuê & Thương lượng
 ```
 
@@ -182,6 +184,7 @@ Tất cả endpoint đều có tiền tố chuẩn: `/api/v1`
 | **Hồ sơ gia sư**    | `GET, PUT`  | `/tutor/profile`                     | `TUTOR`            | Xem và cập nhật thông tin hồ sơ gia sư                     |
 |                     | `GET, POST` | `/tutor/availability`                | `TUTOR`            | Quản lý khung giờ rảnh trong tuần                          |
 |                     | `GET, POST` | `/tutor/courses`                     | `TUTOR`            | Quản lý các khóa học/lớp học cung cấp                      |
+|                     | `POST`      | `/tutor/onboarding/cv-extract`       | `TUTOR`            | Đọc CV bằng Gemini, trả gợi ý để gia sư chọn; không lưu gì, 5 lần/ngày |
 | **Duyệt hồ sơ**     | `GET`       | `/admin/tutor-reviews`               | `ADMIN`            | Hàng đợi duyệt hồ sơ gia sư                                |
 |                     | `POST`      | `/admin/tutor-reviews/{id}/decision` | `ADMIN`            | Phê duyệt hoặc từ chối hồ sơ gia sư                        |
 | **Thuê & Đàm phán** | `POST`      | `/hire-requests`                     | `LEARNER`          | Gửi yêu cầu thuê gia sư (Idempotent)                       |
@@ -232,6 +235,7 @@ Tất cả endpoint đều có tiền tố chuẩn: `/api/v1`
 │   ├── /teaching-classes► [TeachingClassesClient] Học sinh đang dạy, buổi cần xác nhận hoàn thành
 │   ├── /requests ───► Quản lý yêu cầu thuê gửi đến (Chấp nhận / Từ chối / Đàm phán)
 │   ├── /offers ─────► Quản lý khung giờ rảnh (WeeklyAvailability) & Khóa học
+│   ├── /onboarding ─► [TutorOnboardingWizard] Form hồ sơ 6 bước; [CvAutofill] điền nhanh từ CV
 │   └── /profile-edit► Cập nhật thông tin gia sư, học vị, chứng chỉ, giá theo buổi
 │
 └── /admin/ (Dành cho Quản trị viên - AuthGuard role="ADMIN")
