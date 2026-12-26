@@ -9,6 +9,8 @@ import { createQueryClient,sessionKey } from "@/lib/query/client";
 vi.mock("@/lib/api/tutor-onboarding",()=>({getTutorOnboarding:vi.fn(),saveTutorOnboardingDraft:vi.fn(),submitTutorOnboarding:vi.fn(),uploadTutorAvatar:vi.fn()}));
 vi.mock("@/lib/api/catalog",()=>({getPublicCatalog:vi.fn()}));
 vi.mock("@/lib/api/tutor-reviews",()=>({getReviewHistory:vi.fn(async()=>[])}));
+// The crop itself needs a real canvas; tests/step2-photo.test.tsx covers it.
+vi.mock("@/components/tutor/onboarding/AvatarCropDialog",()=>({AvatarCropDialog:({onConfirm}:{onConfirm:(file:File)=>void})=><button onClick={()=>onConfirm(new File(["test"],"avatar.jpg"))}>Xác nhận ảnh</button>}));
 const data:TutorOnboardingResponse={version:"10000000-0000-0000-0000-000000000001",status:"DRAFT",currentStep:6,about:{subjects:[],languages:["Tiếng Việt"]},hasCertifications:false,certifications:[],education:{degree:"Cử nhân"},description:{bio:"Giới thiệu",experienceYears:2},pricing:{sessionRateVnd:100000,isNegotiable:false},discovery:{subjects:[],teachingModes:[]}};
 beforeEach(()=>{vi.resetAllMocks();vi.mocked(getTutorOnboarding).mockResolvedValue(data);vi.mocked(saveTutorOnboardingDraft).mockResolvedValue(data);vi.mocked(getPublicCatalog).mockImplementation(async kind=>kind==="subjects"?[{code:"math",name:"Toán",isActive:true}]:kind==="teaching-levels"?[{code:"HIGH_SCHOOL",name:"THPT",isActive:true}]:[]);});
 function view(){const client=createQueryClient();client.setQueryData(sessionKey,{id:"owner",role:"TUTOR"});render(<QueryClientProvider client={client}><TutorProfessionalForm accountId="owner"/></QueryClientProvider>);}
@@ -39,6 +41,7 @@ it("keeps upload busy until the owner version refresh completes",async()=>{
  const {container}=render(<Step2Photo avatarUrl="" onUploaded={uploaded} onUploadingChange={busy}/>);
  const input=container.querySelector<HTMLInputElement>('input[type="file"]')!;
  fireEvent.change(input,{target:{files:[new File(["test"],"test.png",{type:"image/png"})]}});
+ fireEvent.click(screen.getByRole("button",{name:"Xác nhận ảnh"}));
  await waitFor(()=>expect(uploaded).toHaveBeenCalledWith("/uploads/avatars/test.png"));
  expect(busy).toHaveBeenLastCalledWith(true);
  finish();await waitFor(()=>expect(busy).toHaveBeenLastCalledWith(false));

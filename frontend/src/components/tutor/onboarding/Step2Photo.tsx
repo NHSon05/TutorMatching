@@ -1,12 +1,15 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import Image from "next/image";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { Slider } from "@/components/ui/slider";
 import { uploadTutorAvatar } from "@/lib/api/tutor-onboarding";
 import { apiAssetUrl } from "@/lib/api/http";
+import { AvatarCropDialog } from "./AvatarCropDialog";
+import { MAX_ZOOM } from "./avatar-crop";
 
 interface Step2PhotoProps {
   avatarUrl?: string;
@@ -25,14 +28,21 @@ export function Step2Photo({
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [previewZoom, setPreviewZoom] = useState(1);
+  const [chosenSrc, setChosenSrc] = useState<string | null>(null);
+  useEffect(() => {
+    if (chosenSrc) return () => URL.revokeObjectURL(chosenSrc);
+  }, [chosenSrc]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const avatarSrc =
     avatarUrl && !avatarUrl.startsWith("http")
       ? apiAssetUrl(avatarUrl)
       : avatarUrl;
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // Lets the same file be chosen again after cancelling.
+    e.target.value = "";
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
@@ -46,12 +56,18 @@ export function Step2Photo({
     }
 
     setUploadError(null);
+    setChosenSrc(URL.createObjectURL(file));
+  };
+
+  const handleConfirm = async (file: File) => {
+    setUploadError(null);
     setIsUploading(true);
     onUploadingChange?.(true);
 
     try {
       const res = await uploadTutorAvatar(file);
       await onUploaded(res.fileUrl);
+      setChosenSrc(null);
     } catch {
       setUploadError(
         "Tải ảnh lên thất bại. Vui lòng kiểm tra kết nối và thử lại."
@@ -59,9 +75,6 @@ export function Step2Photo({
     } finally {
       setIsUploading(false);
       onUploadingChange?.(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
     }
   };
 
@@ -87,7 +100,10 @@ export function Step2Photo({
                 type="button"
                 aria-label="Phóng to ảnh đại diện"
                 className="absolute inset-0 cursor-zoom-in rounded-full focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand"
-                onClick={() => setIsPreviewOpen(true)}
+                onClick={() => {
+                  setPreviewZoom(1);
+                  setIsPreviewOpen(true);
+                }}
               >
                 <Image
                   src={avatarSrc}
@@ -151,13 +167,26 @@ export function Step2Photo({
             <li>Hỗ trợ định dạng JPG, PNG, WEBP dung lượng tối đa 5MB.</li>
           </ul>
 
-          {uploadError && (
+          {uploadError && !chosenSrc && (
             <p className="text-sm text-red-600 font-semibold pt-2">
               {uploadError}
             </p>
           )}
         </div>
       </div>
+
+      {chosenSrc && (
+        <AvatarCropDialog
+          src={chosenSrc}
+          isUploading={isUploading}
+          error={uploadError}
+          onCancel={() => {
+            setUploadError(null);
+            setChosenSrc(null);
+          }}
+          onConfirm={(file) => void handleConfirm(file)}
+        />
+      )}
 
       {avatarSrc && (
         <Dialog
@@ -166,16 +195,34 @@ export function Step2Photo({
           title="Ảnh đại diện"
           maxWidth="lg"
         >
-          <div className="relative h-[60vh] w-full">
-            <Image
-              src={avatarSrc}
-              alt="Ảnh đại diện phóng to"
-              fill
-              sizes="512px"
-              className="object-contain"
-              unoptimized
-            />
+          <div className="h-[55vh] w-full overflow-auto">
+            <div
+              className="relative"
+              style={{
+                width: `${previewZoom * 100}%`,
+                height: `${previewZoom * 100}%`,
+              }}
+            >
+              <Image
+                src={avatarSrc}
+                alt="Ảnh đại diện phóng to"
+                fill
+                sizes="512px"
+                className="object-contain"
+                unoptimized
+              />
+            </div>
           </div>
+          <Slider
+            className="mt-4"
+            label="Phóng to / thu nhỏ"
+            min={1}
+            max={MAX_ZOOM}
+            step={0.01}
+            value={previewZoom}
+            formatValue={(value) => `${Math.round(value * 100)}%`}
+            onChange={setPreviewZoom}
+          />
         </Dialog>
       )}
     </div>
