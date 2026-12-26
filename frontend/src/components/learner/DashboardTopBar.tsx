@@ -63,7 +63,7 @@ export function DashboardTopBar({
             }
             className="p-2 rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-800 transition-colors"
           >
-            <SidebarToggleIcon collapsed={isCollapsed} className="w-5 h-5" />
+            <SidebarToggleIcon collapsed={isCollapsed} className="w-6 h-6" />
           </button>
         </div>
       </div>
@@ -84,10 +84,10 @@ export function DashboardTopBar({
         <button
           type="button"
           aria-label="Chuyển chế độ sáng/tối"
-          className="w-10 h-10 rounded-full bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 flex items-center justify-center text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white transition-colors shadow-2xs cursor-pointer"
+          className="w-11 h-11 rounded-full bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 flex items-center justify-center text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white transition-colors shadow-2xs cursor-pointer"
         >
           <svg
-            className="w-4 h-4"
+            className="w-6 h-6"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"

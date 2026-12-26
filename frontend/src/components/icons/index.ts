@@ -30,6 +30,7 @@ export * from "./TrendingUpIcon";
 export * from "./ClockIcon";
 export * from "./VideoIcon";
 export * from "./AwardIcon";
+export * from "./EyeIcon";
 export * from "./FileCheckIcon";
 export * from "./AlertTriangleIcon";
 export * from "./HeartIcon";

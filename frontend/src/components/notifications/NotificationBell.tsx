@@ -53,7 +53,7 @@ export function NotificationBell({ className = "" }: NotificationBellProps) {
         variant="ghost"
         shape="circle"
         size="small"
-        icon={<BellIcon className="w-5 h-5" />}
+        icon={<BellIcon className="w-6 h-6 shrink-0" />}
         badge={count > 0 ? (count > 99 ? "99+" : count) : undefined}
         onClick={() => setOpen((value) => !value)}
       />

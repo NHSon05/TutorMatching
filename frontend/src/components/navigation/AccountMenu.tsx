@@ -83,7 +83,7 @@ export function AccountMenu({ name, avatarSrc, initials, subtitle, avatarTestId 
           alt={name}
           fallbackText={initials}
           data-testid={avatarTestId}
-          className="border-2 border-white dark:border-gray-800 shadow-xs"
+          className="rounded-full border-2 border-white dark:border-gray-800 shadow-xs"
         />
       </button>
 

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { TextField } from "@/components/ui/text-field";
 import { Button } from "@/components/ui/button";
+import { EyeIcon } from "@/components/icons";
 import Logo from "@assets/logo/Logo";
 import type { TutorProfileStatus, UserRole } from "@/types";
 import { useLogin } from "@/hooks/use-auth";
@@ -81,12 +82,15 @@ export default function LoginCard({
         <div className="absolute top-1/2 -right-20 w-80 h-80 bg-sky-300/20 rounded-full blur-3xl pointer-events-none"></div>
 
         {/* Top Logo */}
-        <div className="relative z-10 flex items-center gap-2">
+        <Link
+          href="/"
+          className="relative z-10 flex w-fit items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+        >
           <Logo variant="white" />
           <span className="font-bold text-xl tracking-tight text-white">
             Edora
           </span>
-        </div>
+        </Link>
 
         {/* Center Content */}
         <div className="relative z-10 my-auto py-6">
@@ -177,10 +181,10 @@ export default function LoginCard({
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="text-gray-400 hover:text-gray-600 focus:outline-none"
+                  className="pointer-events-auto block cursor-pointer rounded text-gray-400 hover:text-gray-600 focus-visible:outline-2 focus-visible:outline-brand"
                   aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
                 >
-                  {showPassword ? "👁️" : "🙈"}
+                  <EyeIcon off={!showPassword} />
                 </button>
               }
             />

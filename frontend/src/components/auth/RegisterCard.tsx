@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { TextField } from "@/components/ui/text-field";
 import { Button } from "@/components/ui/button";
+import { EyeIcon } from "@/components/icons";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useLogin, useRegister } from "@/hooks/use-auth";
 import Logo from "@assets/logo/Logo";
@@ -165,12 +166,15 @@ export default function RegisterCard({
         <div className="absolute top-1/2 -right-20 w-80 h-80 bg-sky-300/20 rounded-full blur-3xl pointer-events-none"></div>
 
         {/* Top Logo */}
-        <div className="relative z-10 flex items-center gap-2">
+        <Link
+          href="/"
+          className="relative z-10 flex w-fit items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+        >
           <Logo variant="white" />
           <span className="font-bold text-xl tracking-tight text-white">
             Edora
           </span>
-        </div>
+        </Link>
 
         {/* Center Content */}
         <div className="relative z-10 my-auto py-6">
@@ -317,7 +321,7 @@ export default function RegisterCard({
 
               <input
                 type="tel"
-                placeholder="0000 00 00"
+                placeholder="987654321"
                 value={phoneNumber}
                 aria-label="Số điện thoại"
                 aria-invalid={!!fieldErrors.phoneNumber}
@@ -384,10 +388,10 @@ export default function RegisterCard({
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="text-gray-400 hover:text-gray-600 focus:outline-none"
+                    className="pointer-events-auto block cursor-pointer rounded text-gray-400 hover:text-gray-600 focus-visible:outline-2 focus-visible:outline-brand"
                     aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
                   >
-                    {showPassword ? "👁️" : "🙈"}
+                    <EyeIcon off={!showPassword} />
                   </button>
                 }
               />
@@ -415,12 +419,12 @@ export default function RegisterCard({
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="text-gray-400 hover:text-gray-600 focus:outline-none"
+                    className="pointer-events-auto block cursor-pointer rounded text-gray-400 hover:text-gray-600 focus-visible:outline-2 focus-visible:outline-brand"
                     aria-label={
                       showConfirmPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"
                     }
                   >
-                    {showConfirmPassword ? "👁️" : "🙈"}
+                    <EyeIcon off={!showConfirmPassword} />
                   </button>
                 }
               />
