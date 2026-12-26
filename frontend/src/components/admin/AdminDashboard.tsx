@@ -66,7 +66,7 @@ export default function AdminDashboard() {
     loading || value === undefined ? "—" : fmt(value);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
+    <div className="mx-auto space-y-6">
       <div className="flex flex-col gap-4 border-b border-border-default pb-4 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-semibold text-content-primary">
           Bảng điều khiển
@@ -196,7 +196,7 @@ export default function AdminDashboard() {
           <Card padding="medium">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-default pb-4">
               <div>
-                <h2 className="text-lg font-bold text-content-primary">
+                <h2 className="text-lg font-semibold text-content-primary">
                   Hồ sơ mới
                 </h2>
               </div>

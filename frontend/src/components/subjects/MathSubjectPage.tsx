@@ -454,7 +454,7 @@ function Stat({
     <div className="rounded-3xl bg-surface-card border border-border-default p-5">
       <dt className="text-sm text-content-secondary">{label}</dt>
       <dd
-        className={`mt-1 font-bold text-content-primary ${small ? "text-lg" : "text-3xl"}`}
+        className={`mt-1 font-semibold text-content-primary ${small ? "text-lg" : "text-3xl"}`}
       >
         {value ?? <Skeleton variant="text" width="60%" height={32} />}
       </dd>

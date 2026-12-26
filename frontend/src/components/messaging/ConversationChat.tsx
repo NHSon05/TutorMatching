@@ -44,7 +44,7 @@ export function ConversationChat({
       {/* Header chat */}
       <div className="p-4 bg-white border-b border-gray-100 flex items-center justify-between">
         <div>
-          <h3 className="font-bold text-lg text-neutral-900">
+          <h3 className="font-semibold text-lg text-neutral-900">
             {conversation.otherParticipant.displayName}
           </h3>
         </div>

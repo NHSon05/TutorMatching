@@ -119,7 +119,7 @@ export function IncompleteProfileDashboard({
         <div className="lg:col-span-7 space-y-4">
           <div>
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-content-primary">
+              <h2 className="text-lg font-semibold text-content-primary">
                 Lịch dạy hôm nay
               </h2>
               <Link
@@ -174,7 +174,7 @@ export function IncompleteProfileDashboard({
         {/* CỘT PHẢI: NHẮC NHỞ HOÀN THIỆN HỒ SƠ */}
         <div className="lg:col-span-5 space-y-4">
           <div>
-            <h2 className="text-lg font-bold text-content-primary">
+            <h2 className="text-lg font-semibold text-content-primary">
               Cơ hội phù hợp với bạn
             </h2>
             <p className="text-sm text-content-muted mt-1 leading-relaxed">
@@ -294,7 +294,7 @@ export function IncompleteProfileDashboard({
           PHẦN DƯỚI: BẢNG "LIÊN HỆ CẦN THEO DÕI" (TRẠNG THÁI RỖNG)
       ---------------------------------------------------------------------- */}
       <section id="contacts-section" className="space-y-3 pt-2">
-        <h2 className="text-lg font-bold text-content-primary">
+        <h2 className="text-lg font-semibold text-content-primary">
           Liên hệ cần theo dõi
         </h2>
 

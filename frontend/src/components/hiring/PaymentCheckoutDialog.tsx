@@ -91,13 +91,15 @@ export function PaymentCheckoutDialog({
             </span>
             <span
               data-testid="payment-amount-vnd"
-              className="font-bold text-lg text-brand"
+              className="font-semibold text-lg text-brand"
             >
               {formatVnd(payment.amountVnd)}
             </span>
           </div>
           <div className="flex justify-between items-center pt-1">
-            <span className="text-content-secondary">Nội dung chuyển khoản:</span>
+            <span className="text-content-secondary">
+              Nội dung chuyển khoản:
+            </span>
             <code
               data-testid="payment-transfer-ref"
               className="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-mono font-bold text-sm"
@@ -109,8 +111,8 @@ export function PaymentCheckoutDialog({
 
         {!isPaid && (
           <p className="text-sm text-content-secondary">
-            Tiền chuyển thẳng vào tài khoản của gia sư. Học phí chỉ được ghi nhận
-            khi gia sư xác nhận đã nhận đủ.
+            Tiền chuyển thẳng vào tài khoản của gia sư. Học phí chỉ được ghi
+            nhận khi gia sư xác nhận đã nhận đủ.
           </p>
         )}
 

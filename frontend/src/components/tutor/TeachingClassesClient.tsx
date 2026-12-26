@@ -51,7 +51,7 @@ export function TeachingClassesClient() {
               <li key={item.id}>
                 <Card className="flex h-full flex-col justify-between gap-4">
                   <div className="space-y-2">
-                    <h2 className="text-lg font-bold text-content-primary">
+                    <h2 className="text-lg font-semibold text-content-primary">
                       {item.learner.displayName}
                     </h2>
                     {details[index]?.isPending ? (
