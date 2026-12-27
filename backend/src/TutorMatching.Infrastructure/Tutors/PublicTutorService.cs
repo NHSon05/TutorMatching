@@ -17,6 +17,16 @@ public sealed class PublicTutorService(ApplicationDbContext db) : IPublicTutorSe
         return result;
     });
 
+    /// <summary>
+    /// LIKE patterns for the word with each two neighbouring letters swapped ("thnah" gives "thanh"), which trigrams miss.
+    /// They match only from the start of a name part, so "hai" (as "hia") does not find "nghia".
+    /// </summary>
+    private static string[] SwappedLetterPatterns(string word) => word.Length < 3 ? [] : Enumerable.Range(0, word.Length - 1)
+        .Where(i => word[i] != word[i + 1])
+        .Select(i => word[..i] + word[i + 1] + word[i] + word[(i + 2)..])
+        .SelectMany(variant => new[] { variant + "%", "% " + variant + "%" })
+        .ToArray();
+
     private async Task<PublicTutorPage> SearchCore(TutorSearchCriteria c, CancellationToken ct)
     {
         if (!c.IsValid) throw new ArgumentException("Invalid search criteria.");
@@ -54,7 +64,11 @@ public sealed class PublicTutorService(ApplicationDbContext db) : IPublicTutorSe
             // Every word must appear in the name or resemble part of it; 0.4 still catches short typos ("hunh" finds "huynh").
             await db.Database.ExecuteSqlRawAsync("SET LOCAL pg_trgm.word_similarity_threshold = 0.4", ct);
             foreach (var word in words)
-                profiles = profiles.Where(p => p.NormalizedDisplayName.Contains(word) || EF.Functions.TrigramsAreWordSimilar(word, p.NormalizedDisplayName));
+            {
+                var swapped = SwappedLetterPatterns(word);
+                profiles = profiles.Where(p => p.NormalizedDisplayName.Contains(word) || EF.Functions.TrigramsAreWordSimilar(word, p.NormalizedDisplayName) ||
+                    swapped.Any(pattern => EF.Functions.Like(p.NormalizedDisplayName, pattern)));
+            }
             // Words hold only letters and digits, so they cannot inject tsquery operators.
             exactName = string.Join(" & ", words.Select(word => word + ":*"));
         }

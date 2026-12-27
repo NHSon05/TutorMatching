@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
 import { uploadTutorAvatar } from "@/lib/api/tutor-onboarding";
 import { apiAssetUrl } from "@/lib/api/http";
-import { AvatarCropDialog } from "./AvatarCropDialog";
+import { useAvatarUpload } from "@/components/profile/use-avatar-upload";
 import { MAX_ZOOM } from "./avatar-crop";
 
 interface Step2PhotoProps {
@@ -25,58 +25,19 @@ export function Step2Photo({
   name,
   onUploadingChange,
 }: Step2PhotoProps) {
-  const [isUploading, setIsUploading] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
+  const { choose, picker, error, isUploading } = useAvatarUpload({
+    upload: async (file) => {
+      const res = await uploadTutorAvatar(file);
+      await onUploaded(res.fileUrl);
+    },
+    onUploadingChange,
+  });
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [previewZoom, setPreviewZoom] = useState(1);
-  const [chosenSrc, setChosenSrc] = useState<string | null>(null);
-  useEffect(() => {
-    if (chosenSrc) return () => URL.revokeObjectURL(chosenSrc);
-  }, [chosenSrc]);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const avatarSrc =
     avatarUrl && !avatarUrl.startsWith("http")
       ? apiAssetUrl(avatarUrl)
       : avatarUrl;
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    // Lets the same file be chosen again after cancelling.
-    e.target.value = "";
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      setUploadError("Vui lòng chọn tệp định dạng ảnh (JPG, PNG, WEBP).");
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      setUploadError("Kích thước ảnh không được vượt quá 5MB.");
-      return;
-    }
-
-    setUploadError(null);
-    setChosenSrc(URL.createObjectURL(file));
-  };
-
-  const handleConfirm = async (file: File) => {
-    setUploadError(null);
-    setIsUploading(true);
-    onUploadingChange?.(true);
-
-    try {
-      const res = await uploadTutorAvatar(file);
-      await onUploaded(res.fileUrl);
-      setChosenSrc(null);
-    } catch {
-      setUploadError(
-        "Tải ảnh lên thất bại. Vui lòng kiểm tra kết nối và thử lại."
-      );
-    } finally {
-      setIsUploading(false);
-      onUploadingChange?.(false);
-    }
-  };
 
   return (
     <div className="space-y-6">
@@ -123,20 +84,12 @@ export function Step2Photo({
             )}
           </div>
 
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            className="hidden"
-            onChange={handleFileChange}
-          />
-
           <Button
             type="button"
             variant="brand"
             size="small"
             disabled={isUploading}
-            onClick={() => fileInputRef.current?.click()}
+            onClick={choose}
           >
             {isUploading
               ? "Đang tải ảnh lên..."
@@ -167,26 +120,13 @@ export function Step2Photo({
             <li>Hỗ trợ định dạng JPG, PNG, WEBP dung lượng tối đa 5MB.</li>
           </ul>
 
-          {uploadError && !chosenSrc && (
-            <p className="text-sm text-red-600 font-semibold pt-2">
-              {uploadError}
-            </p>
+          {error && (
+            <p className="text-sm text-red-600 font-semibold pt-2">{error}</p>
           )}
         </div>
       </div>
 
-      {chosenSrc && (
-        <AvatarCropDialog
-          src={chosenSrc}
-          isUploading={isUploading}
-          error={uploadError}
-          onCancel={() => {
-            setUploadError(null);
-            setChosenSrc(null);
-          }}
-          onConfirm={(file) => void handleConfirm(file)}
-        />
-      )}
+      {picker}
 
       {avatarSrc && (
         <Dialog

@@ -246,6 +246,40 @@ paths:
           $ref: "#/components/responses/Conflict"
         "422":
           $ref: "#/components/responses/ValidationError"
+  /users/me/avatar:
+    post:
+      operationId: uploadCurrentAvatar
+      summary: Upload the authenticated LEARNER's photo
+      description: JPG, PNG or WEBP, at most 5 MB. Changes only avatarUrl. Tutors use POST /tutor/onboarding/avatar, which also updates their public profile.
+      security:
+        - cookieAuth: []
+          csrfHeader: []
+          csrfCookie: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "400":
+          $ref: "#/components/responses/InvalidCsrf"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "200":
+          description: Updated private profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PersonalProfileResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
 components:
   securitySchemes:
     csrfHeader:

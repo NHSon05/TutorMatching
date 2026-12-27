@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { BankAccountForm } from "@/components/profile/BankAccountForm";
+import { LearnerAvatarButton } from "@/components/profile/LearnerAvatarButton";
 import { ProfileForm } from "@/components/profile/ProfileForm";
 import { TutorProfessionalForm } from "@/components/profile/TutorProfessionalForm";
 
@@ -76,6 +77,7 @@ export function ProfilePageClient() {
                 size="xlarge"
                 className="-mt-8 rounded-full ring-4 ring-surface-card"
               />
+              {!tutor && <LearnerAvatarButton account={account} />}
               <div className="space-y-2">
                 <h2 className="wrap-break-word text-lg font-bold">
                   {account.fullName}

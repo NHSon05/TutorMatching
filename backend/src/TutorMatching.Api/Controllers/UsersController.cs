@@ -12,7 +12,7 @@ namespace TutorMatching.Api.Controllers;
 [Authorize]
 [Route("users")]
 public sealed class UsersController(ICurrentUser currentUser, IAccountService accounts,
-    CurrentProfileHandler profiles) : ControllerBase
+    CurrentProfileHandler profiles, IFileStorageService fileStorage) : ControllerBase
 {
     [HttpGet("me/access/{role}", Name = "checkRoleAccess")]
     [ProducesResponseType(204)]
@@ -57,6 +57,24 @@ public sealed class UsersController(ICurrentUser currentUser, IAccountService ac
         var result = await profiles.UpdateAsync(new(request.FullName, request.PhoneNumber,
             request.DateOfBirth, request.AvatarUrl), cancellationToken);
         return ProfileResponse(result);
+    }
+
+    // Tutors use the onboarding endpoint, which also updates their public profile.
+    [HttpPost("me/avatar", Name = "uploadCurrentAvatar")]
+    [Authorize(Roles = "LEARNER")]
+    [Consumes("multipart/form-data")]
+    [ProducesResponseType(typeof(PersonalProfileResponse), 200, "application/json")]
+    [ProducesResponseType(typeof(ProblemDetails), 400, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), 401, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), 403, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), 429, "application/problem+json")]
+    public async Task<IActionResult> UploadAvatar(IFormFile file, CancellationToken cancellationToken)
+    {
+        Response.Headers.CacheControl = "no-store";
+        if (AvatarUpload.Validate(file) is { } error) return BadRequest(error);
+        await using var stream = file.OpenReadStream();
+        var url = await fileStorage.SaveFileAsync(stream, file.FileName, "avatars", cancellationToken);
+        return ProfileResponse(await profiles.UpdateAvatarAsync(url, cancellationToken));
     }
 
     private IActionResult ProfileResponse(ProfileResult result)

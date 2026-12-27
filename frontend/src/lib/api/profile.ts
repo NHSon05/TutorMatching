@@ -22,6 +22,16 @@ export async function updateCurrentProfile(request: UpdateProfileRequest): Promi
   return data;
 }
 
+/** Learners only; tutors change their photo with uploadTutorAvatar. */
+export async function uploadCurrentAvatar(file: File): Promise<PersonalProfileResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+  const { data } = await http.post<PersonalProfileResponse>("/users/me/avatar", formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+  return data;
+}
+
 export function resolveAvatarUrl(value?: string | null): string | undefined {
   if (!value) return undefined;
   if (value.startsWith("/uploads/avatars/")) {

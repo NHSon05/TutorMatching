@@ -179,6 +179,7 @@ Tất cả endpoint đều có tiền tố chuẩn: `/api/v1`
 |                     | `POST`      | `/auth/refresh`                      | Anonymous (Cookie) | Làm mới Access Token bằng Refresh Token                    |
 |                     | `POST`      | `/auth/logout`                       | Authenticated      | Đăng xuất, hủy toàn bộ phiên làm việc                      |
 | **Người dùng**      | `GET`       | `/users/me`                          | Authenticated      | Lấy thông tin tài khoản đang đăng nhập                     |
+|                     | `POST`      | `/users/me/avatar`                   | Learner            | Tải lên ảnh đại diện của học viên                          |
 |                     | `GET`       | `/users/me/access/{role}`            | Authenticated      | Kiểm tra quyền hạn trực tiếp trong DB                      |
 | **Gia sư (Public)** | `GET`       | `/tutors`                            | Public             | Tìm kiếm danh sách gia sư (lọc môn, giá, vị trí)           |
 |                     | `GET`       | `/tutors/{id}`                       | Public             | Xem hồ sơ chi tiết gia sư đã duyệt                         |

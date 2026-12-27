@@ -58,6 +58,58 @@ public sealed class CurrentProfileEndpointTests(PostgreSqlFixture fixture)
         Assert.All(audits, audit => Assert.Equal(before.GetProperty("id").GetGuid(), audit.ActorUserId));
     }
 
+    [Fact]
+    public async Task LearnerPhotoUploadChangesOnlyThePhoto()
+    {
+        await using var factory = await fixture.CreateFactoryAsync();
+        using var client = factory.CreateApiClient();
+        await RegisterAndLogin(client, "owner@example.com", "LEARNER", "+84900000000");
+        var before = await ReadProfile(client);
+
+        using var uploaded = await UploadPhoto(client, "me.jpg");
+        Assert.Equal(HttpStatusCode.OK, uploaded.StatusCode);
+        Assert.True(uploaded.Headers.CacheControl?.NoStore);
+        var profile = await ReadProfile(client);
+        var url = profile.GetProperty("avatarUrl").GetString()!;
+        Assert.StartsWith("/uploads/avatars/", url);
+        foreach (var field in new[] { "id", "fullName", "phoneNumber", "dateOfBirth", "role" })
+            Assert.Equal(before.GetProperty(field).ToString(), profile.GetProperty(field).ToString());
+
+        using var wrongType = await UploadPhoto(client, "me.pdf");
+        Assert.Equal(HttpStatusCode.BadRequest, wrongType.StatusCode);
+        using var empty = await UploadPhoto(client, "me.jpg", size: 0);
+        Assert.Equal(HttpStatusCode.BadRequest, empty.StatusCode);
+        using var tooLarge = await UploadPhoto(client, "me.jpg", size: 5 * 1024 * 1024 + 1);
+        Assert.Equal(HttpStatusCode.BadRequest, tooLarge.StatusCode);
+        Assert.Equal(url, (await ReadProfile(client)).GetProperty("avatarUrl").GetString());
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        Assert.True(await scope.ServiceProvider.GetRequiredService<IFileStorageService>().DeleteFileAsync(url));
+    }
+
+    [Fact]
+    public async Task PhotoUploadIsForSignedInLearnersOnly()
+    {
+        await using var factory = await fixture.CreateFactoryAsync();
+        using var client = factory.CreateApiClient();
+        using var anonymous = await UploadPhoto(client, "me.jpg");
+        Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
+        await RegisterAndLogin(client, "tutor@example.com", "TUTOR");
+        using var tutor = await UploadPhoto(client, "me.jpg");
+        Assert.Equal(HttpStatusCode.Forbidden, tutor.StatusCode);
+    }
+
+    private static async Task<HttpResponseMessage> UploadPhoto(HttpClient client, string fileName, int size = 4)
+    {
+        var csrf = await client.GetFromJsonAsync<JsonElement>("/api/v1/auth/csrf");
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/users/me/avatar")
+        {
+            Content = new MultipartFormDataContent { { new ByteArrayContent(new byte[size]), "file", fileName } }
+        };
+        request.Headers.Add("X-CSRF-TOKEN", csrf.GetProperty("requestToken").GetString());
+        return await client.SendAsync(request);
+    }
+
     [Theory]
     [InlineData("LEARNER", "TUTOR")]
     [InlineData("TUTOR", "LEARNER")]
