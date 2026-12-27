@@ -49,6 +49,16 @@ public sealed class CurrentProfileHandler(IAccountService accounts, ICurrentUser
         return new(result.Account, result.Failure);
     }
 
+    /// <summary>Changes only the photo; <paramref name="avatarUrl"/> comes from file storage, not from the client.</summary>
+    public async Task<ProfileResult> UpdateAvatarAsync(string avatarUrl, CancellationToken cancellationToken = default)
+    {
+        var current = await GetAsync(cancellationToken);
+        if (current.Account is not { } account) return current;
+        var result = await accounts.UpdateProfileAsync(account.Id,
+            new ProfileUpdate(account.FullName, account.PhoneNumber, account.DateOfBirth, avatarUrl), cancellationToken);
+        return new(result.Account, result.Failure);
+    }
+
     private static bool IsAvatarUrl(string value)
     {
         if (value.Any(char.IsControl) || value.Contains('\\')) return false;

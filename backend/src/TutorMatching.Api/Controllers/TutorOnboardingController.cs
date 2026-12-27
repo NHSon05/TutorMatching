@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TutorMatching.Api.Contracts.Tutors;
+using TutorMatching.Api.Contracts.Users;
 using TutorMatching.Api.Errors;
 using TutorMatching.Application.Abstractions;
 using TutorMatching.Application.Tutors;
@@ -96,22 +97,7 @@ public sealed class TutorOnboardingController(
         Response.Headers.CacheControl = "no-store";
         if (currentUser.UserId is not { } userId) return Unauthorized();
 
-        if (file is null || file.Length == 0)
-        {
-            return BadRequest("File không hợp lệ hoặc rỗng.");
-        }
-
-        if (file.Length > 5 * 1024 * 1024)
-        {
-            return BadRequest("Dung lượng ảnh đại diện không được vượt quá 5MB.");
-        }
-
-        var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
-        var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
-        if (!allowedExtensions.Contains(extension))
-        {
-            return BadRequest("Định dạng ảnh không được hỗ trợ (chỉ chấp nhận JPG, PNG, WEBP).");
-        }
+        if (AvatarUpload.Validate(file) is { } error) return BadRequest(error);
 
         await using var stream = file.OpenReadStream();
         var relativeUrl = await fileStorage.SaveFileAsync(stream, file.FileName, "avatars", cancellationToken);
