@@ -13,6 +13,7 @@ import { getTutors } from "@/lib/api/tutors";
 import { getPublicCatalog } from "@/lib/api/catalog";
 import { ApiError } from "@/lib/api/http";
 import { TutorCard } from "./TutorCard";
+import { TutorNameField } from "./TutorNameField";
 import { HireTutorDialog } from "./HireTutorDialog";
 import {
   LoginRequiredDialog,
@@ -282,6 +283,11 @@ export function TutorSearchView({
     event.preventDefault();
     applyNow(filters);
   }
+  function openTutor(id: string) {
+    // Drops the pending auto-search: its URL change would cancel opening the profile.
+    lastAppliedKey.current = draftKey;
+    router.push(`/tutors/${id}`);
+  }
   function page(number: number) {
     const next = new URLSearchParams(queryString);
     next.set("page", String(number));
@@ -303,16 +309,10 @@ export function TutorSearchView({
           className="relative z-10 rounded-3xl border-border-default shadow-sm"
         >
           <form onSubmit={apply} className="space-y-4">
-            <TextField
-              label="Tên gia sư"
-              size="large"
-              variant="filled"
-              placeholder="Tìm theo tên gia sư..."
+            <TutorNameField
               value={name}
-              maxLength={100}
-              onChange={(e) => setName(e.target.value)}
-              isClearable
-              onClear={() => setName("")}
+              onChange={setName}
+              onChoose={openTutor}
             />
             {catalog.isPending ? (
               <p role="status">Đang tải danh mục bộ lọc...</p>

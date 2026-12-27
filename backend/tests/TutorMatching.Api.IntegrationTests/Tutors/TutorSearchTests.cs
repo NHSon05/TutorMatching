@@ -75,6 +75,11 @@ public sealed class TutorSearchTests(PostgreSqlFixture fixture)
         Assert.Equal([ids[1]], await Find("hunh duc"));
         Assert.Equal([ids[1]], await Find("Thah Huỳnh"));
         Assert.Empty(await Find("pham thao"));
+        // Neighbouring letters typed in the wrong order.
+        Assert.Equal([ids[1]], await Find("Thnah"));
+        Assert.Equal([ids[1]], await Find("huynh dcu"));
+        Assert.Equal([ids[0]], await Find("gnuyen"));
+        Assert.Empty(await Find("yuh")); // "uyh"/"yhu" start no name part
         // Both names resemble the query; the exact one leads whatever the sort.
         Assert.Equal([ids[0], ids[1]], await Find("Thảo", "priceDesc"));
         Assert.Equal([ids[1], ids[0]], await Find("Thanh", "priceAsc"));
